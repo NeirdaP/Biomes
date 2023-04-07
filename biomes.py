@@ -22,11 +22,9 @@ class MainWindow(QtWidgets.QWidget):
 
         self.layers_table = BiomeLayers(self.controller, self)
         self.layers_buttons = LayerButtons(self.controller, self)
-        self.layer_settings = LayerSettings(self.controller, self)
         self.layout().addWidget(self.biome_section)
         self.layout().addWidget(self.layers_table)
         self.layout().addWidget(self.layers_buttons)
-        self.layout().addWidget(self.layer_settings)
 
         self.setStyleSheet(biomes_css.BIOMES_CSS)
         self.update_view()
@@ -272,7 +270,6 @@ class BiomeLayers(QtWidgets.QTableWidget):
         layer_name = LayerNameItem(self.controller, layer_name)
         self.setItem(row, 1, layer_name)
         self.setCurrentItem(self.item(row, 1))
-        print(layer_data["visible"])
         vis_button.setChecked(layer_data["visible"])
 
     def get_layer_name_from_vis_button(self, widget):
