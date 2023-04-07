@@ -161,8 +161,11 @@ def get_all_parents(path_list):
     return ret
 
 
-def import_file(file_path):
-    cmds.file(file_path, i=True)
+def import_file(file_path, parent=None):
+    group_reference = False
+    if parent:
+        group_reference = True
+    return cmds.file(file_path, i=True, gr=group_reference, gn=parent)
 
 
 def get_maya_version():

@@ -12,9 +12,11 @@ class BiomesModel(object):
             {
             "layer_name_1":
                 {
+                "name": layer_name_1,
                 "visible": True}
             "layer_name_2:
                 {
+                name: "layer_name_2",
                 "visible": False
             }
         }
@@ -33,7 +35,7 @@ class BiomesModel(object):
         """
         if not biome_data:
             biome_data = self.get_default_biome_data()
-        self.biomes[biome_name]["layers"] = biome_data
+        self.biomes[biome_name] = biome_data
 
     def add_layer(self, biome_name, layer_name, layer_data=None):
         """
@@ -42,39 +44,80 @@ class BiomesModel(object):
         :param str biome_name: name of the biome to add the layer to
         :param str layer_name: name of the new layer
         :param dict layer_data: layer data (optional)
+        :return: layer data
+        :rtype: dict
         """
         if not layer_data:
-            layer_data = self.get_default_layer_data()
+            layer_data = self.get_default_layer_data(layer_name)
         layers_data = self.get_layers_data(biome_name)
         layer_unique_name = self.make_layer_name_unique(layer_name, layers_data)
+        layer_data["name"] = layer_unique_name
         layers_data[layer_unique_name] = layer_data
         self.set_layers_data(biome_name, layers_data)
+        return layer_data
 
-        return layer_unique_name
-
-    def rename_layer(self, biome_name, layer_name, new_layer_name):
+    def rename_biome(self, biome_name, new_biome_name):
         """
-        Removes the layer_name key and move all of it's content to new_layer_name key under given biome name
-        :param str biome_name: name of the biome the layer belongs
-        :param str layer_name: name of the layer to rename
-        :param str new_layer_name: new name of the layer
+        Removes the biome_name key and move all of its data to new_biome_name
+        :param str biome_name: name of the biome to rename
+        :param str new_biome_name: new name of the biome
         :return: new name
         :rtype: str
         """
+        biome_data = self.get_biome_data(biome_name)
+        self.remove_biome(biome_name)
+        self.add_biome(new_biome_name, biome_data)
+
+    def rename_layer(self, biome_name, layer_name, new_layer_name):
+        """
+        Removes the layer_name key and move all of its data to new_layer_name key under given biome name
+        :param str biome_name: name of the biome the layer belongs
+        :param str layer_name: name of the layer to rename
+        :param str new_layer_name: new name of the layer
+        :return: new layer data
+        :rtype: dict
+        """
         layer_data = self.get_layer_data(biome_name, layer_name)
         self.remove_layer(biome_name, layer_name)
-        layer_unique_name = self.add_layer(biome_name, new_layer_name, layer_data)
-        print(self.biomes)
-        return layer_unique_name
+        new_layer_data = self.add_layer(biome_name, new_layer_name, layer_data)
+        return new_layer_data
+
+    def remove_biome(self, biome_name):
+        """
+        Remove biome from model
+        :param str biome_name: name of biome to remove
+        """
+        self.biomes.pop(biome_name)
 
     def remove_layer(self, biome_name, layer_name):
+        """
+        Remove layer from model
+        :param str biome_name: name of layer's biome
+        :param str layer_name: name of layer to remove
+        """
         layers_data = self.get_layers_data(biome_name)
         layers_data.pop(layer_name)
         self.set_layers_data(biome_name, layers_data)
 
+    def set_layer_visibility(self, biome_name, layer_name, visibility):
+        """
+        Set visibility data to given layer in model
+        :param str biome_name: layer's biome
+        :param str layer_name: name of layer to unhide
+        :param bool visibility: visibility state
+        """
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["visible"] = visibility
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
     def set_layers_data(self, biome_name, layers_data):
         biome_data = self.get_biome_data(biome_name)
         biome_data["layers"] = layers_data
+        self.set_biome_data(biome_name, biome_data)
+
+    def set_layer_data(self, biome_name, layer_name, layer_data):
+        biome_data = self.get_biome_data(biome_name)
+        biome_data["layers"][layer_name] = layer_data
         self.set_biome_data(biome_name, biome_data)
 
     def set_biome_data(self, biome_name, biome_data):
@@ -122,8 +165,17 @@ class BiomesModel(object):
         :return: default layer's data
         :rtype: dict
         """
-        return {"layers": {self.DEFAULT_LAYER_NAME: self.get_default_layer_data()}}
+        return {"layers": {}}
 
-    def get_default_layer_data(self):
-        return {"visible": True}
+    def get_default_layer_data(self, layer_name):
+        return {"visible": True, "name": layer_name}
+
+    def biome_exists(self, biome_name):
+        """
+        Checks if given biome name exists
+        :param str biome_name: biome name
+        :return: True or False
+        :rtype: bool
+        """
+        return self.biomes.get(biome_name)
 

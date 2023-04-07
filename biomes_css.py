@@ -11,7 +11,7 @@ QCheckBox::indicator
     
 QCheckBox::indicator:Unchecked
     {
-        background-image: url(""" + utils.get_icon_path("visible.png") + """);
+        background-image: url(""" + utils.get_icon_path("hidden.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
@@ -20,7 +20,7 @@ QCheckBox::indicator:Unchecked
 
 QCheckBox::indicator:Checked
     {
-        background-image: url(""" + utils.get_icon_path("hidden.png") + """);
+        background-image: url(""" + utils.get_icon_path("visible.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;

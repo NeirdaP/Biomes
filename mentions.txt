@@ -1,0 +1,4 @@
+- pixel planet generator
+- flaticon:
+	- Freepik
+	- Google
