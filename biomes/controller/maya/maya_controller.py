@@ -1010,15 +1010,11 @@ class MayaController(object):
         :return: radians
         :rtype: :rtype: float or tuple[float]
         """
-        print(degrees)
-        print("OOOOOOOOO")
         degrees_list = [degrees]
         if isinstance(degrees, (list, tuple)):
             degrees_list = degrees
         radians_list = []
         for degree in degrees_list:
-            print("AAAAAAAA")
-            print(degree)
             radians_list.append(round(math.radians(float(degree)), decimals))
         return tuple(radians_list)
 
