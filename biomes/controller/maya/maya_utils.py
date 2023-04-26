@@ -161,11 +161,11 @@ def get_all_parents(path_list):
     return ret
 
 
-def import_file(file_path, parent=None):
+def import_file(file_path, group=None):
     group_reference = False
-    if parent:
+    if group:
         group_reference = True
-    return cmds.file(file_path, i=True, gr=group_reference, gn=parent)
+    return cmds.file(file_path, i=True, gr=group_reference, gn=group)
 
 
 def get_maya_version():
@@ -174,6 +174,34 @@ def get_maya_version():
 
 def load_plugin(name):
     cmds.loadPlugin(name)
+
+
+def make_object_path_unique(object_path):
+    """
+    Makes the given dag path unique
+    If a corresponding mesh exists at that location, renames it and redo the process
+    :param str object_path: object dag path
+    :return: new object path
+    :rtype: str
+    """
+    import re
+    if not cmds.objExists(object_path):
+        return object_path
+
+    parent_path = object_path.split("|")[:-1]
+    base_name = object_path.split("|")[-1]
+    regex = r"(\w+)(\d*)$"
+    match = re.match(regex, base_name)
+    start_string = match.group(1)
+    last_int = match.group(2)
+    if not last_int:
+        last_int = 0
+    else:
+        last_int = int(last_int)
+    last_int += 1
+    new_base_name = start_string + str(last_int)
+    object_path = "|".join(parent_path) + "|" + new_base_name
+    return make_object_path_unique(object_path)
 
 
 def ensure_group_exists(group_path):

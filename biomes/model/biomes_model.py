@@ -1,0 +1,599 @@
+
+
+class BiomesModel(object):
+    """
+    Biome Model
+    Structure:
+    {
+    "biome_name_1":
+        {
+        "layers":
+            {
+            "layer_name_1":
+                {
+                "name": layer_name_1,
+                "visible": True}
+            "layer_name_2:
+                {
+                name: "layer_name_2",
+                "visible": False
+            }
+        }
+    }
+    """
+    DEFAULT_LAYER_NAME = "new_layer"
+    DEFAULT_ASSET_NAME = "new_asset"
+
+    def __init__(self):
+        super().__init__()
+        self.biomes = {}
+
+    def add_biome(self, biome_name, biome_data=None):
+        """
+        :param str biome_name: name of new biome
+        :param list(dict) biome_data: biome data (optional)
+        """
+        if not biome_data:
+            biome_data = self.get_default_biome_data()
+        self.biomes[biome_name] = biome_data
+
+    def add_layer(self, biome_name, layer_name, layer_data=None):
+        """
+        Add a layer to the given biome with the given layer name and layer data
+        it makes sure the layer_name is unique compared to the other layers of its biome, and if not, renames it
+        :param str biome_name: name of the biome to add the layer to
+        :param str layer_name: name of the new layer
+        :param dict layer_data: layer data (optional)
+        :return: layer data
+        :rtype: dict
+        """
+        if not layer_data:
+            layer_data = self.get_default_layer_data(layer_name)
+        layers_data = self.get_layers_data(biome_name)
+        layer_unique_name = self.make_name_unique(layer_name, layers_data)
+        layer_data["name"] = layer_unique_name
+        layers_data[layer_unique_name] = layer_data
+        self.set_layers_data(biome_name, layers_data)
+        return layer_data
+
+    def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
+        """
+        Add an asset to the given layer from the given biome with the given asset_data
+        It makes sure the asset_name is unique compared to the other assets of this layer, and if not, renames it
+        :param str biome_name: name of biome's layer
+        :param str layer_name: name of the layer to add the asset to
+        :param dict asset_data: asset data
+        :param str asset_name: name of the asset to add
+        :return: asset data
+        :rtype: dict
+        """
+
+        if not asset_data:
+            asset_data = self.get_default_asset_data(asset_name)
+        assets_data = self.get_assets_data(biome_name, layer_name)
+        asset_unique_name = self.make_name_unique(asset_name, assets_data)
+        asset_data["name"] = asset_unique_name
+        assets_data[asset_unique_name] = asset_data
+        self.set_assets_data(biome_name, layer_name, assets_data)
+
+        return asset_data
+
+    def rename_biome(self, biome_name, new_biome_name):
+        """
+        Removes the biome_name key and move all of its data to new_biome_name
+        :param str biome_name: name of the biome to rename
+        :param str new_biome_name: new name of the biome
+        :return: new name
+        :rtype: str
+        """
+
+        biome_data = self.get_biome_data(biome_name)
+        self.remove_biome(biome_name)
+        self.add_biome(new_biome_name, biome_data)
+
+    def rename_layer(self, biome_name, layer_name, new_layer_name):
+        """
+        Removes the layer_name key and move all of its data to new_layer_name key under given biome name
+        :param str biome_name: name of the biome the layer belongs
+        :param str layer_name: name of the layer to rename
+        :param str new_layer_name: new name of the layer
+        :return: new layer data
+        :rtype: dict
+        """
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        self.remove_layer(biome_name, layer_name)
+        new_layer_data = self.add_layer(biome_name, new_layer_name, layer_data)
+        return new_layer_data
+
+    def rename_asset(self, biome_name, layer_name, asset_name, new_asset_name):
+        """
+        Removes the asset_name key and move all of its data to new_asset_name key for the given layer
+        :param biome_name: layer's biome name
+        :param layer_name: asset's layer name
+        :param asset_name: name of asset to rename
+        :param new_asset_name: new name for the asset
+        :return: new asset data
+        :rtype: dict
+        """
+        asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
+        self.remove_asset(biome_name, layer_name, asset_name)
+        new_asset_data = self.add_asset(biome_name, layer_name, new_asset_name, asset_data)
+
+        return new_asset_data
+
+    def remove_biome(self, biome_name):
+        """
+        Remove biome from model
+        :param str biome_name: name of biome to remove
+        """
+        self.biomes.pop(biome_name)
+
+    def remove_layer(self, biome_name, layer_name):
+        """
+        Remove layer from model
+        :param str biome_name: name of layer's biome
+        :param str layer_name: name of layer to remove
+        """
+        layers_data = self.get_layers_data(biome_name)
+        layers_data.pop(layer_name)
+        self.set_layers_data(biome_name, layers_data)
+
+    def remove_asset(self, biome_name, layer_name, asset_name):
+        """
+        Removes asset from model
+        :param biome_name: name of layer's biome
+        :param layer_name: name of asset's layer
+        :param asset_name: name of asset to remove
+        """
+
+        assets_data = self.get_assets_data(biome_name, layer_name)
+        assets_data.pop(asset_name)
+        self.set_assets_data(biome_name, layer_name, assets_data)
+
+    def set_layer_visibility(self, biome_name, layer_name, visibility):
+        """
+        Sets visibility data to given layer in model
+        :param str biome_name: layer's biome
+        :param str layer_name: name of layer to unhide
+        :param bool visibility: visibility state
+        """
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["visible"] = visibility
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
+    def set_layer_translate_enabled(self, biome_name, layer_name, enabled):
+        """
+        Sets translate enabled data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param bool enabled: True will be enabled, False disabled
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        translate_data["enabled"] = enabled
+        self.set_layer_translate_data(biome_name, layer_name, translate_data)
+
+    def set_layer_translate_min(self, biome_name, layer_name, vector):
+        """
+        Sets translate min data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param tuple(float) vector: transform min data (x, y, z)
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        translate_data["translate_min"] = vector
+        self.set_layer_translate_data(biome_name, layer_name, translate_data)
+
+    def set_layer_translate_max(self, biome_name, layer_name, vector):
+        """
+        Sets translate max data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param tuple(float) vector: transform max data (x, y, z)
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        translate_data["translate_max"] = vector
+        self.set_layer_translate_data(biome_name, layer_name, translate_data)
+
+    def set_layer_rotate_enabled(self, biome_name, layer_name, enabled):
+        """
+        Sets rotate enabled data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param bool enabled: True will be enabled, False disabled
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        rotate_data["enabled"] = enabled
+        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
+
+    def set_layer_rotate_min(self, biome_name, layer_name, vector):
+        """
+        Sets rotate min data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param tuple(float) vector: rotate min data (x, y, z)
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        rotate_data["rotate_min"] = vector
+        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
+
+    def set_layer_rotate_max(self, biome_name, layer_name, vector):
+        """
+        Sets rotate max data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param tuple(float) vector: rotate max data (x, y, z)
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        rotate_data["rotate_max"] = vector
+        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
+
+    def set_layer_scale_enabled(self, biome_name, layer_name, enabled):
+        """
+        Sets scale enabled data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param bool enabled: True will be enabled, False disabled
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["enabled"] = enabled
+        self.set_layer_scale_data(biome_name, layer_name, scale_data)
+
+    def set_layer_scale_min(self, biome_name, layer_name, value):
+        """
+        Sets scale min data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param float value: scale min data
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["scale_min"] = value
+        self.set_layer_scale_data(biome_name, layer_name, scale_data)
+
+    def set_layer_scale_max(self, biome_name, layer_name, value):
+        """
+        Sets scale max data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param float value: scale max data
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["scale_max"] = value
+        self.set_layer_scale_data(biome_name, layer_name, scale_data)
+
+    def get_layer_translate_data(self, biome_name, layer_name):
+        """
+        Gets translate data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: translate data
+        :rtype: dict
+        """
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        return transforms_data["translate"]
+
+    def get_layer_rotate_data(self, biome_name, layer_name):
+        """
+        Gets rotate data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: rotate data
+        :rtype: dict
+        """
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        return transforms_data["rotate"]
+
+    def get_layer_scale_data(self, biome_name, layer_name):
+        """
+        Gets scale data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: scale data
+        :rtype: dict
+        """
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        return transforms_data["scale"]
+
+    def get_layer_translate_enabled(self, biome_name, layer_name):
+        """
+        Gets translate enabled data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: enabled data
+        :rtype: bool
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        return translate_data["enabled"]
+
+    def get_layer_translate_min(self, biome_name, layer_name):
+        """
+        Gets translate min data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: translate min data
+        :rtype: tuple(float, float, float)
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        return translate_data["translate_min"]
+
+    def get_layer_translate_max(self, biome_name, layer_name):
+        """
+        Gets translate min data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: translate max data
+        :rtype: tuple(float, float, float)
+        """
+        translate_data = self.get_layer_translate_data(biome_name, layer_name)
+        return translate_data["translate_max"]
+
+    def get_layer_rotate_enabled(self, biome_name, layer_name):
+        """
+        Gets rotate enabled data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: enabled data
+        :rtype: bool
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        return rotate_data["enabled"]
+
+    def get_layer_rotate_min(self, biome_name, layer_name):
+        """
+        Gets rotate min data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: rotate min data
+        :rtype: tuple(float, float, float)
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        return rotate_data["rotate_min"]
+
+    def get_layer_rotate_max(self, biome_name, layer_name):
+        """
+        Gets rotate max data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: rotate max data
+        :rtype: tuple(float, float, float)
+        """
+        rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
+        return rotate_data["rotate_max"]
+
+    def get_layer_scale_enabled(self, biome_name, layer_name):
+        """
+        Gets scale enabled data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: enabled data
+        :rtype: bool
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        return scale_data["enabled"]
+
+    def get_layer_scale_min(self, biome_name, layer_name):
+        """
+        Gets scale min data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: scale min data
+        :rtype: float
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        return scale_data["scale_min"]
+
+    def get_layer_scale_max(self, biome_name, layer_name):
+        """
+        Gets scale max data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: scale max data
+        :rtype: float
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        return scale_data["scale_max"]
+
+    def set_layers_data(self, biome_name, layers_data):
+        biome_data = self.get_biome_data(biome_name)
+        biome_data["layers"] = layers_data
+        self.set_biome_data(biome_name, biome_data)
+
+    def set_layer_data(self, biome_name, layer_name, layer_data):
+        biome_data = self.get_biome_data(biome_name)
+        biome_data["layers"][layer_name] = layer_data
+        self.set_biome_data(biome_name, biome_data)
+
+    def set_asset_data(self, biome_name, layer_name, asset_name, asset_data):
+        assets_data = self.get_assets_data(biome_name, layer_name)
+        assets_data[asset_name] = asset_data
+        self.set_assets_data(biome_name, layer_name, assets_data)
+
+    def set_assets_data(self, biome_name, layer_name, assets_data):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["assets"] = assets_data
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
+    def set_biome_data(self, biome_name, biome_data):
+        self.biomes[biome_name] = biome_data
+
+    def reset_biomes_data(self):
+        self.biomes = {}
+
+    def set_scatter_mode(self, biome_name, layer_name, index):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["scatter_mode"] = index
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_amount_mode(self, biome_name, layer_name, index):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["amount_mode"] = index
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_amount(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["amount"] = value
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_seed(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["seed"] = value
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_cull_overlapping(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["cull_overlapping"] = value
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_overlapping_radius(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["overlapping_radius"] = value
+        self.set_scattering_data(biome_name, layer_name, scattering_data)
+
+    def set_asset_probability(self, biome_name, layer_name, asset_name, value):
+        asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
+        asset_data["probability"] = value
+        self.set_asset_data(biome_name, layer_name, asset_name, asset_data)
+
+    def get_scatter_mode(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["scatter_mode"]
+
+    def get_amount_mode(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["amount_mode"]
+
+    def get_amount(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["amount"]
+
+    def get_seed(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["seed"]
+
+    def get_cull_overlapping(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["cull_overlapping"]
+
+    def get_overlapping_radius(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["overlapping_radius"]
+
+    @staticmethod
+    def make_name_unique(name, data):
+        """
+        Checks all keys of 'data' to see if 'name' already exists, if so makes it unique
+        :param str name: name to make unique
+        :param dict data: data of names already contained in model
+        :return: unique name
+        :rtype: str
+        """
+        unique_name = name[:]
+        i = 1
+        while unique_name in data.keys():
+            unique_name = name + str(i)
+            i += 1
+
+        return unique_name
+
+    def get_biomes_data(self):
+        return self.biomes
+
+    def get_biomes_names(self):
+        return self.biomes.keys()
+
+    def get_layers_data(self, biome_name):
+        if not biome_name:
+            return dict()
+        return self.get_biome_data(biome_name)["layers"]
+
+    def get_assets_data(self, biome_name, layer_name):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        return layer_data["assets"]
+
+    def get_asset_data(self, biome_name, layer_name, asset_name):
+        return self.get_assets_data(biome_name, layer_name)[asset_name]
+
+    def get_layer_data(self, biome_name, layer_name):
+        return self.get_layers_data(biome_name)[layer_name]
+
+    def get_scattering_data(self, biome_name, layer_name):
+        return self.get_layer_data(biome_name, layer_name)["scattering_settings"]
+
+    def set_scattering_data(self, biome_name, layer_name, scattering_data):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["scattering_settings"] = scattering_data
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
+    def get_layer_transforms_data(self, biome_name, layer_name):
+        return self.get_layer_data(biome_name, layer_name)["transforms"]
+
+    def set_layer_transforms_data(self, biome_name, layer_name, transforms_data):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["transforms"] = transforms_data
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
+    def set_layer_translate_data(self, biome_name, layer_name, translate_data):
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        transforms_data["translate"] = translate_data
+        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
+
+    def set_layer_rotate_data(self, biome_name, layer_name, rotate_data):
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        transforms_data["rotate"] = rotate_data
+        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
+
+    def set_layer_scale_data(self, biome_name, layer_name, scale_data):
+        transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
+        transforms_data["scale"] = scale_data
+        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
+
+    def get_biome_data(self, biome_name):
+        if not biome_name:
+            return dict()
+        return self.biomes[biome_name]
+
+    def get_default_biome_data(self):
+        """
+        Gets the default layer's data for the given layer name
+        :param str name: name of the layer to initialize default data
+        :return: default layer's data
+        :rtype: dict
+        """
+        return {"layers": {}}
+
+    def get_default_layer_data(self, layer_name):
+        return {
+            "visible": True,
+            "name": layer_name,
+            "scattering_settings": self.get_default_scattering_settings(),
+            "transforms": self.get_default_transforms_data(),
+            "assets": {}
+        }
+
+    def get_default_asset_data(self, asset_name):
+        return {
+            "visible": True,
+            "name": asset_name,
+            "probability": 100
+        }
+
+    def get_default_scattering_settings(self):
+        scattering_settings = {
+            "scatter_mode": 0,
+            "amount_mode": 1,
+            "amount": 1000,
+            "seed": 0,
+            "cull_overlapping": False,
+            "overlapping_radius": 0.1
+        }
+        return scattering_settings
+
+    def get_default_transforms_data(self):
+        return {
+            "translate": {"enabled": False, "translate_min": (0, 0, 0), "translate_max": (0, 0, 0)},
+            "rotate": {"enabled": False, "rotate_min": (0, 0, 0), "rotate_max": (0, 0, 0)},
+            "scale": {"enabled": False, "scale_min": 1, "scale_max": 1}
+        }
+
+    def biome_exists(self, biome_name):
+        """
+        Checks if given biome name exists
+        :param str biome_name: biome name
+        :return: True or False
+        :rtype: bool
+        """
+        return self.biomes.get(biome_name)
+

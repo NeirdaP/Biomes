@@ -1,0 +1,186 @@
+from qtpy import QtWidgets, QtCore
+
+from biomes.ui.biomes_widgets import VisibilityCheckBox, \
+    BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog
+from biomes.utils import utils
+
+
+class AssetsSettings(QtWidgets.QWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.assets_table = AssetsTable(self.controller, self.main_window)
+        self.assets_buttons = AssetsButtons(self.controller, self.main_window)
+        self.layout().addWidget(self.assets_table)
+        self.layout().addWidget(self.assets_buttons)
+
+    def update_view(self):
+        self.assets_table.update_view()
+
+    def get_current_asset(self):
+        return self.assets_table.get_current_asset()
+
+
+class AssetsButtons(QtWidgets.QWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().addItem(QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding,
+                                                      QtWidgets.QSizePolicy.Minimum))
+        self.remove_asset_button = RemoveAssetButton(self.controller, self.main_window)
+        self.add_asset_button = AddAssetButton(self.controller, self.main_window)
+        self.layout().addWidget(self.remove_asset_button)
+        self.layout().addWidget(self.add_asset_button)
+
+
+class AssetVisibilityCheckBox(VisibilityCheckBox):
+    pass
+
+
+class AssetNameItem(NameItem):
+    """
+    Called when editing an AssetNameItem in the AssetsSettings
+    Implemented for alignment and setting a custom validator (see NameValidator)
+    """
+
+    def name_changed(self):
+        if not self.name == self.text():
+            biome_name = self.main_window.get_current_biome()
+            layer_name = self.main_window.get_current_layer()
+            layer_name = self.controller.rename_asset(biome_name, layer_name, self.name, self.text())
+            self.name = layer_name
+            self.setText(layer_name)
+
+
+class AssetSettingsButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("settings.png"))
+
+
+class ProbabilitySlider(PercentSlider):
+
+    def __init__(self, controller, main_window, table, default_value=100, parent=None):
+        super().__init__(controller, main_window, default_value=default_value, parent=parent)
+        self.table = table
+
+    def _on_value_changed(self):
+        if not self.current_value == self.value():
+            asset_name = self.table.get_asset_name_from_slider(self)
+            self.controller.set_asset_probability(
+                self.main_window.get_current_biome(),
+                self.main_window.get_current_layer(),
+                asset_name,
+                self.value()
+            )
+            self.current_value = self.value()
+
+
+class AssetsTable(TableWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, 2, parent)
+        self.setItemDelegateForColumn(0, NameDelegate())
+        self.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.horizontalHeader().hide()
+        self.setColumnWidth(2, 20)
+        self.itemChanged.connect(self._item_changed)
+        self.itemSelectionChanged.connect(self._item_selection_changed)
+
+    def _item_changed(self, item):
+        if isinstance(item, NameItem):
+            item.name_changed()
+
+    def _item_selection_changed(self):
+        self.main_window.update_assets_enabled_buttons()
+
+    def _add_asset(self, asset_data):
+        row = self.rowCount()
+        slider = ProbabilitySlider(self.controller, self.main_window, self, default_value=asset_data["probability"])
+        slider_item = QtWidgets.QTableWidgetItem()
+        slider_item.setFlags(QtCore.Qt.NoItemFlags)
+        self.insertRow(row)
+        self.setItem(row, 0, AssetNameItem(self.controller, self.main_window, asset_data["name"]))
+        self.setItem(row, 1, slider_item)
+        self.setCellWidget(row, 1, slider)
+
+    def set_data(self, assets_data):
+        for i, (name, asset_data) in enumerate(assets_data.items()):
+            self._add_asset(asset_data)
+
+    def get_current_asset(self):
+        if self.currentItem():
+            return self.currentItem().text()
+
+    def get_asset_name_from_slider(self, widget):
+        for row in range(self.rowCount()):
+            if self.cellWidget(row, 1) is widget:
+                return self.item(row, 0).text()
+
+    def update_view(self):
+        self.setRowCount(0)
+        assets_data = self.controller.get_assets_data(
+            self.main_window.get_current_biome(),
+            self.main_window.get_current_layer()
+        )
+        self.set_data(assets_data)
+
+
+class AddAssetButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("add_asset.png"))
+        self.setToolTip("Add asset")
+        self.clicked.connect(self._add_asset)
+
+    def _add_asset(self):
+        selection_error_message = self.controller.assert_selection_for_asset_creation()
+        selection_error_message = selection_error_message
+        if selection_error_message:
+            MessageBox(title="Add Asset",
+                       text=selection_error_message,
+                       parent=self).show()
+            return
+
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+
+        self.controller.add_asset(biome_name, layer_name, self.controller.get_default_asset_name())
+        self.main_window.update_assets_view()
+
+
+class RemoveAssetConfirmDialog(BaseConfirmDialog):
+    def _on_ok_pressed(self):
+        self.controller.remove_asset(
+            self.main_window.get_current_biome(),
+            self.main_window.get_current_layer(),
+            self.main_window.get_current_asset()
+        )
+        self.main_window.update_assets_view()
+
+
+class RemoveAssetButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("remove_asset.png"))
+        self.setToolTip("Remove asset")
+        self.clicked.connect(self._show_remove_asset_dialog)
+
+    def _show_remove_asset_dialog(self):
+        RemoveAssetConfirmDialog(
+            self.controller,
+            self.main_window,
+            title="Remove Asset",
+            label="Remove <font color=yellow>{}</font>?".format(self.main_window.get_current_asset()),
+            parent=self).show()
+

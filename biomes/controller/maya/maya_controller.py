@@ -1,0 +1,1006 @@
+import os
+import shutil
+import maya.cmds as cmds
+from ... model.biomes_model import BiomesModel
+from . import maya_utils, bifrost_utils
+from ...plugins.maya import biomes_node
+from ...files import maya as maya_files
+from ... utils import utils as global_utils
+
+
+class MayaController(object):
+    """
+    Controller for maya, using bifrost 2.3.1 Plugin
+    Used by the view to access model data and doing actions in maya
+
+    Most of the methods have their private siblings,
+    where the non-protected will first update the model, then call it's protected sibling method,
+    which will update the scene
+
+    For example method "add_biome" is used by the view to add a biome,
+    this method will do everything necessary to add a biome in model,
+    then will call it's non-protected sibling method "_add_biome",
+    which will add necessary content in the scene to add a biome
+
+    Same thing for setters, "set_amount" will update the model with the given value,
+    then call "_set_amount" method, which will set the value in maya
+
+    For getters, "get_amount" gets the amount value from the model,
+    while "_get_amount" method gets the amount value from the scene
+    """
+    LAYERS_GROUP_SUFFIX = "_layers"
+
+    def __init__(self, view=None):
+        super().__init__()
+        self.view = view
+        self.model = BiomesModel()
+        self.init_model_from_scene()
+
+    def set_view(self, view):
+        self.view = view
+
+    def add_biome(self, biome_name):
+        default_layer_name = self.model.DEFAULT_LAYER_NAME
+
+        self.model.add_biome(biome_name)
+        self._add_biome(biome_name)
+        self.add_layer(biome_name, default_layer_name)
+
+    def add_layer(self, biome_name, layer_name):
+        layer_data = self.model.add_layer(biome_name, layer_name)
+        self._add_layer(biome_name, layer_data)
+
+        return layer_data
+
+    def add_asset(self, biome_name, layer_name, asset_name):
+        asset_data = self.model.add_asset(biome_name, layer_name, asset_name)
+        self._add_asset(biome_name, layer_name, asset_data)
+
+    def remove_layer(self, biome_name, layer_name):
+        self.model.remove_layer(biome_name, layer_name)
+        self._remove_layer(biome_name, layer_name)
+
+    def remove_asset(self, biome_name, layer_name, asset_name):
+        self.model.remove_asset(biome_name, layer_name, asset_name)
+        self._remove_asset(biome_name, layer_name, asset_name)
+
+    def set_layer_visibility(self, biome_name, layer_name, visibility):
+        self.model.set_layer_visibility(biome_name, layer_name, visibility)
+        self._set_layer_visibility(biome_name, layer_name, visibility)
+
+    def check_biome_name(self, biome_name):
+        """
+        Called by the view to check if the biome name is available
+        Checks if a biome with this name already exist and if another node in maya clashes with this name
+        :param biome_name:
+        :return: error message if the biome name is not available, else return None
+        :rtype: str or None
+        """
+        message = None
+        if self.model.biome_exists(biome_name):
+            message = "Biome '{}' already exists".format(biome_name)
+        elif cmds.objExists("{}{}".format(self._get_biomes_location(), biome_name)):
+            message = "An object '{}' already exists in Maya".format(biome_name)
+        return message
+
+    def assert_selection_for_biome_creation(self):
+        """
+        Make sure selected objects are of type mesh and selecion is not empty
+        :return: error message if assertion faile, else None
+        :rtype: str or None
+        """
+        if not self._get_selected_meshes():
+            return "Please select a mesh first"
+
+    def assert_selection_for_asset_creation(self):
+        if not self._get_selected_meshes():
+            return "Please select a mesh first"
+
+    def rename_biome(self, biome_name, new_biome_name):
+        """
+        Renames the given biome
+        Fix the name for maya if it contains invalid characters
+        Also checks with the model if nothing is clashing, if so makes it unique
+        :param str biome_name: name of the biome to rename
+        :param str new_biome_name: new name for the biome
+        :return: new biome name
+        :rtype: str
+        """
+        self.model.rename_biome(biome_name, new_biome_name)
+        self._rename_biome(biome_name, new_biome_name)
+
+    def rename_layer(self, biome_name, layer_name, new_layer_name):
+        """
+        Renames the given layer from the given biome
+        Fix the name for maya if it contains invalid characters
+        Also checks with the model if nothing is clashing, if so makes it unique
+        :param str biome_name: name of biome
+        :param str layer_name: name of the layer to rename
+        :param str new_layer_name: new name for the layer
+        :return: new layer name
+        :rtype: str
+
+        """
+        new_layer_data = self.model.rename_layer(biome_name, layer_name, new_layer_name)
+        new_layer_name = new_layer_data["name"]
+        layer_path = self._get_layer_transform_path(biome_name, layer_name)
+        cmds.rename(layer_path, new_layer_name)
+        return new_layer_name
+
+    def rename_asset(self, biome_name, layer_name, asset_name, new_asset_name):
+        """
+        Renames the given asset
+        Fix the name for maya if it contains invalid characters
+        Also checks with the model if nothing is clashing, if so makes it unique
+        :param str biome_name: name of layer's biome
+        :param str layer_name: name of asset's layer
+        :param str asset_name: name of asset to rename
+        :param str new_asset_name: new name for the asset
+        :return: new asset name
+        :rtype: str
+        """
+        new_asset_data = self.model.rename_asset(biome_name, layer_name, asset_name, new_asset_name)
+        new_asset_name = new_asset_data["name"]
+        self._rename_asset(biome_name, layer_name, asset_name, new_asset_name)
+        return new_asset_name
+
+    @staticmethod
+    def get_file_path(name):
+        maya_files_folder_path = os.path.dirname(maya_files.__file__)
+        return os.path.join(maya_files_folder_path, name)
+
+    def get_biomes_names(self):
+        return self.model.get_biomes_names()
+
+    def get_default_layer_name(self):
+        return self.model.DEFAULT_LAYER_NAME
+
+    def get_default_asset_name(self):
+        selected = cmds.ls(sl=True)
+        if not selected:
+            return self.model.DEFAULT_ASSET_NAME
+        else:
+            return self._get_object_name_from_path(selected[0])
+
+    def get_layers_data(self, biome_name):
+        return self.model.get_layers_data(biome_name)
+
+    def get_assets_data(self, biome_name, layer_name):
+        return self.model.get_assets_data(biome_name, layer_name)
+
+    def get_scattering_data(self, biome_name, layer_name):
+        return self.model.get_scattering_data(biome_name, layer_name)
+
+    def get_transforms_data(self, biome_name, layer_name):
+        return self.model.get_layer_transforms_data(biome_name, layer_name)
+
+    def get_scatter_mode(self, biome_name, layer_name):
+        return self.model.get_scatter_mode(biome_name, layer_name)
+
+    def get_amount_mode(self, biome_name, layer_name):
+        return self.model.get_amount_mode(biome_name, layer_name)
+
+    def get_amount(self, biome_name, layer_name):
+        return self.model.get_amount(biome_name, layer_name)
+
+    def get_seed(self, biome_name, layer_name):
+        return self.model.get_seed(biome_name, layer_name)
+
+    def get_cull_overlapping(self, biome_name, layer_name):
+        return self.model.get_cull_overlapping(biome_name, layer_name)
+
+    def get_overlapping_radius(self, biome_name, layer_name):
+        return self.model.get_overlapping_radius(biome_name, layer_name)
+
+    def get_layer_translate_enabled(self, biome_name, layer_name):
+        return self.model.get_layer_translate_enabled(biome_name, layer_name)
+
+    def get_layer_translate_min(self, biome_name, layer_name):
+        return self.model.get_layer_translate_min(biome_name, layer_name)
+
+    def get_layer_translate_max(self, biome_name, layer_name):
+        return self.model.get_layer_translate_max(biome_name, layer_name)
+
+    def get_layer_rotate_enabled(self, biome_name, layer_name):
+        return self.model.get_layer_rotate_enabled(biome_name, layer_name)
+
+    def get_layer_rotate_min(self, biome_name, layer_name):
+        return self.model.get_layer_rotate_min(biome_name, layer_name)
+
+    def get_layer_rotate_max(self, biome_name, layer_name):
+        return self.model.get_layer_rotate_max(biome_name, layer_name)
+
+    def get_layer_scale_enabled(self, biome_name, layer_name):
+        return self.model.get_layer_scale_enabled(biome_name, layer_name)
+
+    def get_layer_scale_min(self, biome_name, layer_name):
+        return self.model.get_layer_scale_min(biome_name, layer_name)
+
+    def get_layer_scale_max(self, biome_name, layer_name):
+        return self.model.get_layer_scale_max(biome_name, layer_name)
+
+    def set_scatter_mode(self, biome_name, layer_name, index):
+        self.model.set_scatter_mode(biome_name, layer_name, index)
+        self._set_scatter_mode(biome_name, layer_name, index)
+
+    def set_amount_mode(self, biome_name, layer_name, index):
+        self.model.set_amount_mode(biome_name, layer_name, index)
+        self._set_amount_mode(biome_name, layer_name, index)
+
+    def set_amount(self, biome_name, layer_name, value):
+        self.model.set_amount(biome_name, layer_name, value)
+        self._set_amount(biome_name, layer_name, value)
+
+    def set_seed(self, biome_name, layer_name, value):
+        self.model.set_seed(biome_name, layer_name, value)
+        self._set_seed(biome_name, layer_name, value)
+
+    def set_cull_overlapping(self, biome_name, layer_name, value):
+        self.model.set_cull_overlapping(biome_name, layer_name, value)
+        self._set_cull_overlapping(biome_name, layer_name, value)
+
+    def set_overlapping_radius(self, biome_name, layer_name, value):
+        self.model.set_overlapping_radius(biome_name, layer_name, value)
+        self._set_overlapping_radius(biome_name, layer_name, value)
+
+    def set_asset_probability(self, biome_name, layer_name, asset_name, value):
+        self.model.set_asset_probability(biome_name, layer_name, asset_name, value)
+        self._set_asset_probability(biome_name, layer_name, asset_name, value)
+
+    def set_layer_translate_enabled(self, biome_name, layer_name, enabled):
+        self.model.set_layer_translate_enabled(biome_name, layer_name, enabled)
+        self._set_layer_translate_enabled(biome_name, layer_name, enabled)
+
+    def set_layer_translate_min(self, biome_name, layer_name, vector):
+        self.model.set_layer_translate_min(biome_name, layer_name, vector)
+        self._set_layer_translate_min(biome_name, layer_name, vector)
+
+    def set_layer_translate_max(self, biome_name, layer_name, vector):
+        self.model.set_layer_translate_max(biome_name, layer_name, vector)
+        self._set_layer_translate_max(biome_name, layer_name, vector)
+
+    def set_layer_rotate_enabled(self, biome_name, layer_name, enabled):
+        self.model.set_layer_rotate_enabled(biome_name, layer_name, enabled)
+        self._set_layer_rotate_enabled(biome_name, layer_name, enabled)
+
+    def set_layer_rotate_min(self, biome_name, layer_name, vector):
+        self.model.set_layer_rotate_min(biome_name, layer_name, vector)
+        self._set_layer_rotate_min(biome_name, layer_name, vector)
+
+    def set_layer_rotate_max(self, biome_name, layer_name, vector):
+        self.model.set_layer_rotate_max(biome_name, layer_name, vector)
+        self._set_layer_rotate_max(biome_name, layer_name, vector)
+
+    def set_layer_scale_enabled(self, biome_name, layer_name, enabled):
+        self.model.set_layer_scale_enabled(biome_name, layer_name, enabled)
+        self._set_layer_scale_enabled(biome_name, layer_name, enabled)
+
+    def set_layer_scale_min(self, biome_name, layer_name, value):
+        self.model.set_layer_scale_min(biome_name, layer_name, value)
+        self._set_layer_scale_min(biome_name, layer_name, value)
+
+    def set_layer_scale_max(self, biome_name, layer_name, value):
+        self.model.set_layer_scale_max(biome_name, layer_name, value)
+        self._set_layer_scale_max(biome_name, layer_name, value)
+
+    def get_layer_transforms_data(self, biome_name, layer_name):
+        return self.model.get_layer_transforms_data(biome_name, layer_name)
+
+    def init_model_from_scene(self):
+        """
+        Initializes model with scene data
+        """
+        self.model.reset_biomes_data()
+        for biome_node in cmds.ls(type=biomes_node.BiomesNode.TYPE_NAME):
+            biome_transform_path = cmds.listRelatives(biome_node, p=True, f=True)[0]
+            biome_name = biome_transform_path.split("|")[-1]
+            layers_transforms_path = self._get_layers_transforms_paths_for_biome(biome_transform_path)
+            biome_data = self.model.get_default_biome_data()
+            for layer_transform_path in layers_transforms_path:
+                layer_data = self._get_layer_data_from_node(layer_transform_path)
+                biome_data["layers"][layer_data["name"]] = layer_data
+            self.model.add_biome(biome_name, biome_data)
+
+    # --- PRIVATE ---
+
+    def _add_biome(self, biome_name):
+        """
+        Adds a biome in maya
+        :param biome_name: name of biome
+        """
+        selected_meshes = self._get_selected_meshes()
+        biome_transform_dag_path = "{}{}".format(self._get_biomes_location(), biome_name)
+        cmds.group(name=biome_name, em=True, w=True)
+        biome_node = cmds.createNode(
+            biomes_node.BiomesNode.TYPE_NAME,
+            name="{}_{}".format(biome_name, biomes_node.BiomesNode.TYPE_NAME),
+            parent=biome_transform_dag_path
+        )
+        for mesh in selected_meshes:
+            message_attribute_name = self._get_next_available_message_name(biome_node)
+            cmds.addAttr(
+                biome_node,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr("{}.message".format(mesh), "{}.{}".format(biome_node, message_attribute_name))
+
+        cmds.group(name=self._get_layers_group_name(biome_name), parent=biome_transform_dag_path, em=True)
+        
+    def _add_layer(self, biome_name, layer_data):
+        """
+        Add a layer in maya under the given biome
+        :param biome_name: name of biome to add the layer to
+        :param layer_name: name of layer
+        """
+        new_biome_path = self.get_file_path("new_layer.ma")
+        # Import the layer in a temp group to avoid clashing names in root scene
+        temp_group = "biomes_layer_temp_group"
+        temp_group_unique_path = maya_utils.make_object_path_unique("|" + temp_group)
+        temp_group_unique_name = temp_group_unique_path.split("|")[-1]
+        maya_utils.import_file(new_biome_path, temp_group_unique_name)
+        layer_node = cmds.listRelatives(temp_group_unique_path, c=True, type="transform")[0]
+        layer_name = layer_data["name"]
+        cmds.rename("{}|{}".format(temp_group_unique_path, layer_node), layer_name)
+        cmds.parent("{}|{}".format(temp_group_unique_path, layer_name), self._get_layers_group_path(biome_name))
+
+        # Add assets group
+        assets_group_path = self._get_assets_group_path(biome_name, layer_name)
+        parent = "|".join(assets_group_path.split("|")[:-1])
+        group_name = self._get_assets_group_name()
+        cmds.group(name=group_name, parent=parent, em=True)
+
+        # Add bifrost nodes
+        layer_graph = self._get_layer_graph_path(biome_name, layer_name)
+        meshes = self._get_meshes_from_biome(biome_name)
+        for mesh in meshes:
+            port_name = "object1"
+            port_options = "pathinfo={path=" + mesh + ";setOperation=+;active=true}"
+            cmds.vnnNode(
+                layer_graph,
+                "/meshes_inputs",
+                createOutputPort=[port_name, "Amino::Object"],
+                portOptions=port_options)
+
+            cmds.vnnNode(
+                layer_graph,
+                "/ground_array",
+                createInputPort=[port_name, "Amino::Object"]
+            )
+            cmds.vnnConnect(
+                layer_graph,
+                ".{}".format(port_name),
+                "/ground_array.{}".format(port_name)
+            )
+
+        bifrost_utils.remove_node(layer_graph, "to_delete")
+        cmds.delete(temp_group_unique_path)
+
+    def _get_assets_group_path(self, biome_name, layer_name):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        return "|".join((layer_transform_path, self._get_assets_group_name()))
+
+    def _get_assets_group_name(self):
+        return "assets"
+
+    def _add_asset(self, biome_name, layer_name, asset_data):
+        selected_meshes = self._get_selected_meshes()
+        assets_group_path = self._get_assets_group_path(biome_name, layer_name)
+        if not cmds.objExists(assets_group_path):
+            parent = "|".join(assets_group_path.split("|")[:-1])
+            group_name = self._get_assets_group_name()
+            cmds.group(name=group_name, parent=parent, em=True)
+
+        asset_node = cmds.group(name=asset_data["name"], em=True, p=assets_group_path)
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        # Pause graph to avoid computation while creating nodes
+        pause_plug = "{}.runOnDemand".format(layer_graph_path)
+        paused = cmds.getAttr(pause_plug)
+        cmds.setAttr(pause_plug, True)
+        asset_compound = bifrost_utils.add_compound(
+            layer_graph_path,
+            self._get_asset_compound_name(asset_data["name"])
+        )
+
+        asset_inputs = bifrost_utils.add_input_node(
+            layer_graph_path,
+            name=self._get_asset_input_node_name(asset_data["name"])
+        )
+
+        merge_node = bifrost_utils.add_merge_geometry(
+            layer_graph_path,
+            parent=asset_compound
+        )
+
+        build_array = bifrost_utils.add_build_array(
+            layer_graph_path,
+            parent=asset_compound
+        )
+
+        bifrost_utils.connect_node_to_port(
+            layer_graph_path, build_array,
+            "{}.geometry".format(merge_node),
+            parent=asset_compound
+        )
+
+        bifrost_utils.connect_port(
+            layer_graph_path,
+            "{}/{}.merged".format(asset_compound, merge_node),
+            "{}/{}.{}".format(
+                asset_compound,
+                self._get_output_suffix(),
+                self._get_asset_compound_output_name(asset_data["name"]))
+        )
+
+        for mesh_path in selected_meshes:
+            message_attribute_name = self._get_next_available_message_name(asset_node)
+            cmds.addAttr(
+                asset_node,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr("{}.message".format(mesh_path), "{}.{}".format(asset_node, message_attribute_name))
+            bifrost_utils.add_input_path(
+                graph_path=layer_graph_path,
+                node_name=asset_inputs,
+                path=mesh_path,
+            )
+            bifrost_utils.add_input_port(layer_graph_path, "/{}".format(asset_inputs))
+            # we don't connect the new port right away as we don't know what name it will have
+            # we will connect them all at once
+
+        bifrost_utils.connect_node_to_compound(layer_graph_path, asset_inputs, asset_compound[1:])
+        bifrost_utils.connect_nodes(layer_graph_path, "input", build_array, parent=asset_compound)
+
+        port_name = self._get_asset_compound_output_name(asset_data["name"])
+        source_port = "{}.{}".format(asset_compound, port_name)
+        destination_port = "{}.{}".format("/create_instances.instance_geometries", port_name)
+
+        bifrost_utils.connect_port(layer_graph_path, source_port, destination_port)
+
+        self._add_asset_probability_node(layer_graph_path, asset_data["name"], asset_data["probability"])
+        # Set back graph computation
+        cmds.setAttr(pause_plug, paused)
+
+    def _get_asset_probability_index(self, graph_path, asset_name):
+        probability_port = "/" + self._get_asset_probability_port(graph_path, asset_name)
+        node, port = probability_port.split(".")
+        return cmds.vnnNode(graph_path, node, listPortChildren="instance_geometries").index(port)
+
+    def _add_asset_more_probabilities_node(self, graph_path, asset_name):
+        """
+        Adds a float array and connect it to the "more_probabilities" port of
+        "randomize_selection_by_probabilities" node
+        :param graph_path: dag path of bifrost node
+        :param asset_name: name of asset
+        """
+        more_probabilities_node = self._get_asset_more_probabilities_node_name(asset_name)
+        bifrost_utils.add_node(
+            graph_path,
+            name=more_probabilities_node,
+            node_type="BifrostGraph,Core::Constants,array<float>"
+        )
+        more_probabilities_port = "/" + bifrost_utils.list_ports(graph_path, "/" + more_probabilities_node)[-1]
+        bifrost_utils.connect_port_to_compound(
+            graph_path,
+            more_probabilities_port,
+            "/randomize_selection_by_probabilities.more_probabilities",
+            create=False
+        )
+
+    def _add_asset_probability_node(self, graph_path, asset_name, value):
+        """
+        Adds a probability node for the given asset
+        :param graph_path: path of the bifrost graph
+        :param asset_name: name of the asset
+        :param float value: value of node
+        :return:
+        """
+        probability_index = self._get_asset_probability_index(graph_path, asset_name)
+        probability_node = self._get_asset_probability_node_name(asset_name)
+        bifrost_utils.add_node(graph_path, name=probability_node,
+                               node_type="BifrostGraph,Core::Constants,float")
+        bifrost_utils.set_port_value(graph_path, "/" + probability_node, "value", value)
+        probability_port = "probability_{}".format(probability_index)
+        target_port = "/{}.{}".format("randomize_selection_by_probabilities", probability_port)
+        if probability_index >= 8:
+            # If the index is superior to 8, we are out of available ports
+            # So we switch on the more_probabilities array
+            if bifrost_utils.node_exists(graph_path, "more_probabilities_empty"):
+                bifrost_utils.remove_node(graph_path, "more_probabilities_empty")
+            bifrost_utils.add_input_port(graph_path, "/more_probabilities", probability_port, input_type="float")
+            target_port = "/{}.{}".format("more_probabilities", probability_port)
+        bifrost_utils.connect_port(
+            graph_path,
+            "/{}.output".format(probability_node, probability_port),
+            target_port
+        )
+
+    def _get_output_suffix(self):
+        return "output"
+
+    def _get_compound_suffix(self):
+        return "compound"
+
+    def _get_merge_node_suffix(self):
+        return "merge"
+
+    def _get_array_suffix(self):
+        return "array"
+
+    def _get_input_node_suffix(self):
+        return "input"
+
+    def _get_probability_node_suffix(self):
+        return "probability"
+
+    def _get_more_probabilities_node_suffix(self):
+        return "more_probabilities"
+
+    def _get_asset_more_probabilities_node_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_more_probabilities_node_suffix())
+
+    def _get_asset_probability_node_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_probability_node_suffix())
+
+    def _get_asset_input_node_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_input_node_suffix())
+
+    def _get_asset_compound_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_compound_suffix())
+
+    def _get_asset_merge_node_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_merge_node_suffix())
+
+    def _get_asset_array_node_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_array_suffix())
+
+    def _get_asset_compound_output_name(self, asset_name):
+        return "{}_{}".format(asset_name, self._get_output_suffix())
+
+    def _remove_layer(self, biome_name, layer_name):
+        """
+        Removes the given layer under the given biome in maya
+        :param biome_name: name of biome the layer belongs to
+        :param layer_name: name of the layer to remove
+        :return:
+        """
+        layer_path = self._get_layer_transform_path(biome_name, layer_name)
+        cmds.delete(layer_path)
+
+    def _remove_asset(self, biome_name, layer_name, asset_name):
+        asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
+        cmds.delete(asset_path)
+
+        # Remove related bifrost nodes
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        self._remove_bifrost_nodes_for_asset(layer_graph_path, asset_name)
+
+    def _set_layer_visibility(self, biome_name, layer_name, visibility):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.setAttr("{}.runOnDemand".format(graph_path), not visibility)
+
+    def _set_scatter_mode(self, biome_name, layer_name, index):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["scatter_mode", index])
+
+    def _set_amount_mode(self, biome_name, layer_name, index):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["amount_mode", index])
+
+    def _set_amount(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["amount", value])
+
+    def _set_seed(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["seed", value])
+
+    def _set_cull_overlapping(self, biome_name, layer_name, value):
+        if value:
+            value = "1"
+        else:
+            value = "0"
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["cull_overlapping", value])
+
+    def _set_overlapping_radius(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["overlapping_radius", value])
+
+    def _set_asset_probability(self, biome_name, layer_name, asset_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        probability_node = "/" + self._get_asset_probability_node_name(asset_name)
+        cmds.vnnNode(layer_graph_path, probability_node, setPortDefaultValues=(
+            "value", value * self._get_probability_factor()
+        ))
+
+    def _get_asset_probability_port(self, graph_path, asset_name):
+        asset_compound = "/" + self._get_asset_compound_name(asset_name)
+        asset_compound_port = self._get_asset_compound_output_name(asset_name)
+        return cmds.vnnNode(graph_path, asset_compound, listConnectedNodes=True, connectedTo=asset_compound_port)[0]
+
+    def _get_meshes_from_biome(self, biome_name):
+        biome_path = self._get_biome_node_path(biome_name)
+        return self._get_message_values_from_node(biome_path)
+
+    def _get_meshes_from_asset(self, biome_name, layer_name, asset_name):
+        asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
+        return self._get_message_values_from_node(asset_path)
+
+    def _get_message_values_from_node(self, node_path):
+        mesh_attributes = cmds.listAttr(node_path, userDefined=True)
+        values = []
+        for attribute in mesh_attributes:
+            value = cmds.listConnections("{}.{}".format(node_path, attribute), s=True)
+            if value:
+                values.append(value[0])
+
+        return values
+    def _get_layers_transforms_paths_for_biome(self, biome_path):
+        """
+        Gets all layer's bifrost nodes for the given biome node
+        :param str biome_path: maya dag path of the biome to retrieve layers nodes
+        :return: list of layers nodes
+        :rtype: list
+        """
+        return [cmds.listRelatives(obj, p=True, f=True)[0]
+                for obj in self._get_layers_graphs_paths_for_biome(biome_path)]
+
+    def _get_layers_graphs_paths_for_biome(self, biome_path):
+        return [obj for obj in cmds.listRelatives(biome_path, ad=True, f=True)
+                if cmds.objectType(obj) == "bifrostGraphShape"]
+
+    def _get_selected_meshes(self):
+        """
+        Gets the selected meshes
+        If a transform is selected, gets all of the meshes it contains recursively
+        :return: list of selected meshes
+        :rtype: list[str]
+        """
+        selection = cmds.ls(sl=True, l=True)
+        meshes = []
+        for obj in selection:
+            if cmds.objectType(obj) == "mesh":
+                meshes.append(obj)
+            for child in cmds.listRelatives(obj, ad=True):
+                if cmds.objectType(child) == "mesh":
+                    meshes.append(child)
+        return meshes
+
+    def _get_biome_transform_path(self, biome_name):
+        return cmds.listRelatives(self._get_biome_node_path(biome_name), p=True, f=True)[0]
+
+    @staticmethod
+    def _get_biome_node_path(biome_name):
+        return cmds.ls(
+            "{}_{}".format(
+                biome_name,
+                biomes_node.BiomesNode.TYPE_NAME),
+            type=biomes_node.BiomesNode.TYPE_NAME,
+            l=True)[0]
+
+    def _get_layers_group_path(self, biome_name):
+        """
+        Gets the layers group path of the given biome
+        The biome must exist in the scene
+        :param str biome_name: name of biome
+        :return: layers group dag path
+        :rtype: str
+        """
+
+        return "|".join((self._get_biome_transform_path(biome_name), self._get_layers_group_name(biome_name)))
+
+    def _get_layers_group_name(self, biome_name):
+        return biome_name + self.LAYERS_GROUP_SUFFIX
+
+    def _rename_biome(self, biome_name, new_biome_name):
+        layers_group = self._get_layers_group_name(biome_name)
+        biome_transform_path = self._get_biome_transform_path(biome_name)
+        new_layers_group = self._get_layers_group_name(new_biome_name)
+        cmds.rename(layers_group, new_layers_group)
+        cmds.rename(biome_transform_path, new_biome_name)
+
+    def _rename_asset(self, biome_name, layer_name, asset_name, new_asset_name):
+        asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
+        cmds.rename(asset_path, new_asset_name)
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+
+        self._rename_bifrost_nodes_for_asset(layer_graph_path, asset_name, new_asset_name)
+
+    def _remove_bifrost_nodes_for_asset(self, graph_path, asset_name):
+        asset_compound = self._get_asset_compound_name(asset_name)
+        asset_probability_node = self._get_asset_probability_node_name(asset_name)
+        asset_input_node = self._get_asset_input_node_name(asset_name)
+
+        bifrost_utils.remove_nodes(graph_path, [asset_compound, asset_probability_node, asset_input_node])
+
+    def _rename_bifrost_nodes_for_asset(self, graph_path, asset_name, new_asset_name):
+        asset_compound = self._get_asset_compound_name(asset_name)
+        new_asset_compound = self._get_asset_compound_name(new_asset_name)
+        asset_probability_node = self._get_asset_probability_node_name(asset_name)
+        new_asset_probability_node = self._get_asset_probability_node_name(new_asset_name)
+        asset_input_node = self._get_asset_input_node_name(asset_name)
+        new_asset_input_node = self._get_asset_input_node_name(new_asset_name)
+        asset_compound_output = self._get_asset_compound_output_name(asset_name)
+        new_asset_compound_output = self._get_asset_compound_output_name(new_asset_name)
+
+        bifrost_utils.rename_node(graph_path, asset_compound, new_asset_compound)
+        bifrost_utils.rename_node(graph_path, asset_probability_node, new_asset_probability_node)
+        bifrost_utils.rename_node(graph_path, asset_input_node, new_asset_input_node)
+        bifrost_utils.rename_compound_port(
+            graph_path,
+            "/" + new_asset_compound,
+            asset_compound_output,
+            new_asset_compound_output
+        )
+
+    def _get_biomes_location(self):
+        """
+        Where all the biome nodes will be contained in maya
+        :return: biome location dag path
+        :rtype: str
+        """
+        return "|"
+
+    def _get_layer_transform_path(self, biome_name, layer_name):
+        return cmds.listRelatives(self._get_layer_graph_path(biome_name, layer_name), p=True, f=True)[0]
+
+    def _get_layer_graph_path(self, biome_name, layer_name):
+        biome_path = self._get_biome_transform_path(biome_name)
+        for graph in self._get_layers_graphs_paths_for_biome(biome_path):
+            if graph.split("|")[-1].startswith(layer_name):
+                return graph
+
+    def _get_layer_visibility(self, layer):
+        return not cmds.getAttr("{}.runOnDemand".format(layer))
+
+    def _get_layer_scattering_data(self, layer_graph_path):
+        scattering_data = self.model.get_default_scattering_settings()
+        scattering_data["scatter_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="scatter_mode"))
+        scattering_data["amount_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="amount_mode"))
+        scattering_data["amount"] = float(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="amount"))
+        scattering_data["seed"] = float(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="seed"))
+        scattering_data["cull_overlapping"] = cmds.vnnNode(
+            layer_graph_path, "/scatter_points", qpv="cull_overlapping") == "1"
+        scattering_data["overlapping_radius"] = float(cmds.vnnNode(
+            layer_graph_path, "/scatter_points", qpv="overlapping_radius")
+        )
+        return scattering_data
+
+    def _get_layer_transforms_data(self, layer_graph_path):
+        transforms_data = self.model.get_default_transforms_data()
+
+        translate_data = transforms_data["translate"]
+        rotate_data = transforms_data["rotate"]
+        scale_data = transforms_data["scale"]
+
+        translate_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_translation_on_off", "condition"
+        ))
+        translate_data["translate_min"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_translation", "min"
+        )
+        translate_data["translate_max"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_translation", "max"
+        )
+        rotate_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_rotation_on_off", "condition"
+        ))
+        rotate_data["rotate_min"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_rotation", "min_radians"
+        )
+        rotate_data["rotate_max"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_rotation", "max_radians"
+        )
+        scale_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_scale_on_off", "condition"
+        ))
+        scale_data["scale_min"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_scale", "min"
+        )
+        scale_data["scale_max"] = bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_scale", "max"
+        )
+        transforms_data["translate"] = translate_data
+        transforms_data["rotate"] = rotate_data
+        transforms_data["scale"] = scale_data
+
+        return transforms_data
+
+    def _get_asset_path(self, biome_name, layer_name, asset_name):
+        assets_group_path = self._get_assets_group_path(biome_name, layer_name)
+        return "|".join((assets_group_path, asset_name))
+
+    def _get_object_name_from_path(self, path):
+        return path.split("|")[-1]
+
+    def _get_asset_probability(self, layer_node_path, asset_name):
+        """
+        Get the probability value from the scene of the given asset in the given graph
+        :param str layer_node_path: dag path of bifrost graph
+        :param str asset_name: name of asset
+        :return: probability value
+        :rtype: int
+        """
+        asset_probability_node = self._get_asset_probability_node_name(asset_name)
+        return float(bifrost_utils.get_port_value(layer_node_path, "/" + asset_probability_node, "value")) / \
+            self._get_probability_factor()
+
+    def _get_layer_translate_min(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_translation", "min")
+
+    def _get_layer_translate_max(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_translation", "max")
+
+    def _get_layer_rotate_min(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "min")
+
+    def _get_layer_rotate_max(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "max")
+
+    def _get_layer_scale_min(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_scale", "min")
+
+    def _get_layer_scale_max(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(graph_path, "/randomize_point_scale", "max")
+
+    def _set_layer_translate_enabled(self, biome_name, layer_name, enabled):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_translation_on_off",
+            "condition",
+            self._bool_to_string(enabled)
+        )
+
+    def _set_layer_translate_min(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_translation",
+            "min",
+            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2]))
+
+    def _set_layer_translate_max(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_translation",
+            "max",
+            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2])
+        )
+
+    def _set_layer_rotate_enabled(self, biome_name, layer_name, enabled):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_rotation_on_off",
+            "condition",
+            self._bool_to_string(enabled)
+        )
+
+    def _set_layer_rotate_min(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_rotation",
+            "min_radians",
+            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2])
+        )
+
+    def _set_layer_rotate_max(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_rotation",
+            "max_radians",
+            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2])
+        )
+
+    def _set_layer_scale_enabled(self, biome_name, layer_name, enabled):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_scale_on_off",
+            "condition",
+            self._bool_to_string(enabled)
+        )
+
+    def _set_layer_scale_min(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_scale",
+            "min",
+            value
+        )
+
+    def _set_layer_scale_max(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/randomize_point_scale", "max", value)
+
+    def _get_assets_data_from_layer_node(self, layer_node_path):
+        """
+        Gets the assets data from the given layer
+        :param str layer_node_path:
+        :return: assets data of the layer
+        :rtype: dict
+        """
+        assets_group_path = "{}|{}".format(layer_node_path, self._get_assets_group_name())
+        layer_graph_path = cmds.listRelatives(layer_node_path, s=True)[0]
+        assets_data = dict()
+
+        for asset in cmds.listRelatives(assets_group_path, c=True) or []:
+            asset_data = self.model.get_default_asset_data(asset)
+            asset_data["probability"] = self._get_asset_probability(layer_graph_path, asset)
+            assets_data[asset] = asset_data
+        return assets_data
+
+    def _get_layer_data_from_node(self, layer_node_path):
+        layer_graph_path = cmds.listRelatives(layer_node_path, s=True, f=True)[0]
+        layer_transform_path = cmds.listRelatives(layer_graph_path, p=True, f=True)[0]
+        layer_name = self._get_object_name_from_path(layer_transform_path)
+        layer_data = self.model.get_default_layer_data(layer_name)
+        layer_data["assets"] = self._get_assets_data_from_layer_node(layer_node_path)
+        layer_data["visible"] = self._get_layer_visibility(layer_graph_path)
+        layer_data["scattering_settings"] = self._get_layer_scattering_data(layer_graph_path)
+        layer_data["transforms"] = self._get_layer_transforms_data(layer_graph_path)
+        return layer_data
+
+    def _get_next_available_message_name(self, node):
+        """
+        Gets the name of the next available message to create on a node
+        :param str node: node path
+        :return: message name
+        :rtype: str
+        """
+        message = "object_{}"
+        message_attribute = cmds.listAttr(node, userDefined=True) or []
+        return message.format(str(len(message_attribute) + 1))
+
+    def _get_probability_factor(self):
+        return 100
+
+    def _string_to_bool(self, string):
+        """
+        Converts "1" to True and "0" to False
+        :return: bool value
+        :rtype: bool
+        """
+        return string == "1"
+
+    def _bool_to_string(self, boolean):
+        """
+        Converts True to "1" and False to "0"
+        :param boolean: True or False
+        :return: string
+        :rtype: str
+        """
+        if boolean:
+            return "1"
+        else:
+            return "0"
+    @staticmethod
+    def initialize_plugin():
+        app_dir_path = os.environ["MAYA_APP_DIR"]
+        biomes_icon_name = "biomes.png"
+        maya_version = maya_utils.get_maya_version()
+        maya_version_path = "{}/{}".format(app_dir_path, maya_version)
+        maya_plugins_path = "{}/plug-ins".format(maya_version_path)
+        maya_icons_path = "{}/prefs/icons".format(maya_version_path)
+        biome_plugins_folder = global_utils.get_plugins_folder_path()
+        maya_biomes_plugin_path = "{}/maya/biomes_node.py".format(biome_plugins_folder)
+        biomes_icons_folder = global_utils.get_icons_folder_path()
+        biomes_icon = "{}/{}".format(biomes_icons_folder, biomes_icon_name)
+        shutil.copy(maya_biomes_plugin_path, maya_plugins_path)
+
+        shutil.copy(biomes_icon, "{}/out_{}.png".format(maya_icons_path, biomes_node.BiomesNode.TYPE_NAME))
+
+        maya_utils.load_plugin("biomes_node.py")
+
+

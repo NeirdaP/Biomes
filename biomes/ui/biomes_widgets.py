@@ -1,0 +1,663 @@
+import re
+
+from qtpy import QtWidgets, QtGui, QtCore
+from biomes.utils import utils
+
+
+class DraggableFloatLineEdit(QtWidgets.QLineEdit):
+    """
+    A Line Edit accepting only digits
+    You can drag horizontally to increase or decrease the value of line edit
+    """
+    def __init__(self,
+                 default_value=0,
+                 minimum=None,
+                 maximum=None,
+                 decimals=2,
+                 multiplier=0.01,
+                 parent=None
+                 ):
+        """
+        :param default_value: default value of line edit
+        :param minimum: minimum value accepted by the line edit
+        :param maximum: maximum value accepted by the line edit
+        :param decimals: number of decimals (0 makes it an integer)
+        :param multiplier: speed at which dragging will increase or decrease the value
+        :param parent: parent widget
+        """
+        super().__init__(parent)
+        long_max = 2147483647
+        if minimum is None:
+            minimum = - long_max
+        if maximum is None:
+            maximum = long_max
+        self.is_clicked = False
+        self.dragging = False
+        self.multiplier = multiplier
+        self.ctrl_multiplier = multiplier / 10.0
+        self.shift_multiplier = multiplier * 10.0
+        self.current_multiplier = self.multiplier
+        self.start_x_pos = 0
+        self.start_value = default_value
+        self.minimum = minimum
+        self.maximum = maximum
+        self.setText(default_value)
+        if not decimals:
+            validator = QtGui.QIntValidator(self.minimum, self.maximum)
+        else:
+            validator = QtGui.QDoubleValidator(float(self.minimum), float(self.maximum), decimals)
+            validator.setNotation(QtGui.QDoubleValidator.StandardNotation)
+
+        # Setting local to avoid scientific notation (like 3e^10)
+        locale = QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates)
+        validator.setLocale(locale)
+        self.setValidator(validator)
+
+    def setText(self, text):
+        """
+        Override to convert int or float to string,
+        :param int or float text: text
+        """
+        super().setText("{0:g}".format(float(text)))  # 0:g in a format removes useless trailing zeros
+
+    def text(self):
+        """
+        Override to convert the text from line edit to a float
+        :return: line edit value
+        :rtype: float
+        """
+        value = super().text()
+        if value == "":
+            value = 0
+        return float(value)
+
+    def mousePressEvent(self, e):
+        super().mousePressEvent(e)
+        self.start_x_pos = e.pos().x()
+        self.start_value = float(self.text())
+        self.is_clicked = True
+
+    def mouseMoveEvent(self, e):
+        self.setCursor(QtCore.Qt.SizeHorCursor)
+        if self.is_clicked:
+            value_offset = (self.start_x_pos + e.pos().x()) * self.current_multiplier
+            new_value = self.start_value + value_offset
+            if new_value > self.maximum:
+                new_value = self.maximum
+            elif new_value < self.minimum:
+                new_value = self.minimum
+            self.setText(new_value)
+            self.dragging = True
+
+    def mouseReleaseEvent(self, e):
+        super().mouseReleaseEvent(e)
+        self.is_clicked = False
+        if not self.dragging:
+            self.selectAll()
+            self.unsetCursor()
+        self.dragging = False
+
+    def keyPressEvent(self, event):
+        """
+        Implement Shift drag and Ctrl drag
+        Shift will go faster, Ctrl slower
+        :param event: QEvent
+        """
+        if event.key() == QtCore.Qt.Key_Control:
+            self.current_multiplier = self.ctrl_multiplier
+        elif event.key() == QtCore.Qt.Key_Shift:
+            self.current_multiplier = self.shift_multiplier
+        super().keyPressEvent(event)
+
+    def keyReleaseEvent(self, event):
+        """
+        Reset speed back to normal when Shift and Ctrl ar released
+        :param event: QEvent
+        """
+        if event.key() in (QtCore.Qt.Key_Control, QtCore.Qt.Key_Shift):
+            self.current_multiplier = self.multiplier
+
+        super().keyReleaseEvent(event)
+
+
+class BaseButton(QtWidgets.QPushButton):
+    """
+    Base button for all Biomes buttons
+    """
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Maximum)
+
+
+class NameItem(QtWidgets.QTableWidgetItem):
+    """
+    Item representing a name in a QTableWidget
+    """
+    def __init__(self, controller, main_window, name):
+        super().__init__(name)
+        self.controller = controller
+        self.main_window = main_window
+        self.name = name
+        self.setTextAlignment(QtCore.Qt.AlignCenter)
+
+    def name_changed(self):
+        """
+        Implement this when subclassing this
+        Then connect the itemChanged signal of your QTabelWidget to this method
+        """
+        return
+
+
+class NameLineEdit(QtWidgets.QLineEdit):
+    """
+    Called when editing a NameItem in a QTableWidget
+    Implemented to match alignment of NameItem and setting a custom validator (see NameValidator)
+    """
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setAlignment(QtCore.Qt.AlignCenter)
+        validator = NameValidator()
+        self.setValidator(validator)
+
+
+class NameDelegate(QtWidgets.QItemDelegate):
+    """
+    Delegate for name edition of a NameItem
+    Calling NameLineEdit for edition
+    """
+    def createEditor(self, parent, option, index):
+        return NameLineEdit(parent)
+
+
+class NameValidator(QtGui.QValidator):
+    """
+    Validator to restrict user inputs
+    Restrictions:
+    - alphabetical characters
+    - integers
+    - underscores
+    - Accepts spaces,but replace them by underscores when input is validated
+    - The first character can't be an integer
+    """
+    def __init__(self):
+        super().__init__()
+        self.pattern = r"^(?=\s*$)|([a-zA-Z_])[a-zA-Z0-9_]*$"
+        self.pattern_with_spaces = r"^[a-zA-Z_][a-zA-Z0-9_\s]*$"
+
+    def validate(self, string, pos):
+        if re.match(self.pattern, string):
+            return QtGui.QValidator.Acceptable
+        elif re.match(self.pattern_with_spaces, string):
+            return QtGui.QValidator.Intermediate
+        else:
+            return QtGui.QValidator.Invalid
+
+    def fixup(self, string):
+        """
+        This method is a Qt method
+        It's supposed to return the fixed string, but this Pyside implementation
+        of this method is bad and the result gets lost, so we set the text of the line edit directly
+        :param str string: line edit content
+        """
+        return string.replace(" ", "_")
+
+
+class MessageBox(QtWidgets.QMessageBox):
+    """
+    Base message box for displaying a message
+    Does not trigger anything
+    """
+    def __init__(self, title="Message", text="Warning", parent=None):
+        super().__init__(parent=parent)
+        self.setWindowTitle(title)
+        self.setText(text)
+        if parent:
+            self.setWindowIcon(parent.icon())
+        self.addButton(QtWidgets.QMessageBox.Ok)
+
+
+class BaseConfirmDialog(QtWidgets.QMessageBox):
+    """
+    Base confirm dialog displaying a message with an ok button and a cancel button
+    Implement on_ok_pressed (mandatory) and on_cancel_pressed method (optional)
+    """
+    def __init__(self,
+                 controller,
+                 main_window,
+                 title="Confirm",
+                 label="Are you sure?",
+                 parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setWindowTitle(title)
+        self.setText(label)
+        if parent:
+            self.setWindowIcon(parent.icon())
+        self.addButton(QtWidgets.QMessageBox.No).clicked.connect(self._on_cancel_pressed)
+        self.addButton(QtWidgets.QMessageBox.Yes).clicked.connect(self._on_ok_pressed)
+
+    def _on_ok_pressed(self):
+        raise NotImplementedError
+
+    def _on_cancel_pressed(self):
+        self.close()
+
+
+class BaseInputDialog(QtWidgets.QDialog):
+    """
+    Base Input Dialog for Biomes inputs
+    Implement on_ok_pressed (mandatory) and on_cancel_pressed method (optional)
+    """
+    def __init__(self, controller,
+                 main_window,
+                 title="Dialog",
+                 label="Name",
+                 default_text="",
+                 select_text=False,
+                 parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        if parent:
+            self.setWindowIcon(parent.icon())
+        self.setWindowTitle(title)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setSizeConstraint(QtWidgets.QLayout.SetFixedSize)
+        self.error_message = QtWidgets.QLabel("")
+
+        self.input_layout = QtWidgets.QHBoxLayout()
+        self.buttons_layout = QtWidgets.QHBoxLayout()
+        self.layout().addLayout(self.input_layout)
+        self.layout().addLayout(self.buttons_layout)
+
+        self.label = QtWidgets.QLabel(label)
+        self.edit_line = QtWidgets.QLineEdit(default_text)
+        if select_text:
+            self.edit_line.selectAll()
+        self.edit_line.setValidator(NameValidator())
+        self.button_box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        self.button_box.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        self.input_layout.addWidget(self.label)
+        self.input_layout.addWidget(self.edit_line)
+        self.buttons_layout.addWidget(self.button_box)
+
+        self.button_box.accepted.connect(self._on_ok_pressed)
+        self.button_box.rejected.connect(self._on_cancel_pressed)
+
+    def _on_ok_pressed(self):
+        """
+        Triggered when ok button is pressed
+        """
+        raise NotImplementedError
+
+    def _on_cancel_pressed(self):
+        """
+        Triggered when cancel button is pressed
+        """
+        self.close()
+
+    def display_error_message(self, error_message):
+        """
+        Call this in _on_ok_pressed when input is not valid to display an error message
+        :param str error_message: error message
+        """
+        self.layout().insertWidget(0, self.error_message)
+        self.error_message.setText("<font color=orange> {} </font>".format(error_message))
+
+
+class VisibilityCheckBox(QtWidgets.QCheckBox):
+    """
+    Base class for check boxes triggering visibilities
+    Its appearance is changed in the biomes_css.py
+    """
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setObjectName("VisibilityCheckBox")
+        self.layers_table = parent
+        self.visible_icon_path = utils.get_icon_path("visible.png")
+        self.hidden_icon_path = utils.get_icon_path("hidden.png")
+        self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Maximum)
+        self.toggled.connect(self.toggle_visibility)
+
+    def toggle_visibility(self):
+        pass
+
+
+class SliderDelegate(QtWidgets.QStyledItemDelegate):
+    """
+    Slider delegate for QTableWidgets
+    """
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+    def paint(self, painter, option, index):
+        # Create a slider widget and set its value to the data of the index
+        slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        slider.setMinimum(0)
+        slider.setMaximum(100)
+
+        slider.setValue(index.data())
+        slider.setGeometry(option.rect)
+
+        # Draw the slider widget
+        painter.save()
+        painter.translate(option.rect.topLeft())
+        slider.render(painter)
+        painter.restore()
+
+        # Draw the value of the slider as text in the center of the slider
+        value_str = str(slider.value())
+        font = QtGui.QFont('Arial', 10)
+        painter.setFont(font)
+        value_width = painter.fontMetrics().width(value_str)
+        value_height = painter.fontMetrics().height()
+
+        # Calculate the x-position of the text in the center of the slider
+        text_x = option.rect.x() + (option.rect.width() - value_width) / 2
+
+        # Calculate the y-position of the text in the center of the slider
+        text_y = option.rect.y() + option.rect.height() / 2 + value_height / 2
+
+        painter.drawText(text_x, text_y, value_str)
+
+    def createEditor(self, parent, option, index):
+        # Create a slider widget and set its value to the data of the index
+        slider = QtWidgets.QSlider(QtCore.Qt.Horizontal, parent)
+        slider.setMinimum(0)
+        slider.setMaximum(100)
+        slider.setValue(index.data())
+
+        return slider
+
+    def setEditorData(self, editor, index):
+        value = index.data()
+        editor.setValue(value)
+
+    def setModelData(self, editor, model, index):
+        value = editor.value()
+        model.setData(index, value, QtCore.Qt.EditRole)
+
+
+class TableWidget(QtWidgets.QTableWidget):
+
+    """
+    Base class for table widgets
+    """
+    def __init__(self, controller, main_window, column_count=2, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setColumnCount(column_count)
+        self.setShowGrid(False)
+        self.verticalHeader().hide()
+
+
+class SliderLineEdit(QtWidgets.QLineEdit):
+    """
+    Used by PercentSlider to edit percentage when right clicking on the slider
+    """
+    def __init__(self, slider, parent=None):
+        super().__init__(parent)
+        self.slider = slider
+        font = QtGui.QFont("Arial", 10)
+        font.setBold(True)
+        self.setFont(font)
+        font_metrics = QtGui.QFontMetrics(font)
+        percent_width = font_metrics.width(" %")
+        self.setValidator(QtGui.QIntValidator())
+        self.setFixedSize(self.parent().size().width() - percent_width, self.parent().size().height())
+        self.setAlignment(QtCore.Qt.AlignCenter)
+        self.setObjectName("SliderLineEdit")
+        self.editingFinished.connect(self.editing_finished)
+
+    def editing_finished(self):
+        self.slider.edit_value(int(self.text()))
+        self.hide()
+
+    def focusOutEvent(self, event):
+        self.editing_finished()
+
+
+class PercentSlider(QtWidgets.QSlider):
+    """
+    Custom Slider displaying a text with percentage in the middle of the slider
+    """
+    def __init__(self, controller, main_window, minimum=0, maximum=100, default_value=100, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.line_edit = SliderLineEdit(self, self)
+        self.line_edit.hide()
+        self.edited = False
+        self.current_value = default_value
+        self.setObjectName(self.__class__.__name__)
+        self.setRange(minimum, maximum)
+        self.setTickInterval(1)
+        self.setOrientation(QtCore.Qt.Horizontal)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
+        self.setValue(default_value)
+        self.valueChanged.connect(self._on_value_changed)
+        self.setContentsMargins(20, 0, 20, 0)
+
+    def paintEvent(self, event):
+
+        super().paintEvent(event)
+        if self.edited:
+            return
+        painter = QtGui.QPainter(self)
+
+        font = QtGui.QFont("Arial", 10)
+        font.setBold(True)
+        painter.setFont(font)
+        value_str = "{} %".format(self.value())
+
+        painter.setPen(QtCore.Qt.white)
+        painter.drawText(self.rect(), QtCore.Qt.AlignCenter, value_str)
+
+    def mousePressEvent(self, event):
+        super().mousePressEvent(event)
+        if event.button() == QtCore.Qt.RightButton:
+            self.line_edit.show()
+            self.line_edit.setFixedSize(self.size())
+            self.line_edit.setText(str(self.value()))
+            self.line_edit.selectAll()
+            self.line_edit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
+
+            self.edited = True
+
+    def edit_value(self, value):
+        self.setValue(value)
+        self.edited = False
+
+    def _on_value_changed(self):
+        """
+        Triggered when value is changed by user
+        """
+
+
+class Vector3(QtWidgets.QWidget):
+    """
+    Widget composed of 3 horizontal DraggableFloatLineEdit
+    """
+    value_changed = QtCore.Signal(float, float, float)
+
+    def __init__(self, default_value=(0, 0, 0), minimum=None, maximum=None, multiplier=0.01, decimals=2, parent=None):
+        super().__init__(parent)
+
+        self.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().setMargin(0)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
+        self.x_line_edit = DraggableFloatLineEdit(
+            multiplier=multiplier,
+            decimals=decimals,
+            minimum=minimum,
+            maximum=maximum
+        )
+        self.x_line_edit.setText(default_value[0])
+        self.y_line_edit = DraggableFloatLineEdit(
+            multiplier=multiplier,
+            decimals=decimals,
+            minimum=minimum,
+            maximum=maximum
+        )
+        self.z_line_edit = DraggableFloatLineEdit(
+            multiplier=multiplier,
+            decimals=decimals,
+            minimum=minimum,
+            maximum=maximum
+        )
+        for widget in (self.x_line_edit, self.y_line_edit, self.z_line_edit):
+            widget.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+            widget.setMinimumWidth(20)
+            widget.textChanged.connect(self._on_value_changed)
+            self.layout().addWidget(widget)
+
+    def get_x(self):
+        return self.x_line_edit.text()
+
+    def get_y(self):
+        return self.y_line_edit.text()
+
+    def get_z(self):
+        return self.z_line_edit.text()
+
+    def set_x(self, value):
+        self.x_line_edit.setText(value)
+
+    def set_y(self, value):
+        self.y_line_edit.setText(value)
+
+    def set_z(self, value):
+        self.z_line_edit.setText(value)
+
+    def get_vector(self):
+        return self.get_x(), self.get_y(), self.get_z()
+
+    def set_vector(self, vector):
+        # Blocking first two line edits to avoid signal sending with a vector not fully set yet
+        self.x_line_edit.blockSignals(True)
+        self.y_line_edit.blockSignals(True)
+        self.set_x(vector[0])
+        self.set_y(vector[1])
+        self.set_z(vector[2])
+        self.x_line_edit.blockSignals(False)
+        self.y_line_edit.blockSignals(False)
+
+    def _on_value_changed(self):
+        self.value_changed.emit(*self.get_vector())
+
+
+class WidgetToolsMixin(object):
+    """
+    Tools mixin to mix with a QWidget that has a QFormLayout as its main layout
+    Provides functions to add widgets associated with a label
+    """
+    LABEL_WIDTH = 60
+    CTRL_WIDTH = 150
+    VECTOR_WIDGET = 30
+    MARGIN = 5
+    SPACING = 5
+
+    def add_group(self, name, checkable=False):
+        group = SettingsGroup(name, self)
+        group.setCheckable(checkable)
+        self.layout().addWidget(group)
+        group.label_layout = QtWidgets.QVBoxLayout()
+        group.widget_layout = QtWidgets.QVBoxLayout()
+        layout = QtWidgets.QHBoxLayout()
+        layout.addLayout(group.label_layout)
+        layout.addLayout(group.widget_layout)
+        group.setLayout(layout)
+
+        return group
+
+    def make_field_label(self, label):
+        label = QtWidgets.QLabel(label)
+        label.setAlignment(QtCore.Qt.AlignCenter | QtCore.Qt.AlignRight)
+        label.setMinimumWidth(self.LABEL_WIDTH)
+        return label
+
+    def add_combo_box(self, label):
+        label = self.make_field_label(label)
+        combo_box = QtWidgets.QComboBox()
+        combo_box.setMinimumWidth(self.CTRL_WIDTH)
+        combo_box.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
+        self.layout().addRow(label, combo_box)
+        return combo_box
+
+    def add_check_box(self, label, checked=False):
+        label = self.make_field_label(label)
+        check_box = QtWidgets.QCheckBox()
+        check_box.setChecked(checked)
+        self.layout().addRow(label, check_box)
+        return check_box
+
+    def make_draggable_float(self, parent=None, value=0, multiplier=1.0, minimum=0, maximum=None, decimals=2):
+        long_max = 2147483647
+        if minimum is None:
+            minimum = -long_max
+        if maximum is None:
+            maximum = long_max
+        line_edit = DraggableFloatLineEdit(multiplier=multiplier,
+                                           minimum=minimum, maximum=maximum,
+                                           decimals=decimals, parent=parent)
+        line_edit.setText(value)
+        return line_edit
+
+    def add_draggable_float(self, label, value=0, multiplier=0.01, minimum=0, maximum=None, decimals=2):
+
+        label = self.make_field_label(label)
+
+        line_edit = self.make_draggable_float(
+            value=value,
+            multiplier=multiplier,
+            minimum=minimum,
+            maximum=maximum,
+            decimals=decimals,
+        )
+
+        line_edit.setMinimumWidth(self.CTRL_WIDTH)
+        self.layout().addRow(label, line_edit)
+
+        return line_edit
+
+    def add_vector_3(self, label, decimals=2, multiplier=0.01):
+
+        label = self.make_field_label(label)
+
+        vector_3 = Vector3(
+            minimum=None,
+            maximum=None,
+            decimals=decimals,
+            multiplier=multiplier
+        )
+
+        self.layout().addRow(label, vector_3)
+
+        return vector_3
+
+
+class SettingsGroup(QtWidgets.QGroupBox, WidgetToolsMixin):
+    def __init__(self, name, parent=None):
+        super().__init__(name, parent)
+        self.setLayout(QtWidgets.QFormLayout())
+
+
+class SettingsWidget(QtWidgets.QWidget, WidgetToolsMixin):
+    """
+    This widget can create a variety of control
+    widget on itself (or sometimes another widget).
+    """
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setLayout(QtWidgets.QFormLayout())
+
+
+
+

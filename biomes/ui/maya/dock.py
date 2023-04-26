@@ -31,7 +31,6 @@ class MayaDock(MayaQWidgetDockableMixin, QtWidgets.QWidget):
                                                 self.widget.windowIcon())
 
     def show_dock(self):
-        import maya.cmds as cmds
 
         self.show(dockable=True)
         """
