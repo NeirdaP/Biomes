@@ -1,5 +1,6 @@
 import os
 import shutil
+import math
 import maya.cmds as cmds
 from ... model.biomes_model import BiomesModel
 from . import maya_utils, bifrost_utils
@@ -785,11 +786,16 @@ class MayaController(object):
         rotate_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
             layer_graph_path, "/randomize_point_rotation_on_off", "condition"
         ))
-        rotate_data["rotate_min"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_rotation", "min_radians"
+
+        rotate_data["rotate_min"] = self._radians_to_degrees(
+            bifrost_utils.get_port_value(
+                layer_graph_path, "/randomize_point_rotation", "min_radians"
+            )
         )
-        rotate_data["rotate_max"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_rotation", "max_radians"
+        rotate_data["rotate_max"] = self._radians_to_degrees(
+            bifrost_utils.get_port_value(
+                layer_graph_path, "/randomize_point_rotation", "max_radians"
+            )
         )
         scale_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
             layer_graph_path, "/randomize_point_scale_on_off", "condition"
@@ -835,11 +841,11 @@ class MayaController(object):
 
     def _get_layer_rotate_min(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        return bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "min")
+        return math.degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "min"))
 
     def _get_layer_rotate_max(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        return bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "max")
+        return math.degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "max"))
 
     def _get_layer_scale_min(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -886,20 +892,30 @@ class MayaController(object):
 
     def _set_layer_rotate_min(self, biome_name, layer_name, vector):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        radians = self._degrees_to_radians(vector)
         bifrost_utils.set_port_value(
             graph_path,
             "/randomize_point_rotation",
             "min_radians",
-            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2])
+            "{{{}, {}, {}}}".format(
+                radians[0],
+                radians[1],
+                radians[2],
+            )
         )
 
     def _set_layer_rotate_max(self, biome_name, layer_name, vector):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        degrees = self._degrees_to_radians(vector)
         bifrost_utils.set_port_value(
             graph_path,
             "/randomize_point_rotation",
             "max_radians",
-            "{{{}, {}, {}}}".format(vector[0], vector[1], vector[2])
+            "{{{}, {}, {}}}".format(
+                degrees[0],
+                degrees[1],
+                degrees[2],
+            )
         )
 
     def _set_layer_scale_enabled(self, biome_name, layer_name, enabled):
@@ -985,6 +1001,39 @@ class MayaController(object):
             return "1"
         else:
             return "0"
+
+    def _degrees_to_radians(self, degrees, decimals=2):
+        """
+        Converts radian to degree
+        :param float or str or list[float or str] degrees: degrees to convert to degrees
+        :param int decimals: number of decimals to keep
+        :return: radians
+        :rtype: :rtype: float or tuple[float]
+        """
+        degrees_list = [degrees]
+        if type(degrees) is list:
+            degrees_list = degrees
+        radians_list = []
+        for degree in degrees_list:
+            radians_list.append(round(math.radians(float(degree)), decimals))
+        return tuple(radians_list)
+
+    def _radians_to_degrees(self, radians, decimals=2):
+        """
+        Converts degree to radian
+        :param float or str or list[float or str] radians: radians to convert to degrees
+        :param int decimals: number of decimals to keep
+        :return: degrees
+        :rtype: float or tuple[float]
+        """
+        radians_list = [radians]
+        if type(radians) is list:
+            radians_list = radians
+        degrees_list = []
+        for radian in radians_list:
+            degrees_list.append(round(math.degrees(float(radian)), decimals))
+        return tuple(degrees_list)
+
     @staticmethod
     def initialize_plugin():
         app_dir_path = os.environ["MAYA_APP_DIR"]
