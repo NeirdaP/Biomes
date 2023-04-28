@@ -116,7 +116,7 @@ class LayersTable(TableWidget):
         :param str name: name of the layer
         """
         layer_data = self.controller.add_layer(self.main_window.get_current_biome(), name)
-        self._add_layer(layer_data)
+        row = self._add_layer(layer_data)
         self.setCurrentItem(self.item(row, 1))
 
     def _add_layer(self, layer_data):
@@ -124,6 +124,8 @@ class LayersTable(TableWidget):
         Adds a layer in the layers table and make it current layer
         Only affects view
         :param name: name of the layer
+        :return: row index of added layer
+        :rtype: int
         """
         row = self.rowCount()
         layer_name = layer_data["name"]
@@ -137,6 +139,7 @@ class LayersTable(TableWidget):
         layer_name = LayerNameItem(self.controller, self.main_window, layer_name)
         self.setItem(row, 1, layer_name)
         vis_button.setChecked(layer_data["visible"])
+        return row
 
     def get_layer_name_from_vis_button(self, widget):
         for row in range(self.rowCount()):

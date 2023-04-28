@@ -96,6 +96,24 @@ def add_build_array(graph_path, name="", parent="/", connect_to=None):
     )
 
 
+def pause_graph(graph_path):
+    """
+    Pause the given graph, making not evaluate it's content
+    :param str graph_path: dag path of bifrost graph
+    :return: value before graph were pause
+    :rtype: bool
+    """
+    pause_plug = "{}.runOnDemand".format(graph_path)
+    paused = cmds.getAttr(pause_plug)
+    cmds.setAttr(pause_plug, True)
+    return paused
+
+
+def set_pause_graph(graph_path, value):
+    pause_plug = "{}.runOnDemand".format(graph_path)
+    cmds.setAttr(pause_plug, value)
+
+
 def add_input_path(graph_path, node_name, path="", parent="/", input_name=""):
     if not input_name:
         input_name = "port"

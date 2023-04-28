@@ -132,6 +132,40 @@ class AssetsTable(TableWidget):
         self.set_data(assets_data)
 
 
+class AddAssetDialogue(QtWidgets.QMessageBox):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.setWindowIcon(parent.icon())
+        self.setWindowTitle("Add Asset")
+        self.controller = controller
+        self.main_window = main_window
+        self.add_single_asset_button = BaseButton("Add Single")
+        self.add_multi_asset_button = BaseButton("Add Multi")
+        self.setText("Multiple meshes selected\n"
+                     "Add multiple assets (one for each) or make them a single asset?")
+        self.add_multi_asset_button.clicked.connect(self.add_multi_assets)
+        self.add_single_asset_button.clicked.connect(self.add_single_asset)
+
+        self.addButton(self.add_multi_asset_button, QtWidgets.QMessageBox.AcceptRole)
+        self.addButton(self.add_single_asset_button, QtWidgets.QMessageBox.ApplyRole)
+        close_button = QtWidgets.QPushButton(self)
+        self.addButton(close_button, QtWidgets.QMessageBox.RejectRole)
+        close_button.hide()
+
+    def add_multi_assets(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.add_multi_assets(biome_name, layer_name)
+        self.main_window.update_assets_view()
+
+    def add_single_asset(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.add_asset(biome_name, layer_name, self.controller.get_default_asset_name())
+        self.main_window.update_assets_view()
+
+
 class AddAssetButton(BaseButton):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(parent)
@@ -150,11 +184,16 @@ class AddAssetButton(BaseButton):
                        parent=self).show()
             return
 
-        biome_name = self.main_window.get_current_biome()
-        layer_name = self.main_window.get_current_layer()
+        if len(self.controller.get_selected_meshes()) > 1:
+            AddAssetDialogue(self.controller,
+                             self.main_window,
+                             parent=self).show()
+        else:
+            biome_name = self.main_window.get_current_biome()
+            layer_name = self.main_window.get_current_layer()
 
-        self.controller.add_asset(biome_name, layer_name, self.controller.get_default_asset_name())
-        self.main_window.update_assets_view()
+            self.controller.add_asset(biome_name, layer_name, self.controller.get_default_asset_name())
+            self.main_window.update_assets_view()
 
 
 class RemoveAssetConfirmDialog(BaseConfirmDialog):

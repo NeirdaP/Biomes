@@ -55,7 +55,28 @@ class MayaController(object):
 
     def add_asset(self, biome_name, layer_name, asset_name):
         asset_data = self.model.add_asset(biome_name, layer_name, asset_name)
-        self._add_asset(biome_name, layer_name, asset_data)
+        meshes = self.get_selected_meshes()
+
+        # Pause graph to avoid computation while creating nodes
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+
+        paused = bifrost_utils.pause_graph(layer_graph_path)
+        self._add_asset(biome_name, layer_name, asset_data, meshes)
+
+        # Set back graph computation
+        bifrost_utils.set_pause_graph(layer_graph_path, paused)
+
+    def add_multi_assets(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        # Pause graph to avoid computation while creating nodes
+        paused = bifrost_utils.pause_graph(layer_graph_path)
+        for mesh in self.get_selected_meshes():
+            transform = cmds.listRelatives(mesh, p=True, f=True)[0]
+            asset_name = self._get_object_name_from_path(transform)
+            asset_data = self.model.add_asset(biome_name, layer_name, asset_name)
+            self._add_asset(biome_name, layer_name, asset_data, [mesh])
+        # Set back graph computation
+        bifrost_utils.set_pause_graph(layer_graph_path, paused)
 
     def remove_layer(self, biome_name, layer_name):
         self.model.remove_layer(biome_name, layer_name)
@@ -90,12 +111,12 @@ class MayaController(object):
         :return: error message if assertion faile, else None
         :rtype: str or None
         """
-        if not self._get_selected_meshes():
-            return "Please select a mesh first"
+        if not self.get_selected_meshes():
+            return "Select at least one mesh first"
 
     def assert_selection_for_asset_creation(self):
-        if not self._get_selected_meshes():
-            return "Please select a mesh first"
+        if not self.get_selected_meshes():
+            return "Select at least one mesh first"
 
     def rename_biome(self, biome_name, new_biome_name):
         """
@@ -302,6 +323,23 @@ class MayaController(object):
                 biome_data["layers"][layer_data["name"]] = layer_data
             self.model.add_biome(biome_name, biome_data)
 
+    def get_selected_meshes(self):
+        """
+        Gets the selected meshes
+        If a transform is selected, gets all of the meshes it contains recursively
+        :return: list of selected meshes
+        :rtype: list[str]
+        """
+        selection = cmds.ls(sl=True, l=True)
+        meshes = []
+        for obj in selection:
+            if cmds.objectType(obj) == "mesh":
+                meshes.append(obj)
+            for child in cmds.listRelatives(obj, ad=True, f=True) or []:
+                if cmds.objectType(child) == "mesh":
+                    meshes.append(child)
+        return meshes
+
     # --- PRIVATE ---
 
     def _add_biome(self, biome_name):
@@ -309,7 +347,7 @@ class MayaController(object):
         Adds a biome in maya
         :param biome_name: name of biome
         """
-        selected_meshes = self._get_selected_meshes()
+        selected_meshes = self.get_selected_meshes()
         biome_transform_dag_path = "{}{}".format(self._get_biomes_location(), biome_name)
         cmds.group(name=biome_name, em=True, w=True)
         biome_node = cmds.createNode(
@@ -375,6 +413,7 @@ class MayaController(object):
 
         bifrost_utils.remove_node(layer_graph, "to_delete")
         cmds.delete(temp_group_unique_path)
+        bifrost_utils.set_pause_graph(layer_graph, False)
 
     def _get_assets_group_path(self, biome_name, layer_name):
         layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
@@ -383,8 +422,7 @@ class MayaController(object):
     def _get_assets_group_name(self):
         return "assets"
 
-    def _add_asset(self, biome_name, layer_name, asset_data):
-        selected_meshes = self._get_selected_meshes()
+    def _add_asset(self, biome_name, layer_name, asset_data, meshes):
         assets_group_path = self._get_assets_group_path(biome_name, layer_name)
         if not cmds.objExists(assets_group_path):
             parent = "|".join(assets_group_path.split("|")[:-1])
@@ -393,10 +431,7 @@ class MayaController(object):
 
         asset_node = cmds.group(name=asset_data["name"], em=True, p=assets_group_path)
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        # Pause graph to avoid computation while creating nodes
-        pause_plug = "{}.runOnDemand".format(layer_graph_path)
-        paused = cmds.getAttr(pause_plug)
-        cmds.setAttr(pause_plug, True)
+
         asset_compound = bifrost_utils.add_compound(
             layer_graph_path,
             self._get_asset_compound_name(asset_data["name"])
@@ -432,7 +467,7 @@ class MayaController(object):
                 self._get_asset_compound_output_name(asset_data["name"]))
         )
 
-        for mesh_path in selected_meshes:
+        for mesh_path in meshes:
             message_attribute_name = self._get_next_available_message_name(asset_node)
             cmds.addAttr(
                 asset_node,
@@ -458,8 +493,6 @@ class MayaController(object):
         bifrost_utils.connect_port(layer_graph_path, source_port, destination_port)
 
         self._add_asset_probability_node(layer_graph_path, asset_data["name"], asset_data["probability"])
-        # Set back graph computation
-        cmds.setAttr(pause_plug, paused)
 
     def _get_asset_probability_index(self, graph_path, asset_name):
         probability_port = "/" + self._get_asset_probability_port(graph_path, asset_name)
@@ -499,7 +532,8 @@ class MayaController(object):
         probability_node = self._get_asset_probability_node_name(asset_name)
         bifrost_utils.add_node(graph_path, name=probability_node,
                                node_type="BifrostGraph,Core::Constants,float")
-        bifrost_utils.set_port_value(graph_path, "/" + probability_node, "value", value)
+        bifrost_utils.set_port_value(graph_path, "/" + probability_node, "value",
+                                     value * self._get_probability_factor())
         probability_port = "probability_{}".format(probability_index)
         target_port = "/{}.{}".format("randomize_selection_by_probabilities", probability_port)
         if probability_index >= 8:
@@ -649,23 +683,6 @@ class MayaController(object):
     def _get_layers_graphs_paths_for_biome(self, biome_path):
         return [obj for obj in cmds.listRelatives(biome_path, ad=True, f=True)
                 if cmds.objectType(obj) == "bifrostGraphShape"]
-
-    def _get_selected_meshes(self):
-        """
-        Gets the selected meshes
-        If a transform is selected, gets all of the meshes it contains recursively
-        :return: list of selected meshes
-        :rtype: list[str]
-        """
-        selection = cmds.ls(sl=True, l=True)
-        meshes = []
-        for obj in selection:
-            if cmds.objectType(obj) == "mesh":
-                meshes.append(obj)
-            for child in cmds.listRelatives(obj, ad=True):
-                if cmds.objectType(child) == "mesh":
-                    meshes.append(child)
-        return meshes
 
     def _get_biome_transform_path(self, biome_name):
         return cmds.listRelatives(self._get_biome_node_path(biome_name), p=True, f=True)[0]

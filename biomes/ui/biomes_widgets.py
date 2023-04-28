@@ -32,7 +32,8 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
         if maximum is None:
             maximum = long_max
         self.is_clicked = False
-        self.dragging = False
+        self.is_dragging = False
+        self.is_editing = False
         self.multiplier = multiplier
         self.ctrl_multiplier = multiplier / 10.0
         self.shift_multiplier = multiplier * 10.0
@@ -78,24 +79,28 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
         self.is_clicked = True
 
     def mouseMoveEvent(self, e):
-        self.setCursor(QtCore.Qt.SizeHorCursor)
-        if self.is_clicked:
-            value_offset = (self.start_x_pos + e.pos().x()) * self.current_multiplier
-            new_value = self.start_value + value_offset
-            if new_value > self.maximum:
-                new_value = self.maximum
-            elif new_value < self.minimum:
-                new_value = self.minimum
-            self.setText(new_value)
-            self.dragging = True
+        if not self.is_editing:
+            self.setCursor(QtCore.Qt.SizeHorCursor)
+            if self.is_clicked:
+                value_offset = (self.start_x_pos + e.pos().x()) * self.current_multiplier
+                new_value = self.start_value + value_offset
+                if new_value > self.maximum:
+                    new_value = self.maximum
+                elif new_value < self.minimum:
+                    new_value = self.minimum
+                self.setText(new_value)
+                self.is_dragging = True
+        else:
+            super().mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
         super().mouseReleaseEvent(e)
+        if not self.is_dragging:
+            self.is_editing = True
         self.is_clicked = False
-        if not self.dragging:
-            self.selectAll()
-            self.unsetCursor()
-        self.dragging = False
+        self.is_dragging = False
+
+        self.setCursor(QtGui.QCursor(QtCore.Qt.IBeamCursor))
 
     def keyPressEvent(self, event):
         """
@@ -118,6 +123,10 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
             self.current_multiplier = self.multiplier
 
         super().keyReleaseEvent(event)
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self.is_editing = False
 
 
 class BaseButton(QtWidgets.QPushButton):
