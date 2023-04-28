@@ -616,7 +616,7 @@ class WidgetToolsMixin(object):
         line_edit.setText(value)
         return line_edit
 
-    def add_draggable_float(self, label, value=0, multiplier=0.01, minimum=0, maximum=None, decimals=2):
+    def add_draggable_float(self, label, value=0, multiplier=0.01, minimum=None, maximum=None, decimals=2):
 
         label = self.make_field_label(label)
 

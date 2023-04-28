@@ -59,7 +59,16 @@ QLineEdit[objectName^="SliderLineEdit"]{
      background-color: rgba(0, 0, 0, 0); 
 }
 
-QTableWidget:focus {
+QWidget:focus {
     selection-background-color: rgba(0, 0, 0, 0);
 }
+
+
+QWidget:focus {
+    selection-background-color: rgba(0, 0, 0, 0);
+}
+QScrollArea {
+    border: none;
+}
+
 """
