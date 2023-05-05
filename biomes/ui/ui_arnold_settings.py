@@ -3,6 +3,9 @@ from biomes.ui.biomes_widgets import SettingsWidget
 
 
 class ArnoldSettings(SettingsWidget):
+    """
+    Arnold Settings
+    """
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
         subdivision_group = self.add_group("Subdivision")
@@ -21,8 +24,13 @@ class ArnoldSettings(SettingsWidget):
         self.height = displacement_group.add_draggable_float("Height")
         self.zero_value = displacement_group.add_draggable_float("Zero Value")
         self.autobump = displacement_group.add_check_box("Autobump")
-        self.autobump_visibility = displacement_group.add_draggable_float("Autobump Visibility",
-                                               minimum=0, maximum=255, multiplier=1, decimals=0)
+        self.autobump_visibility = displacement_group.add_draggable_float(
+            "Autobump Visibility",
+            minimum=0,
+            maximum=255,
+            multiplier=1,
+            decimals=0
+        )
 
         normals_group = self.add_group("Normals")
         normals_group.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
@@ -33,5 +41,164 @@ class ArnoldSettings(SettingsWidget):
         self.adaptive_space.addItems(("Raster", "Object"))
         self.uv_smoothing.addItems(("Pin Corners", "Pin Borders", "Linear", "Smooth"))
 
+        self.type.currentIndexChanged.connect(self._type_changed)
+        self.iterations.textChanged.connect(self._iterations_changed)
+        self.adaptive_error.textChanged.connect(self._adaptive_error_changed)
+        self.adaptive_metric.currentIndexChanged.connect(self._adaptive_metric_changed)
+        self.adaptive_space.currentIndexChanged.connect(self._adaptive_space_changed)
+        self.frustum_ignore.stateChanged.connect(self._frustum_ignore_changed)
+        self.uv_smoothing.currentIndexChanged.connect(self._uv_smoothing_changed)
+        self.smooth_derivs.stateChanged.connect(self._smooth_derivs_changed)
 
+        self.padding.textChanged.connect(self._padding_changed)
+        self.height.textChanged.connect(self._height_changed)
+        self.zero_value.textChanged.connect(self._zero_value_changed)
+        self.autobump.stateChanged.connect(self._autobump_changed)
+        self.autobump_visibility.textChanged.connect(self._autobump_visibility_changed)
 
+        self.smoothing.stateChanged.connect(self._smoothing_changed)
+
+    def _type_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_type(
+            biome_name,
+            layer_name,
+            self.type.currentIndex()
+        )
+
+    def _iterations_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_iterations(
+            biome_name,
+            layer_name,
+            self.iterations.text()
+        )
+
+    def _adaptive_error_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_adaptive_error(
+            biome_name,
+            layer_name,
+            self.adaptive_error.text()
+        )
+
+    def _adaptive_metric_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_adaptive_metric(
+            biome_name,
+            layer_name,
+            self.adaptive_metric.currentIndex()
+        )
+
+    def _adaptive_space_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_adaptive_space(
+            biome_name,
+            layer_name,
+            self.adaptive_space.currentIndex()
+        )
+
+    def _frustum_ignore_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_frustum_ignore(
+            biome_name,
+            layer_name,
+            self.frustum_ignore.isChecked()
+        )
+
+    def _uv_smoothing_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_uv_smoothing(
+            biome_name,
+            layer_name,
+            self.uv_smoothing.currentIndex()
+        )
+
+    def _smooth_derivs_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_subdiv_smooth_derivs(
+            biome_name,
+            layer_name,
+            self.smooth_derivs.isChecked()
+        )
+
+    def _padding_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_displacement_padding(
+            biome_name,
+            layer_name,
+            self.padding.text()
+        )
+
+    def _height_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_displacement_height(
+            biome_name,
+            layer_name,
+            self.height.text()
+        )
+
+    def _zero_value_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_displacement_zero_value(
+            biome_name,
+            layer_name,
+            self.zero_value.text()
+        )
+
+    def _autobump_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_displacement_autobump(
+            biome_name,
+            layer_name,
+            self.autobump.isChecked()
+        )
+
+    def _autobump_visibility_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_displacement_visibility(
+            biome_name,
+            layer_name,
+            int(self.autobump_visibility.text())
+        )
+
+    def _smoothing_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_normals_smoothing(
+            biome_name,
+            layer_name,
+            self.smoothing.isChecked()
+        )
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        arnold_data = self.controller.get_arnold_data(biome_name, layer_name)
+        self.type.setCurrentIndex(arnold_data["type"])
+        self.iterations.setText(arnold_data["iterations"])
+        self.adaptive_error.setText(arnold_data["adaptive_error"])
+        self.adaptive_metric.setCurrentIndex(arnold_data["adaptive_metric"])
+        self.adaptive_space.setCurrentIndex(arnold_data["adaptive_space"])
+        self.frustum_ignore.setChecked(arnold_data["frustum_ignore"])
+        self.uv_smoothing.setCurrentIndex(arnold_data["uv_smoothing"])
+        self.smooth_derivs.setChecked(arnold_data["smooth_derivs"])
+        self.padding.setText(arnold_data["padding"])
+        self.height.setText(arnold_data["height"])
+        self.zero_value.setText(arnold_data["zero_value"])
+        self.autobump.setChecked(arnold_data["autobump"])
+        self.autobump_visibility.setText(arnold_data["autobump_visibility"])
+        self.smoothing.setChecked(arnold_data["smoothing"])

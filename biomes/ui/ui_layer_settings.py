@@ -45,7 +45,12 @@ class LayerSettings(QtWidgets.QTabWidget):
             self.assets_settings.assets_table.setRowCount(0)
             return
         self.setEnabled(True)
-        for widget in [self.assets_settings, self.scattering_settings, self.transforms_settings]:
+        for widget in [
+            self.assets_settings,
+            self.scattering_settings,
+            self.transforms_settings,
+            self.arnold_settings
+        ]:
             widget.update_view()
 
 

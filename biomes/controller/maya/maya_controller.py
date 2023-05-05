@@ -196,6 +196,9 @@ class MayaController(object):
     def get_transforms_data(self, biome_name, layer_name):
         return self.model.get_layer_transforms_data(biome_name, layer_name)
 
+    def get_arnold_data(self, biome_name, layer_name):
+        return self.model.get_layer_arnold_data(biome_name, layer_name)
+
     def get_scatter_mode(self, biome_name, layer_name):
         return self.model.get_scatter_mode(biome_name, layer_name)
 
@@ -304,6 +307,62 @@ class MayaController(object):
     def set_layer_scale_max(self, biome_name, layer_name, value):
         self.model.set_layer_scale_max(biome_name, layer_name, value)
         self._set_layer_scale_max(biome_name, layer_name, value)
+
+    def set_subdiv_type(self, biome_name, layer_name, value):
+        self.model.set_subdiv_type(biome_name, layer_name, value)
+        self._set_subdiv_type(biome_name, layer_name, value)
+
+    def set_subdiv_iterations(self, biome_name, layer_name, value):
+        self.model.set_subdiv_iterations(biome_name, layer_name, value)
+        self._set_subdiv_iterations(biome_name, layer_name, value)
+
+    def set_subdiv_adaptive_error(self, biome_name, layer_name, value):
+        self.model.set_subdiv_adaptive_error(biome_name, layer_name, value)
+        self._set_subdiv_adaptive_error(biome_name, layer_name, value)
+
+    def set_subdiv_adaptive_metric(self, biome_name, layer_name, value):
+        self.model.set_subdiv_adaptive_metric(biome_name, layer_name, value)
+        self._set_subdiv_adaptive_metric(biome_name, layer_name, value)
+
+    def set_subdiv_adaptive_space(self, biome_name, layer_name, value):
+        self.model.set_subdiv_adaptive_space(biome_name, layer_name, value)
+        self._set_subdiv_adaptive_space(biome_name, layer_name, value)
+
+    def set_subdiv_frustum_ignore(self, biome_name, layer_name, value):
+        self.model.set_subdiv_frustum_ignore(biome_name, layer_name, value)
+        self._set_subdiv_frustum_ignore(biome_name, layer_name, value)
+
+    def set_subdiv_uv_smoothing(self, biome_name, layer_name, value):
+        self.model.set_subdiv_uv_smoothing(biome_name, layer_name, value)
+        self._set_subdiv_uv_smoothing(biome_name, layer_name, value)
+
+    def set_subdiv_smooth_derivs(self, biome_name, layer_name, value):
+        self.model.set_subdiv_smooth_derivs(biome_name, layer_name, value)
+        self._set_subdiv_smooth_derivs(biome_name, layer_name, value)
+
+    def set_displacement_padding(self, biome_name, layer_name, value):
+        self.model.set_displacement_padding(biome_name, layer_name, value)
+        self._set_displacement_padding(biome_name, layer_name, value)
+
+    def set_displacement_height(self, biome_name, layer_name, value):
+        self.model.set_displacement_height(biome_name, layer_name, value)
+        self._set_displacement_height(biome_name, layer_name, value)
+
+    def set_displacement_zero_value(self, biome_name, layer_name, value):
+        self.model.set_displacement_zero_value(biome_name, layer_name, value)
+        self._set_displacement_zero_value(biome_name, layer_name, value)
+
+    def set_displacement_autobump(self, biome_name, layer_name, value):
+        self.model.set_displacement_autobump(biome_name, layer_name, value)
+        self._set_displacement_autobump(biome_name, layer_name, value)
+
+    def set_displacement_visibility(self, biome_name, layer_name, value):
+        self.model.set_displacement_visibility(biome_name, layer_name, value)
+        self._set_displacement_visibility(biome_name, layer_name, value)
+
+    def set_normals_smoothing(self, biome_name, layer_name, value):
+        self.model.set_normals_smoothing(biome_name, layer_name, value)
+        self._set_normals_smoothing(biome_name, layer_name, value)
 
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.model.get_layer_transforms_data(biome_name, layer_name)
@@ -648,6 +707,133 @@ class MayaController(object):
             "value", value * self._get_probability_factor()
         ))
 
+    def _set_subdiv_type(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_type",
+            value
+        )
+
+    def _set_subdiv_iterations(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_iterations",
+            int(value)
+        )
+
+    def _set_subdiv_adaptive_error(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_adaptive_error",
+            value
+        )
+
+    def _set_subdiv_adaptive_metric(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_adaptive_metric",
+            value
+        )
+
+    def _set_subdiv_adaptive_space(self, biome_name, layer_name, value):
+        print(value)
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_adaptive_space",
+            value
+        )
+
+    def _set_subdiv_frustum_ignore(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_frustum_ignore",
+            int(value)
+        )
+
+    def _set_subdiv_uv_smoothing(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_uv_smoothing",
+            value
+        )
+
+    def _set_subdiv_smooth_derivs(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "subdiv_smooth_derivs",
+            int(value)
+        )
+
+    def _set_displacement_padding(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "disp_padding",
+            value
+        )
+
+    def _set_displacement_height(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "disp_height",
+            value
+        )
+
+    def _set_displacement_zero_value(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "disp_zero_value",
+            value
+        )
+
+    def _set_displacement_autobump(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "disp_autobump",
+            int(value)
+        )
+
+    def _set_displacement_visibility(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "autobump_visibility_by_ray_type",
+            value
+        )
+
+    def _set_normals_smoothing(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            "/set_Arnold_mesh_settings",
+            "smoothing",
+            int(value)
+        )
+
     def _get_asset_probability_port(self, graph_path, asset_name):
         asset_compound = "/" + self._get_asset_compound_name(asset_name)
         asset_compound_port = self._get_asset_compound_output_name(asset_name)
@@ -784,6 +970,42 @@ class MayaController(object):
         )
         return scattering_data
 
+    def _get_layer_arnold_data(self, layer_graph_path):
+        node_path = "/set_Arnold_mesh_settings"
+        arnold_data = self.model.get_default_arnold_data()
+        arnold_data["type"] = int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_type"))
+
+        arnold_data["iterations"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_iterations")
+        print(arnold_data["iterations"])
+        arnold_data["adaptive_error"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_error")
+        arnold_data["adaptive_metric"] = int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_metric"))
+        arnold_data["adaptive_space"] = int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_space"))
+        arnold_data["frustum_ignore"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_frustum_ignore"))
+        arnold_data["uv_smoothing"] = int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_uv_smoothing"))
+        arnold_data["smooth_derivs"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_smooth_derivs"))
+        arnold_data["padding"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_padding")
+        arnold_data["height"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_height")
+        arnold_data["zero_value"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_zero_value")
+        arnold_data["autobump"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_autobump"))
+        arnold_data["autobump_visibility"] = bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "autobump_visibility_by_ray_type")
+        arnold_data["smoothing"] = self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "smoothing"))
+
+        return arnold_data
+
     def _get_layer_transforms_data(self, layer_graph_path):
         transforms_data = self.model.get_default_transforms_data()
 
@@ -871,6 +1093,48 @@ class MayaController(object):
     def _get_layer_scale_max(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return bifrost_utils.get_port_value(graph_path, "/randomize_point_scale", "max")
+
+    def _get_subdiv_type(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_iterations(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_adaptive_error(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_adaptive_metric(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_adaptive_space(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_frustum_ignore(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_uv_smoothing(self, biome_name, layer_name):
+        return
+
+    def _get_subdiv_smooth_derivs(self, biome_name, layer_name):
+        return
+
+    def _get_displacement_padding(self, biome_name, layer_name):
+        return
+
+    def _get_displacement_height(self, biome_name, layer_name):
+        return
+
+    def _get_displacement_zero_value(self, biome_name, layer_name):
+        return
+
+    def _get_displacement_autobump(self, biome_name, layer_name):
+        return
+
+    def _get_displacement_visibility(self, biome_name, layer_name):
+        return
+
+    def _get_normals_smoothing(self, biome_name, layer_name):
+        return
 
     def _set_layer_translate_enabled(self, biome_name, layer_name, enabled):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -983,6 +1247,7 @@ class MayaController(object):
         layer_data["visible"] = self._get_layer_visibility(layer_graph_path)
         layer_data["scattering_settings"] = self._get_layer_scattering_data(layer_graph_path)
         layer_data["transforms"] = self._get_layer_transforms_data(layer_graph_path)
+        layer_data["arnold"] = self._get_layer_arnold_data(layer_graph_path)
         return layer_data
 
     def _get_next_available_message_name(self, node):

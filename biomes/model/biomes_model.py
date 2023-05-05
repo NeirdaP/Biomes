@@ -453,6 +453,76 @@ class BiomesModel(object):
         asset_data["probability"] = value
         self.set_asset_data(biome_name, layer_name, asset_name, asset_data)
 
+    def set_subdiv_type(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_type"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_iterations(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_iterations"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_adaptive_error(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_adaptive_error"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_adaptive_metric(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_adaptive_metric"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_adaptive_space(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_adaptive_space"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_frustum_ignore(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_frustum_ignore"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_uv_smoothing(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_uv_smoothing"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_subdiv_smooth_derivs(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["subdiv_smooth_derivs"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_displacement_padding(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["displacement_padding"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_displacement_height(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["displacement_height"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_displacement_zero_value(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["displacement_zero_value"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_displacement_autobump(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["displacement_autobump"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_displacement_visibility(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["displacement_visibility"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
+    def set_normals_smoothing(self, biome_name, layer_name, value):
+        arnold_data = self.get_layer_arnold_data(biome_name, layer_name)
+        arnold_data["normals_smoothing"] = value
+        self.set_layer_arnold_data(biome_name, layer_name, arnold_data)
+
     def get_scatter_mode(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["scatter_mode"]
 
@@ -520,6 +590,14 @@ class BiomesModel(object):
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["transforms"]
 
+    def get_layer_arnold_data(self, biome_name, layer_name):
+        return self.get_layer_data(biome_name, layer_name)["arnold"]
+
+    def set_layer_arnold_data(self, biome_name, layer_name, arnold_data):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["arnold"] = arnold_data
+        self.set_layer_data(biome_name, layer_name, layer_data)
+
     def set_layer_transforms_data(self, biome_name, layer_name, transforms_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["transforms"] = transforms_data
@@ -556,11 +634,12 @@ class BiomesModel(object):
 
     def get_default_layer_data(self, layer_name):
         return {
-            "visible": True,
             "name": layer_name,
+            "visible": True,
+            "assets": {},
             "scattering_settings": self.get_default_scattering_settings(),
             "transforms": self.get_default_transforms_data(),
-            "assets": {}
+            "arnold": self.get_default_arnold_data()
         }
 
     def get_default_asset_data(self, asset_name):
@@ -588,6 +667,24 @@ class BiomesModel(object):
             "scale": {"enabled": False, "scale_min": 1, "scale_max": 1}
         }
 
+    def get_default_arnold_data(self):
+        return {
+            "type": 1,
+            "iterations": 0,
+            "adaptive_error": 0,
+            "adaptive_metric": 0,
+            "adaptive_space": 0,
+            "frustum_ignore": False,
+            "uv_smoothing": 0,
+            "smooth_derivs": False,
+            "padding": 0,
+            "height": 0,
+            "zero_value": 0,
+            "autobump": False,
+            "autobump_visibility": False,
+            "smoothing": False
+
+        }
     def biome_exists(self, biome_name):
         """
         Checks if given biome name exists
