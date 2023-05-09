@@ -744,7 +744,6 @@ class MayaController(object):
         )
 
     def _set_subdiv_adaptive_space(self, biome_name, layer_name, value):
-        print(value)
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
@@ -978,7 +977,6 @@ class MayaController(object):
 
         arnold_data["iterations"] = bifrost_utils.get_port_value(
             layer_graph_path, node_path, "subdiv_iterations")
-        print(arnold_data["iterations"])
         arnold_data["adaptive_error"] = bifrost_utils.get_port_value(
             layer_graph_path, node_path, "subdiv_adaptive_error")
         arnold_data["adaptive_metric"] = int(bifrost_utils.get_port_value(
@@ -1229,7 +1227,7 @@ class MayaController(object):
         :rtype: dict
         """
         assets_group_path = "{}|{}".format(layer_node_path, self._get_assets_group_name())
-        layer_graph_path = cmds.listRelatives(layer_node_path, s=True)[0]
+        layer_graph_path = cmds.listRelatives(layer_node_path, s=True, f=True)[0]
         assets_data = dict()
 
         for asset in cmds.listRelatives(assets_group_path, c=True) or []:
