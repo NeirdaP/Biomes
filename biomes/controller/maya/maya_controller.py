@@ -1320,14 +1320,15 @@ class MayaController(object):
         biomes_icon_name = "biomes.png"
         maya_version = maya_utils.get_maya_version()
         maya_version_path = "{}/{}".format(app_dir_path, maya_version)
-        maya_plugins_path = "{}/plug-ins".format(maya_version_path)
+        maya_plugins_path = "{}/plug-ins/".format(maya_version_path)
         maya_icons_path = "{}/prefs/icons".format(maya_version_path)
         biome_plugins_folder = global_utils.get_plugins_folder_path()
         maya_biomes_plugin_path = "{}/maya/biomes_node.py".format(biome_plugins_folder)
         biomes_icons_folder = global_utils.get_icons_folder_path()
         biomes_icon = "{}/{}".format(biomes_icons_folder, biomes_icon_name)
+        if not os.path.exists(maya_plugins_path):
+            os.mkdir(maya_plugins_path)
         shutil.copy(maya_biomes_plugin_path, maya_plugins_path)
-
         shutil.copy(biomes_icon, "{}/out_{}.png".format(maya_icons_path, biomes_node.BiomesNode.TYPE_NAME))
 
         maya_utils.load_plugin("biomes_node.py")
