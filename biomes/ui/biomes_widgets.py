@@ -4,7 +4,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 from biomes.utils import utils
 
 
-class DraggableFloatLineEdit(QtWidgets.QLineEdit):
+class FloatLineEdit(QtWidgets.QLineEdit):
     """
     A Line Edit accepting only digits
     You can drag horizontally to increase or decrease the value of line edit
@@ -15,6 +15,7 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
                  maximum=None,
                  decimals=2,
                  multiplier=0.01,
+                 draggable=False,
                  parent=None
                  ):
         """
@@ -31,6 +32,7 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
             minimum = - long_max
         if maximum is None:
             maximum = long_max
+        self.draggable = draggable
         self.is_clicked = False
         self.is_dragging = False
         self.is_editing = False
@@ -74,11 +76,16 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
 
     def mousePressEvent(self, e):
         super().mousePressEvent(e)
+        if not self.draggable:
+            return
         self.start_x_pos = e.pos().x()
         self.start_value = float(self.text())
         self.is_clicked = True
 
     def mouseMoveEvent(self, e):
+        if not self.draggable:
+            super().mouseMoveEvent(e)
+            return
         if not self.is_editing:
             self.setCursor(QtCore.Qt.SizeHorCursor)
             if self.is_clicked:
@@ -95,6 +102,8 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
 
     def mouseReleaseEvent(self, e):
         super().mouseReleaseEvent(e)
+        if not self.draggable:
+            return
         if not self.is_dragging:
             self.is_editing = True
         self.is_clicked = False
@@ -119,6 +128,9 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
         Reset speed back to normal when Shift and Ctrl ar released
         :param event: QEvent
         """
+        if not self.draggable:
+            super().keyReleaseEvent(event)
+            return
         if event.key() in (QtCore.Qt.Key_Control, QtCore.Qt.Key_Shift):
             self.current_multiplier = self.multiplier
 
@@ -126,6 +138,8 @@ class DraggableFloatLineEdit(QtWidgets.QLineEdit):
 
     def focusOutEvent(self, event):
         super().focusOutEvent(event)
+        if not self.draggable:
+            return
         self.is_editing = False
 
 
@@ -489,7 +503,7 @@ class PercentSlider(QtWidgets.QSlider):
 
 class Vector3(QtWidgets.QWidget):
     """
-    Widget composed of 3 horizontal DraggableFloatLineEdit
+    Widget composed of 3 horizontal FloatLineEdit
     """
     value_changed = QtCore.Signal(float, float, float)
 
@@ -499,20 +513,20 @@ class Vector3(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setMargin(0)
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
-        self.x_line_edit = DraggableFloatLineEdit(
+        self.x_line_edit = FloatLineEdit(
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
             maximum=maximum
         )
         self.x_line_edit.setText(default_value[0])
-        self.y_line_edit = DraggableFloatLineEdit(
+        self.y_line_edit = FloatLineEdit(
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
             maximum=maximum
         )
-        self.z_line_edit = DraggableFloatLineEdit(
+        self.z_line_edit = FloatLineEdit(
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
@@ -521,7 +535,7 @@ class Vector3(QtWidgets.QWidget):
         for widget in (self.x_line_edit, self.y_line_edit, self.z_line_edit):
             widget.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
             widget.setMinimumWidth(20)
-            widget.textChanged.connect(self._on_value_changed)
+            widget.editingFinished.connect(self._on_value_changed)
             self.layout().addWidget(widget)
 
     def get_x(self):
@@ -604,28 +618,38 @@ class WidgetToolsMixin(object):
         self.layout().addRow(label, check_box)
         return check_box
 
-    def make_draggable_float(self, parent=None, value=0, multiplier=1.0, minimum=0, maximum=None, decimals=2):
+    def make_float(self, parent=None, value=0, multiplier=1.0, minimum=0, maximum=None, decimals=2, draggable=False):
         long_max = 2147483647
         if minimum is None:
             minimum = -long_max
         if maximum is None:
             maximum = long_max
-        line_edit = DraggableFloatLineEdit(multiplier=multiplier,
-                                           minimum=minimum, maximum=maximum,
-                                           decimals=decimals, parent=parent)
+        line_edit = FloatLineEdit(multiplier=multiplier,
+                                  minimum=minimum, maximum=maximum,
+                                  decimals=decimals, parent=parent,
+                                  draggable=draggable)
         line_edit.setText(value)
         return line_edit
 
-    def add_draggable_float(self, label, value=0, multiplier=0.01, minimum=None, maximum=None, decimals=2):
+    def add_float(
+            self,
+            label,
+            value=0,
+            multiplier=0.01,
+            minimum=None,
+            maximum=None,
+            decimals=2,
+            draggable=False):
 
         label = self.make_field_label(label)
 
-        line_edit = self.make_draggable_float(
+        line_edit = self.make_float(
             value=value,
             multiplier=multiplier,
             minimum=minimum,
             maximum=maximum,
             decimals=decimals,
+            draggable=draggable
         )
 
         line_edit.setMinimumWidth(self.CTRL_WIDTH)

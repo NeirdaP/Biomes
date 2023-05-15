@@ -11,8 +11,8 @@ class ArnoldSettings(SettingsWidget):
         subdivision_group = self.add_group("Subdivision")
         subdivision_group.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.type = subdivision_group.add_combo_box("Type")
-        self.iterations = subdivision_group.add_draggable_float("Iterations", multiplier=1, decimals=0)
-        self.adaptive_error = subdivision_group.add_draggable_float("Adaptive Error")
+        self.iterations = subdivision_group.add_float("Iterations", multiplier=1, decimals=0)
+        self.adaptive_error = subdivision_group.add_float("Adaptive Error")
         self.adaptive_metric = subdivision_group.add_combo_box("Adaptive Metric")
         self.adaptive_space = subdivision_group.add_combo_box("Adaptive Space")
         self.frustum_ignore = subdivision_group.add_check_box("Frustum Ignore")
@@ -20,11 +20,11 @@ class ArnoldSettings(SettingsWidget):
         self.smooth_derivs = subdivision_group.add_check_box("Smooth Derivs")
 
         displacement_group = self.add_group("Displacement")
-        self.padding = displacement_group.add_draggable_float("Padding")
-        self.height = displacement_group.add_draggable_float("Height")
-        self.zero_value = displacement_group.add_draggable_float("Zero Value")
+        self.padding = displacement_group.add_float("Padding")
+        self.height = displacement_group.add_float("Height")
+        self.zero_value = displacement_group.add_float("Zero Value")
         self.autobump = displacement_group.add_check_box("Autobump")
-        self.autobump_visibility = displacement_group.add_draggable_float(
+        self.autobump_visibility = displacement_group.add_float(
             "Autobump Visibility",
             minimum=0,
             maximum=255,
@@ -42,19 +42,19 @@ class ArnoldSettings(SettingsWidget):
         self.uv_smoothing.addItems(("Pin Corners", "Pin Borders", "Linear", "Smooth"))
 
         self.type.currentIndexChanged.connect(self._type_changed)
-        self.iterations.textChanged.connect(self._iterations_changed)
-        self.adaptive_error.textChanged.connect(self._adaptive_error_changed)
+        self.iterations.editingFinished.connect(self._iterations_changed)
+        self.adaptive_error.editingFinished.connect(self._adaptive_error_changed)
         self.adaptive_metric.currentIndexChanged.connect(self._adaptive_metric_changed)
         self.adaptive_space.currentIndexChanged.connect(self._adaptive_space_changed)
         self.frustum_ignore.stateChanged.connect(self._frustum_ignore_changed)
         self.uv_smoothing.currentIndexChanged.connect(self._uv_smoothing_changed)
         self.smooth_derivs.stateChanged.connect(self._smooth_derivs_changed)
 
-        self.padding.textChanged.connect(self._padding_changed)
-        self.height.textChanged.connect(self._height_changed)
-        self.zero_value.textChanged.connect(self._zero_value_changed)
+        self.padding.editingFinished.connect(self._padding_changed)
+        self.height.editingFinished.connect(self._height_changed)
+        self.zero_value.editingFinished.connect(self._zero_value_changed)
         self.autobump.stateChanged.connect(self._autobump_changed)
-        self.autobump_visibility.textChanged.connect(self._autobump_visibility_changed)
+        self.autobump_visibility.editingFinished.connect(self._autobump_visibility_changed)
 
         self.smoothing.stateChanged.connect(self._smoothing_changed)
 

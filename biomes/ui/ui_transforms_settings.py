@@ -13,8 +13,8 @@ class TransformsSettings(SettingsWidget):
         self.rotate_min = self.rotate_group.add_vector_3("Min")
         self.rotate_max = self.rotate_group.add_vector_3("Max")
         self.scale_group = self.add_group("Scale", checkable=True)
-        self.scale_min = self.scale_group.add_draggable_float("Min")
-        self.scale_max = self.scale_group.add_draggable_float("Max")
+        self.scale_min = self.scale_group.add_float("Min")
+        self.scale_max = self.scale_group.add_float("Max")
 
         self.translate_group.toggled.connect(self._translate_enabled_changed)
         self.translate_min.value_changed.connect(self._translate_min_changed)
@@ -25,8 +25,8 @@ class TransformsSettings(SettingsWidget):
         self.rotate_max.value_changed.connect(self._rotate_max_changed)
 
         self.scale_group.toggled.connect(self._scale_enabled_changed)
-        self.scale_min.textChanged.connect(self._scale_min_changed)
-        self.scale_max.textChanged.connect(self._scale_max_changed)
+        self.scale_min.editingFinished.connect(self._scale_min_changed)
+        self.scale_max.editingFinished.connect(self._scale_max_changed)
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()

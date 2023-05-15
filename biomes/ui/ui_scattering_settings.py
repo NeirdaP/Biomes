@@ -13,19 +13,19 @@ class ScatteringSettings(SettingsWidget):
         self.scatter_mode.addItems(["Random", "Blue Noise"])
         self.amount_mode = self.scatter_group.add_combo_box("Amount Mode")
         self.amount_mode.addItems(["Radius", "Number", "Density"])
-        self.amount = self.scatter_group.add_draggable_float("Amount", value=1000, decimals=0, multiplier=1, minimum=0)
-        self.seed = self.scatter_group.add_draggable_float("Seed", value=0, decimals=0, multiplier=1)
+        self.amount = self.scatter_group.add_float("Amount", value=1000, decimals=0, multiplier=1, minimum=0)
+        self.seed = self.scatter_group.add_float("Seed", value=0, decimals=0, multiplier=1)
         self.cull_group = self.add_group("Cull")
         self.cull_overlapping = self.cull_group.add_check_box("Cull Overlapping")
-        self.overlapping_radius = self.cull_group.add_draggable_float("Overlapping Radius",
-                                                                      value=0.1, minimum=0)
+        self.overlapping_radius = self.cull_group.add_float("Overlapping Radius",
+                                                            value=0.1, minimum=0)
 
         self.scatter_mode.currentIndexChanged.connect(self._scatter_mode_changed)
         self.amount_mode.currentIndexChanged.connect(self._amount_mode_changed)
-        self.amount.textChanged.connect(self._amount_changed)
-        self.seed.textChanged.connect(self._seed_changed)
+        self.amount.editingFinished.connect(self._amount_changed)
+        self.seed.editingFinished.connect(self._seed_changed)
         self.cull_overlapping.stateChanged.connect(self._cull_overlapping_changed)
-        self.overlapping_radius.textChanged.connect(self._overlapping_radius_changed)
+        self.overlapping_radius.editingFinished.connect(self._overlapping_radius_changed)
 
     def _scatter_mode_changed(self):
         biome_name = self.main_window.get_current_biome()
