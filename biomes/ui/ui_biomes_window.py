@@ -10,6 +10,7 @@ from biomes.utils import utils
 class MainWindow(QtWidgets.QWidget):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
+        self.setObjectName("BiomesWindow")
         self.setWindowTitle("Biomes")
         self.setLayout(QtWidgets.QVBoxLayout())
         biomes_icon = utils.get_icon("biomes.png")

@@ -1,5 +1,6 @@
 import sys
 import os
+from qtpy import QtWidgets
 
 
 def setup_environment():
@@ -10,6 +11,7 @@ def setup_environment():
 
 def show_biomes_for_maya():
 
+    from biomes.controller.maya import maya_utils
     from biomes.ui.ui_biomes_window import MainWindow
     from biomes.ui.maya import dock
     from biomes.controller.maya.maya_controller import MayaController
@@ -18,9 +20,13 @@ def show_biomes_for_maya():
     maya_controller = MayaController()
     biomes_window = MainWindow(maya_controller)
     maya_controller.set_view(biomes_window)
+    main_window = maya_utils.get_main_window()
 
+    biomes_windows = main_window.findChildren(dock.MayaDock)
+    if biomes_windows:
+        for window in biomes_windows:
+            window.close()
     maya_dock = dock.MayaDock(biomes_window)
-
     maya_dock.show_dock()
 
 
