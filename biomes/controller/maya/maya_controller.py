@@ -448,31 +448,26 @@ class MayaController(object):
         cmds.group(name=group_name, parent=parent, em=True)
 
         # Add bifrost nodes
-        layer_graph = self._get_layer_graph_path(biome_name, layer_name)
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         meshes = self._get_meshes_from_biome(biome_name)
         for mesh in meshes:
             port_name = "object1"
             port_options = "pathinfo={path=" + mesh + ";setOperation=+;active=true}"
             cmds.vnnNode(
-                layer_graph,
+                layer_graph_path,
                 "/meshes_inputs",
                 createOutputPort=[port_name, "Amino::Object"],
                 portOptions=port_options)
 
             cmds.vnnNode(
-                layer_graph,
+                layer_graph_path,
                 "/ground_array",
                 createInputPort=[port_name, "Amino::Object"]
             )
-            cmds.vnnConnect(
-                layer_graph,
-                ".{}".format(port_name),
-                "/ground_array.{}".format(port_name)
-            )
-
-        bifrost_utils.remove_node(layer_graph, "to_delete")
+        bifrost_utils.connect_nodes(layer_graph_path, "meshes_inputs", "ground_array")
+        bifrost_utils.remove_node(layer_graph_path, "to_delete")
         cmds.delete(temp_group_unique_path)
-        bifrost_utils.set_pause_graph(layer_graph, False)
+        bifrost_utils.set_pause_graph(layer_graph_path, False)
 
     def _get_assets_group_path(self, biome_name, layer_name):
         layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
