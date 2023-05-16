@@ -467,6 +467,7 @@ class MayaController(object):
         bifrost_utils.connect_nodes(layer_graph_path, "meshes_inputs", "ground_array")
         bifrost_utils.remove_node(layer_graph_path, "to_delete")
         cmds.delete(temp_group_unique_path)
+        self._set_seed(biome_name, layer_data["name"], layer_data["scattering_settings"]["seed"])
         bifrost_utils.set_pause_graph(layer_graph_path, False)
 
     def _get_assets_group_path(self, biome_name, layer_name):
@@ -666,6 +667,10 @@ class MayaController(object):
     def _set_layer_visibility(self, biome_name, layer_name, visibility):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         cmds.setAttr("{}.runOnDemand".format(graph_path), not visibility)
+
+    # ------------------------------
+    # SCATTERING
+    # ------------------------------
 
     def _set_scatter_mode(self, biome_name, layer_name, index):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)

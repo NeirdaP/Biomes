@@ -58,6 +58,28 @@ class ArnoldSettings(SettingsWidget):
 
         self.smoothing.stateChanged.connect(self._smoothing_changed)
 
+    def set_data(self, arnold_data):
+        self.type.setCurrentIndex(arnold_data["type"])
+        self.iterations.setText(arnold_data["iterations"])
+        self.adaptive_error.setText(arnold_data["adaptive_error"])
+        self.adaptive_metric.setCurrentIndex(arnold_data["adaptive_metric"])
+        self.adaptive_space.setCurrentIndex(arnold_data["adaptive_space"])
+        self.frustum_ignore.setChecked(arnold_data["frustum_ignore"])
+        self.uv_smoothing.setCurrentIndex(arnold_data["uv_smoothing"])
+        self.smooth_derivs.setChecked(arnold_data["smooth_derivs"])
+        self.padding.setText(arnold_data["padding"])
+        self.height.setText(arnold_data["height"])
+        self.zero_value.setText(arnold_data["zero_value"])
+        self.autobump.setChecked(arnold_data["autobump"])
+        self.autobump_visibility.setText(arnold_data["autobump_visibility"])
+        self.smoothing.setChecked(arnold_data["smoothing"])
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        arnold_data = self.controller.get_arnold_data(biome_name, layer_name)
+        self.set_data(arnold_data)
+
     def _type_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
@@ -184,21 +206,4 @@ class ArnoldSettings(SettingsWidget):
             self.smoothing.isChecked()
         )
 
-    def update_view(self):
-        biome_name = self.main_window.get_current_biome()
-        layer_name = self.main_window.get_current_layer()
-        arnold_data = self.controller.get_arnold_data(biome_name, layer_name)
-        self.type.setCurrentIndex(arnold_data["type"])
-        self.iterations.setText(arnold_data["iterations"])
-        self.adaptive_error.setText(arnold_data["adaptive_error"])
-        self.adaptive_metric.setCurrentIndex(arnold_data["adaptive_metric"])
-        self.adaptive_space.setCurrentIndex(arnold_data["adaptive_space"])
-        self.frustum_ignore.setChecked(arnold_data["frustum_ignore"])
-        self.uv_smoothing.setCurrentIndex(arnold_data["uv_smoothing"])
-        self.smooth_derivs.setChecked(arnold_data["smooth_derivs"])
-        self.padding.setText(arnold_data["padding"])
-        self.height.setText(arnold_data["height"])
-        self.zero_value.setText(arnold_data["zero_value"])
-        self.autobump.setChecked(arnold_data["autobump"])
-        self.autobump_visibility.setText(arnold_data["autobump_visibility"])
-        self.smoothing.setChecked(arnold_data["smoothing"])
+

@@ -111,7 +111,9 @@ class ScatteringSettings(SettingsWidget):
             current_biome,
             current_layer,
         )
+        self.set_data(scattering_data)
 
+    def set_data(self, scattering_data):
         self.scatter_mode.setCurrentIndex(scattering_data["scatter_mode"])
         self.amount_mode.setCurrentIndex(scattering_data["amount_mode"])
         self.amount.setText(scattering_data["amount"])

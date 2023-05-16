@@ -40,6 +40,9 @@ class TransformsSettings(SettingsWidget):
             current_biome,
             current_layer,
         )
+        self.set_data(transforms_data)
+
+    def set_data(self, transforms_data):
         translate_data = transforms_data["translate"]
         rotate_data = transforms_data["rotate"]
         scale_data = transforms_data["scale"]

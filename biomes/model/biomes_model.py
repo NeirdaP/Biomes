@@ -1,4 +1,4 @@
-
+import random
 
 class BiomesModel(object):
     """
@@ -52,6 +52,7 @@ class BiomesModel(object):
         layers_data = self.get_layers_data(biome_name)
         layer_unique_name = self.make_name_unique(layer_name, layers_data)
         layer_data["name"] = layer_unique_name
+        layer_data["scattering_settings"]["seed"] = random.randrange(0, 1000000)
         layers_data[layer_unique_name] = layer_data
         self.set_layers_data(biome_name, layers_data)
         return layer_data
