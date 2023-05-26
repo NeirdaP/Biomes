@@ -59,7 +59,7 @@ class DuplicateLayerButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("duplicate.png"))
+        self.setIcon(utils.get_icon("duplicate_layer.png"))
         self.setToolTip("Duplicate Layer")
         self.setEnabled(False)
         self.clicked.connect(self.main_window.duplicate_layer)
