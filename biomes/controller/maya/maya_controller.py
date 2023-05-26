@@ -1295,7 +1295,6 @@ class MayaController(object):
         layer_data["visible"] = self._get_layer_visibility(layer_graph_path)
         layer_data["scattering"] = self._get_layer_scattering_data(layer_graph_path)
         layer_data["transforms"] = self._get_layer_transforms_data(layer_graph_path)
-        layer_data["arnold"] = self._get_layer_arnold_data(layer_graph_path)
         return layer_data
 
     def _get_next_available_message_name(self, node):

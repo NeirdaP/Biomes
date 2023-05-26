@@ -39,7 +39,7 @@
                                         {
                                             "metaName": "LayoutPos",
                                             "metaType": "string",
-                                            "metaValue": "-791.06 39.3205"
+                                            "metaValue": "-863.156 28.9609"
                                         }
                                     ]
                                 }
@@ -70,7 +70,7 @@
                                         {
                                             "metaName": "LayoutPos",
                                             "metaType": "string",
-                                            "metaValue": "14.3241 27.0775"
+                                            "metaValue": "525.616 -41.4516"
                                         }
                                     ]
                                 }
@@ -104,9 +104,29 @@
                     "metaValue": "BifrostGraph,Core::Type_Conversion,from_type_any"
                 },
                 {
+                    "metaName": "backdrop",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "backdrop"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Arnold"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-46.7051 -72.6523 299.59 291.079"
+                        }
+                    ]
+                },
+                {
                     "metaName": "ViewportRect",
                     "metaType": "string",
-                    "metaValue": "-776.604 -241.651 1150.99 771.151"
+                    "metaValue": "-1032.9 -243.764 1311.17 878.469"
                 },
                 {
                     "metaName": "DisplayMode",
@@ -116,7 +136,7 @@
                 {
                     "metaName": "LayoutPos",
                     "metaType": "string",
-                    "metaValue": "334.613 -323.868"
+                    "metaValue": "557.202 -102.078"
                 }
             ],
             "ports": [
@@ -146,7 +166,7 @@
                         {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "-267.632 25.5779"
+                            "metaValue": "-305.65 -16.5359"
                         }
                     ]
                 },
@@ -167,7 +187,7 @@
                         {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "-262.355 260.322"
+                            "metaValue": "264.387 73.4143"
                         }
                     ]
                 },
@@ -186,16 +206,28 @@
                         {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "-514.969 15.9572"
+                            "metaValue": "-577.417 6.41707"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "set_Arnold_mesh_settings",
+                    "nodeType": "Rendering::Arnold::set_Arnold_mesh_settings",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-5.15455 -37.2717"
                         }
                     ]
                 }
             ],
             "connections": [
-                {
-                    "source": "merge_geometry.merged",
-                    "target": ".geometry"
-                },
                 {
                     "source": "probability.output",
                     "target": ".probability"
@@ -207,6 +239,14 @@
                 {
                     "source": "build_array.array",
                     "target": "merge_geometry.geometry"
+                },
+                {
+                    "source": "merge_geometry.merged",
+                    "target": "set_Arnold_mesh_settings.mesh"
+                },
+                {
+                    "source": "set_Arnold_mesh_settings.out_mesh",
+                    "target": ".geometry"
                 }
             ],
             "values": [
@@ -214,6 +254,71 @@
                     "valueName": "probability.value",
                     "valueType": "float",
                     "value": "10000f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_type",
+                    "valueType": "Rendering::Arnold::SubdivType",
+                    "value": "Catmull-Clark"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_error",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_metric",
+                    "valueType": "Rendering::Arnold::SubdivAdaptiveMetric",
+                    "value": "Auto"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_adaptive_space",
+                    "valueType": "Rendering::Arnold::SubdivAdaptiveSpace",
+                    "value": "Raster"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_frustum_ignore",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_uv_smoothing",
+                    "valueType": "Rendering::Arnold::SubdivUVSmoothing",
+                    "value": "Pin Corners"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.subdiv_smooth_derivs",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_padding",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_height",
+                    "valueType": "float",
+                    "value": "1f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_zero_value",
+                    "valueType": "float",
+                    "value": "0f"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.disp_autobump",
+                    "valueType": "bool",
+                    "value": "false"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.autobump_visibility_by_ray_type",
+                    "valueType": "uchar",
+                    "value": "255"
+                },
+                {
+                    "valueName": "set_Arnold_mesh_settings.smoothing",
+                    "valueType": "bool",
+                    "value": "true"
                 }
             ],
             "reservedNodeNames": [
