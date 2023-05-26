@@ -1,4 +1,4 @@
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.ui.biomes_widgets import BaseButton, NameItem, NameDelegate, BaseConfirmDialog, VisibilityCheckBox, TableWidget
 from biomes.utils import utils
@@ -11,8 +11,10 @@ class LayerButtons(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QHBoxLayout())
         spacer = QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.layout().addItem(spacer)
+        self.duplicate_layer_button = DuplicateLayerButton(controller, main_window)
         self.remove_layer_button = RemoveLayerButton(controller, main_window)
         self.add_layer_button = AddLayerButton(controller, main_window)
+        self.layout().addWidget(self.duplicate_layer_button)
         self.layout().addWidget(self.remove_layer_button)
         self.layout().addWidget(self.add_layer_button)
 
@@ -49,6 +51,18 @@ class RemoveLayerButton(BaseButton):
             title="Remove Layer",
             label="Remove <font color=yellow>{}</font>?".format(self.main_window.get_current_layer()),
             parent=self).show()
+
+
+class DuplicateLayerButton(BaseButton):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("duplicate.png"))
+        self.setToolTip("Duplicate Layer")
+        self.setEnabled(False)
+        self.clicked.connect(self.main_window.duplicate_layer)
 
 
 class LayerNameItem(NameItem):
@@ -104,10 +118,63 @@ class LayersTable(TableWidget):
         self.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
         self.itemChanged.connect(self._item_changed)
         self.itemSelectionChanged.connect(self._item_selection_changed)
+        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_context_menu)
+
+    def _show_context_menu(self):
+        mouse_pos = QtGui.QCursor.pos()
+        local_pos = self.mapFromGlobal(mouse_pos)
+        item = self.itemAt(local_pos)
+        menu = QtWidgets.QMenu()
+        if item:
+            menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_layers)
+        else:
+            enabled = bool(self.controller.get_copied_layers())
+            paste_icon = utils.get_icon("paste.png")
+            action = QtWidgets.QAction(paste_icon, "Paste", self)
+            action.setIcon(utils.get_icon("paste.png"))
+            action.setEnabled(enabled)
+            action.triggered.connect(self.paste_layers)
+            menu.addAction(action)
+        menu.exec_(mouse_pos)
+
+    def get_selected_layers(self):
+        if self.selectedItems():
+            return [item.text() for item in self.selectedItems()]
 
     def get_current_layer(self):
         if self.currentItem():
             return self.currentItem().text()
+
+    def copy_layers(self):
+        """
+        Copies selected layers in clipboard
+        """
+        biome_name = self.main_window.get_current_biome()
+        layers_names = self.get_selected_layers()
+        self.controller.copy_layers(biome_name, layers_names)
+
+    def paste_layers(self):
+        """
+        Paste copied layer in current biome
+        """
+        biome_name = self.main_window.get_current_biome()
+        layers_data = self.controller.paste_layers(biome_name)
+        row = 0
+        for layer_data in layers_data:
+            row = self._add_layer(layer_data)
+        self.setCurrentItem(self.item(row, 1))
+
+    def duplicate_layer(self):
+        """
+        Function called when DuplicateLayerButton is pressed by user
+        Duplicates selected layer
+        """
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        layer_data = self.controller.duplicate_layer(biome_name, layer_name)
+        row = self._add_layer(layer_data)
+        self.setCurrentItem(self.item(row, 1))
 
     def add_layer(self, name):
         """
@@ -168,7 +235,10 @@ class LayersTable(TableWidget):
 
     def _item_selection_changed(self):
         if self.get_current_layer():
+            self.main_window.set_duplicate_layer_button_enabled(True)
             self.main_window.set_remove_layer_button_enabled(True)
         else:
             self.main_window.set_remove_layer_button_enabled(False)
+            self.main_window.set_duplicate_layer_button_enabled(False)
+
         self.main_window.update_layer_settings()

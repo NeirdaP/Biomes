@@ -160,8 +160,10 @@ class AddAssetDialogue(QtWidgets.QMessageBox):
         self.main_window.update_assets_view()
 
     def add_single_asset(self):
+
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+
         self.controller.add_asset(biome_name, layer_name, self.controller.get_default_asset_name())
         self.main_window.update_assets_view()
 

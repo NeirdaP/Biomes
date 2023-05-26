@@ -1,5 +1,6 @@
 import random
 
+
 class BiomesModel(object):
     """
     Biome Model
@@ -52,9 +53,22 @@ class BiomesModel(object):
         layers_data = self.get_layers_data(biome_name)
         layer_unique_name = self.make_name_unique(layer_name, layers_data)
         layer_data["name"] = layer_unique_name
-        layer_data["scattering_settings"]["seed"] = random.randrange(0, 1000000)
+        if layer_data["scattering"]["seed"] == 0:
+            layer_data["scattering"]["seed"] = random.randrange(0, 1000000)
         layers_data[layer_unique_name] = layer_data
         self.set_layers_data(biome_name, layers_data)
+        return layer_data
+
+    def duplicate_layer(self, biome_name, layer_name):
+        """
+        Duplicates the given layer
+        :param biome_name: name of the biome of the duplicated layer
+        :param layer_name: name of the layer to duplicate
+        :return: layer data
+        :rtype: dict
+        """
+        layer_data = self.get_layer_data(biome_name, layer_name).copy()
+        layer_data = self.add_layer(biome_name, layer_name, layer_data)
         return layer_data
 
     def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
@@ -181,7 +195,7 @@ class BiomesModel(object):
         :param tuple(float) vector: transform min data (x, y, z)
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
-        translate_data["translate_min"] = vector
+        translate_data["min"] = vector
         self.set_layer_translate_data(biome_name, layer_name, translate_data)
 
     def set_layer_translate_max(self, biome_name, layer_name, vector):
@@ -192,7 +206,7 @@ class BiomesModel(object):
         :param tuple(float) vector: transform max data (x, y, z)
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
-        translate_data["translate_max"] = vector
+        translate_data["max"] = vector
         self.set_layer_translate_data(biome_name, layer_name, translate_data)
 
     def set_layer_rotate_enabled(self, biome_name, layer_name, enabled):
@@ -214,7 +228,7 @@ class BiomesModel(object):
         :param tuple(float) vector: rotate min data (x, y, z)
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
-        rotate_data["rotate_min"] = vector
+        rotate_data["min"] = vector
         self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
 
     def set_layer_rotate_max(self, biome_name, layer_name, vector):
@@ -225,7 +239,7 @@ class BiomesModel(object):
         :param tuple(float) vector: rotate max data (x, y, z)
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
-        rotate_data["rotate_max"] = vector
+        rotate_data["max"] = vector
         self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
 
     def set_layer_scale_enabled(self, biome_name, layer_name, enabled):
@@ -247,7 +261,7 @@ class BiomesModel(object):
         :param float value: scale min data
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        scale_data["scale_min"] = value
+        scale_data["min"] = value
         self.set_layer_scale_data(biome_name, layer_name, scale_data)
 
     def set_layer_scale_max(self, biome_name, layer_name, value):
@@ -258,7 +272,7 @@ class BiomesModel(object):
         :param float value: scale max data
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        scale_data["scale_max"] = value
+        scale_data["max"] = value
         self.set_layer_scale_data(biome_name, layer_name, scale_data)
 
     def get_layer_translate_data(self, biome_name, layer_name):
@@ -314,7 +328,7 @@ class BiomesModel(object):
         :rtype: tuple(float, float, float)
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
-        return translate_data["translate_min"]
+        return translate_data["min"]
 
     def get_layer_translate_max(self, biome_name, layer_name):
         """
@@ -325,7 +339,7 @@ class BiomesModel(object):
         :rtype: tuple(float, float, float)
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
-        return translate_data["translate_max"]
+        return translate_data["max"]
 
     def get_layer_rotate_enabled(self, biome_name, layer_name):
         """
@@ -347,7 +361,7 @@ class BiomesModel(object):
         :rtype: tuple(float, float, float)
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
-        return rotate_data["rotate_min"]
+        return rotate_data["min"]
 
     def get_layer_rotate_max(self, biome_name, layer_name):
         """
@@ -358,7 +372,7 @@ class BiomesModel(object):
         :rtype: tuple(float, float, float)
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
-        return rotate_data["rotate_max"]
+        return rotate_data["max"]
 
     def get_layer_scale_enabled(self, biome_name, layer_name):
         """
@@ -380,7 +394,7 @@ class BiomesModel(object):
         :rtype: float
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        return scale_data["scale_min"]
+        return scale_data["min"]
 
     def get_layer_scale_max(self, biome_name, layer_name):
         """
@@ -391,7 +405,7 @@ class BiomesModel(object):
         :rtype: float
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        return scale_data["scale_max"]
+        return scale_data["max"]
 
     def set_layers_data(self, biome_name, layers_data):
         biome_data = self.get_biome_data(biome_name)
@@ -581,11 +595,11 @@ class BiomesModel(object):
         return self.get_layers_data(biome_name)[layer_name]
 
     def get_scattering_data(self, biome_name, layer_name):
-        return self.get_layer_data(biome_name, layer_name)["scattering_settings"]
+        return self.get_layer_data(biome_name, layer_name)["scattering"]
 
     def set_scattering_data(self, biome_name, layer_name, scattering_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
-        layer_data["scattering_settings"] = scattering_data
+        layer_data["scattering"] = scattering_data
         self.set_layer_data(biome_name, layer_name, layer_data)
 
     def get_layer_transforms_data(self, biome_name, layer_name):
@@ -638,7 +652,7 @@ class BiomesModel(object):
             "name": layer_name,
             "visible": True,
             "assets": {},
-            "scattering_settings": self.get_default_scattering_settings(),
+            "scattering": self.get_default_scattering_settings(),
             "transforms": self.get_default_transforms_data(),
             "arnold": self.get_default_arnold_data()
         }
@@ -647,7 +661,8 @@ class BiomesModel(object):
         return {
             "visible": True,
             "name": asset_name,
-            "probability": 100
+            "probability": 100,
+            "meshes": []
         }
 
     def get_default_scattering_settings(self):
@@ -663,9 +678,9 @@ class BiomesModel(object):
 
     def get_default_transforms_data(self):
         return {
-            "translate": {"enabled": False, "translate_min": (0, 0, 0), "translate_max": (0, 0, 0)},
-            "rotate": {"enabled": False, "rotate_min": (0, 0, 0), "rotate_max": (0, 0, 0)},
-            "scale": {"enabled": False, "scale_min": 1, "scale_max": 1}
+            "translate": {"enabled": False, "min": (0, 0, 0), "max": (0, 0, 0)},
+            "rotate": {"enabled": False, "min": (0, 0, 0), "max": (0, 0, 0)},
+            "scale": {"enabled": False, "min": 1, "max": 1}
         }
 
     def get_default_arnold_data(self):
@@ -686,6 +701,7 @@ class BiomesModel(object):
             "smoothing": False
 
         }
+
     def biome_exists(self, biome_name):
         """
         Checks if given biome name exists

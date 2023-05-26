@@ -114,9 +114,8 @@ def set_pause_graph(graph_path, value):
     cmds.setAttr(pause_plug, value)
 
 
-def add_input_path(graph_path, node_name, path="", parent="/", input_name=""):
-    if not input_name:
-        input_name = "port"
+def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"):
+
     if not parent.endswith("/"):
         parent += "/"
     parent += node_name
@@ -124,7 +123,8 @@ def add_input_path(graph_path, node_name, path="", parent="/", input_name=""):
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
                    ";setOperation=+;active=true;channels=*;normalsPerFaceVertex=true;" \
                    "normalsPerPoint=true;normalsPerFace=false}"
-    node = cmds.vnnNode(graph_path, parent, createOutputPort=(input_name, "Amino::Object"), portOptions=port_options)
+    node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<Amino::Object>"),
+                        portOptions=port_options)
     return node
 
 
@@ -221,6 +221,26 @@ def add_compound(graph_path, name="compound", parent="/"):
     return name
 
 
+def add_asset(graph_path, name="biomes_asset", parent="/"):
+    """
+    Adds a biomes asset compound
+    :param str graph_path: dag path of the bifrost graph to add the compound
+    :param str name: name of asset
+    :param str parent: parent compound (root of graph by default)
+    :return: path of compound from the given graph
+    :rtype: str
+    """
+
+    name = add_node(
+        graph_path=graph_path,
+        node_type="BifrostGraph,Biomes::Asset,biomes_asset",
+        name=name,
+        parent=parent
+    )
+    cmds.vnnCompound(graph_path, "/" + name, setIsReferenced=False)
+    return name
+
+
 def connect_port_to_compound(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
@@ -228,6 +248,7 @@ def connect_port_to_compound(graph_path, source_port, destination_port, create=T
     :param str source_port: source port ex: '/my_node.port_name' (must exist)
     :param str destination_port: destination port ex: '/my_node.port_name'
     :param bool create: Create the destination port if does not exist
+    The source port must be a node port, not a compound port
     The destination_port must be a compound port, not a node port
     """
     try:
@@ -247,26 +268,62 @@ def connect_port_to_compound(graph_path, source_port, destination_port, create=T
                                "if it is a node port use connect_port instead".format(destination_port))
 
 
-def connect_port(graph_path, source_port, destination_port):
+def connect_compound_to_port(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
     :param str graph_path: dag path of graph
     :param str source_port: source port ex: '/my_node.port_name' (must exist)
-    :param destination_port: destinaton port ex: '/my_node.port_name' (Creates it if does not exist)
-    The destination_port must not be a compound port
+    :param str destination_port: destination port ex: '/my_node.port_name'
+    :param bool create: Create the destination port if does not exist
+    The source port must be a node compound, not a node port
+    The destination_port must be a node port, not a compound port
     """
+
     try:
         cmds.vnnConnect(graph_path, source_port, destination_port)
-    except RuntimeError:
+    except RuntimeError as e:
+        if not create:
+            raise RuntimeError("Failed to connect {} to {} in graph {}".format(
+                source_port, destination_port, graph_path))
+
         port_name = ".".join(destination_port.split(".")[1:])
         node = destination_port.split(".")[0]
-        add_input_port(graph_path, node, port_name)
+        add_compound_input_port(graph_path, node, port_name)
         try:
             cmds.vnnConnect(graph_path, source_port, destination_port)
         except RuntimeError:
             raise RuntimeError("Error occurred when creating port '{}', "
-                               "if it is a compound port use connect_port_to_compound instead".format(
-                destination_port))
+                               "if it is a compound port use connect_port_to_compound instead".format(destination_port))
+
+def is_compound(graph_path, node, parent="/"):
+    node_list = cmds.vnnCompound(graph_path, parent, listNodes=True)
+    return node in node_list
+
+def connect_port(graph_path, source_port, destination_port, create=True):
+    """
+    Connect the source port to the destination port
+    :param str graph_path: dag path of graph
+    :param str source_port: source port ex: '/my_node.port_name' (must exist)
+    :param str destination_port: destinaton port ex: '/my_node.port_name'
+    :param bool create: Creates destination port if does not exist
+    The destination_port must not be a compound port
+    """
+
+    try:
+        cmds.vnnConnect(graph_path, source_port, destination_port)
+    except RuntimeError as error:
+        if not create:
+            raise RuntimeError(error)
+        port_name = ".".join(destination_port.split(".")[1:])
+        destination_node = destination_port.split(".")[0]
+        if is_compound(graph_path, destination_node):
+            add_compound_input_port(graph_path, destination_node, port_name)
+        else:
+            add_input_port(graph_path, destination_node, port_name)
+        try:
+            cmds.vnnConnect(graph_path, source_port, destination_port)
+        except RuntimeError:
+            raise RuntimeError("Error occurred when connecting port {} to {}".format(source_port, destination_port))
 
 
 def connect_node_to_compound(graph_path, source_node, destination_compound, parent="/"):

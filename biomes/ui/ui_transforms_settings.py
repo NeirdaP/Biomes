@@ -48,16 +48,16 @@ class TransformsSettings(SettingsWidget):
         scale_data = transforms_data["scale"]
 
         self.translate_group.setChecked(translate_data["enabled"])
-        self.translate_min.set_vector(translate_data["translate_min"])
-        self.translate_max.set_vector(translate_data["translate_max"])
+        self.translate_min.set_vector(translate_data["min"])
+        self.translate_max.set_vector(translate_data["max"])
 
         self.rotate_group.setChecked(rotate_data["enabled"])
-        self.rotate_min.set_vector(rotate_data["rotate_min"])
-        self.rotate_max.set_vector(rotate_data["rotate_max"])
+        self.rotate_min.set_vector(rotate_data["min"])
+        self.rotate_max.set_vector(rotate_data["max"])
 
         self.scale_group.setChecked(scale_data["enabled"])
-        self.scale_min.setText(scale_data["scale_min"])
-        self.scale_max.setText(scale_data["scale_max"])
+        self.scale_min.setText(scale_data["min"])
+        self.scale_max.setText(scale_data["max"])
 
     def _translate_enabled_changed(self):
         biome_name = self.main_window.get_current_biome()

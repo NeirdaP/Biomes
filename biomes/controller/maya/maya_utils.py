@@ -12,8 +12,8 @@ def get_maya_version():
     return cmds.about(v=True)
 
 
-def load_plugin(name):
-    cmds.loadPlugin(name)
+def load_plugin(name, quiet=True):
+    cmds.loadPlugin(name, quiet=quiet)
 
 
 def make_object_path_unique(object_path):

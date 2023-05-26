@@ -235,7 +235,10 @@ class MessageBox(QtWidgets.QMessageBox):
         self.setWindowTitle(title)
         self.setText(text)
         if parent:
-            self.setWindowIcon(parent.icon())
+            try:
+                self.setWindowIcon(parent.icon())
+            except AttributeError:
+                pass
         self.addButton(QtWidgets.QMessageBox.Ok)
 
 
