@@ -67,7 +67,9 @@ class AssetSettingsButton(BaseButton):
 class ProbabilitySlider(PercentSlider):
 
     def __init__(self, controller, main_window, table, default_value=100, parent=None):
-        super().__init__(controller, main_window, default_value=default_value, parent=parent)
+        super().__init__(default_value=default_value, parent=parent)
+        self.controller = controller
+        self.main_window = main_window
         self.table = table
 
     def _on_value_changed(self):

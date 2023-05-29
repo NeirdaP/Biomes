@@ -244,6 +244,9 @@ class MayaController(object):
     def get_overlapping_radius(self, biome_name, layer_name):
         return self.model.get_overlapping_radius(biome_name, layer_name)
 
+    def get_viewport_display(self, biome_name, layer_name):
+        return self.model.get_viewport_display(biome_name, layer_name)
+
     def get_layer_translate_enabled(self, biome_name, layer_name):
         return self.model.get_layer_translate_enabled(biome_name, layer_name)
 
@@ -294,6 +297,10 @@ class MayaController(object):
     def set_overlapping_radius(self, biome_name, layer_name, value):
         self.model.set_overlapping_radius(biome_name, layer_name, value)
         self._set_overlapping_radius(biome_name, layer_name, value)
+
+    def set_viewport_display(self, biome_name, layer_name, value):
+        self.model.set_viewport_display(biome_name, layer_name, value)
+        self._set_viewport_display(biome_name, layer_name, value)
 
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         self.model.set_asset_probability(biome_name, layer_name, asset_name, value)
@@ -755,6 +762,10 @@ class MayaController(object):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["overlapping_radius", value])
 
+    def _set_viewport_display(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        cmds.vnnNode(graph_path, "/viewport_display", setPortDefaultValues=["value", value])
+
     def _set_asset_visibility(self, biome_name, layer_name, asset_name, visible):
         pass
 
@@ -1013,6 +1024,9 @@ class MayaController(object):
             layer_graph_path, "/scatter_points", qpv="cull_overlapping") == "1"
         scattering_data["overlapping_radius"] = float(cmds.vnnNode(
             layer_graph_path, "/scatter_points", qpv="overlapping_radius")
+        )
+        scattering_data["viewport_display"] = float(cmds.vnnNode(
+            layer_graph_path, "/viewport_display", qpv="value")
         )
         return scattering_data
 

@@ -1,7 +1,45 @@
+import math
 import re
 
 from qtpy import QtWidgets, QtGui, QtCore
 from biomes.utils import utils
+
+
+class CustomValidator(QtGui.QIntValidator):
+
+    def __init__(self, minimum, maximum, line_edit):
+        super().__init__(minimum, maximum)
+        self.line_edit = line_edit
+
+    def validate(self, input, pos):
+        return self.Invalid
+
+    def fixup(self, input):
+        value = int(input)
+        if value > self.top():
+            value = self.top()
+        self.line_edit.setText(str(value))
+        self.line_edit.editingFinished.emit()
+
+
+class CustomDoubleValidator(QtGui.QDoubleValidator):
+
+    def __init__(self, minimum, maximum, decimals, line_edit):
+        super().__init__(minimum, maximum, decimals)
+        self.line_edit = line_edit
+
+    def validate(self, input, pos):
+        return self.Invalid
+
+    def fixup(self, input):
+        value = float(input)
+        if value > self.top():
+            value = self.top()
+        decimal = value - int(value)
+        if decimal <= 0.0000001:
+            value = int(value)
+        self.line_edit.setText(str(value))
+        self.line_edit.editingFinished.emit()
 
 
 class FloatLineEdit(QtWidgets.QLineEdit):
@@ -46,22 +84,23 @@ class FloatLineEdit(QtWidgets.QLineEdit):
         self.maximum = maximum
         self.setText(default_value)
         if not decimals:
-            validator = QtGui.QIntValidator(self.minimum, self.maximum)
+            validator = CustomValidator(minimum, maximum, self)
         else:
-            validator = QtGui.QDoubleValidator(float(self.minimum), float(self.maximum), decimals)
+            validator = CustomDoubleValidator(minimum, maximum, decimals, self)
             validator.setNotation(QtGui.QDoubleValidator.StandardNotation)
 
         # Setting local to avoid scientific notation (like 3e^10)
         locale = QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates)
         validator.setLocale(locale)
         self.setValidator(validator)
+        self.editingFinished.connect(self._editing_finished)
 
     def setText(self, text):
         """
         Override to convert int or float to string,
         :param int or float text: text
         """
-        super().setText("{0:g}".format(float(text)))  # 0:g in a format removes useless trailing zeros
+        super().setText(str(text))
 
     def text(self):
         """
@@ -141,6 +180,14 @@ class FloatLineEdit(QtWidgets.QLineEdit):
         if not self.draggable:
             return
         self.is_editing = False
+
+    def _editing_finished(self):
+        print("AAAAAAAAAAAAAAA")
+        return
+        if self.text() < self.minimum:
+            self.setText(self.minimum)
+        if self.text() > self.maximum:
+            self.setText(self.maximum)
 
 
 class BaseButton(QtWidgets.QPushButton):
@@ -407,6 +454,8 @@ class SliderDelegate(QtWidgets.QStyledItemDelegate):
         model.setData(index, value, QtCore.Qt.EditRole)
 
 
+
+
 class TableWidget(QtWidgets.QTableWidget):
 
     """
@@ -451,10 +500,8 @@ class PercentSlider(QtWidgets.QSlider):
     """
     Custom Slider displaying a text with percentage in the middle of the slider
     """
-    def __init__(self, controller, main_window, minimum=0, maximum=100, default_value=100, parent=None):
+    def __init__(self, minimum=0, maximum=100, default_value=100, parent=None):
         super().__init__(parent)
-        self.controller = controller
-        self.main_window = main_window
         self.line_edit = SliderLineEdit(self, self)
         self.line_edit.hide()
         self.edited = False
@@ -465,7 +512,7 @@ class PercentSlider(QtWidgets.QSlider):
         self.setOrientation(QtCore.Qt.Horizontal)
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         self.setValue(default_value)
-        self.valueChanged.connect(self._on_value_changed)
+        self.sliderReleased.connect(self._on_value_changed)
         self.setContentsMargins(20, 0, 20, 0)
 
     def paintEvent(self, event):
@@ -674,6 +721,13 @@ class WidgetToolsMixin(object):
         self.layout().addRow(label, vector_3)
 
         return vector_3
+
+    def add_slider(self, label, minimum=0, maximum=100, default_value=100):
+        label = self.make_field_label(label)
+
+        slider = PercentSlider(minimum, maximum, default_value)
+        self.layout().addRow(label, slider)
+        return slider
 
 
 class SettingsGroup(QtWidgets.QGroupBox, WidgetToolsMixin):

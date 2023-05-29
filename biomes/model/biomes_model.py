@@ -463,6 +463,10 @@ class BiomesModel(object):
         scattering_data["overlapping_radius"] = value
         self.set_scattering_data(biome_name, layer_name, scattering_data)
 
+    def set_viewport_display(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["viewport_display"] = value
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -555,6 +559,9 @@ class BiomesModel(object):
 
     def get_overlapping_radius(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["overlapping_radius"]
+
+    def get_viewport_display(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["viewport_display"]
 
     @staticmethod
     def make_name_unique(name, data):
@@ -672,7 +679,8 @@ class BiomesModel(object):
             "amount": 1000,
             "seed": 0,
             "cull_overlapping": False,
-            "overlapping_radius": 0.1
+            "overlapping_radius": 0.1,
+            "viewport_display": 100
         }
         return scattering_settings
 
