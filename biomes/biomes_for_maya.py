@@ -1,5 +1,12 @@
+
 import sys
 import os
+import shiboken2
+
+from qtpy import QtWidgets, QtCore
+
+import maya.cmds as cmds
+from maya import OpenMayaUI as omui
 
 
 def setup_environment():
@@ -13,7 +20,6 @@ def show_biomes_for_maya():
     from biomes.controller.maya import maya_utils
     from biomes.ui.ui_biomes_window import MainWindow
     from biomes.ui.biomes_widgets import MessageBox
-    from biomes.ui.maya import dock
     from biomes.controller.maya.maya_controller import MayaController
 
     success = MayaController.initialize_plugin()
@@ -27,14 +33,37 @@ def show_biomes_for_maya():
     maya_controller = MayaController()
     biomes_window = MainWindow(maya_controller)
     maya_controller.set_view(biomes_window)
-    main_window = maya_utils.get_main_window()
+    dock(biomes_window)
 
-    biomes_windows = main_window.findChildren(dock.MayaDock)
-    if biomes_windows:
-        for window in biomes_windows:
-            window.close()
-    maya_dock = dock.MayaDock(biomes_window)
-    maya_dock.show_dock()
+
+def dock(widget, width=300, height=650, title=""):
+    """
+    Creates a workspaceControl based on the given object name, that will make the widget dockable
+    The workspaceControl will save it's position and where it's docked automatically.
+    :param QtWidgets.QWidget widget: widget to dock
+    :param int width: initial width of dock window
+    :param int height: initial height of dock window
+    :param str title: dock window title
+    """
+    control_name = widget.windowTitle() + "WorkspaceControl"
+    if not title:
+        title = widget.windowTitle()
+    if cmds.workspaceControl(control_name, q=True, exists=True):
+        cmds.workspaceControl(control_name, e=True, close=True)
+        cmds.deleteUI(control_name, control=True)
+
+    dock_control = cmds.workspaceControl(
+        control_name,
+        initialWidth=width,
+        initialHeight=height,
+        label=title
+    )
+
+    dock_pointer = omui.MQtUtil.findControl(dock_control)
+    dock_widget = shiboken2.wrapInstance(int(dock_pointer), QtWidgets.QWidget)
+    dock_widget.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+    widget.setParent(dock_widget)
+    dock_widget.layout().addWidget(widget)
 
 
 def reload_modules():
@@ -42,12 +71,11 @@ def reload_modules():
     from biomes.utils import utils
     from biomes.controller.maya import maya_controller, maya_utils, bifrost_utils
     from biomes.model import biomes_model
-    from biomes.ui.maya import dock
     from biomes.ui import ui_biomes_window, ui_biomes, ui_layers, ui_layer_settings, biomes_widgets, biomes_css, \
         ui_assets_settings, ui_scattering_settings, ui_transforms_settings, ui_arnold_settings
     modules = [utils, maya_controller, maya_utils, biomes_model, ui_biomes, ui_biomes_window, ui_layers,
                ui_layer_settings, biomes_css, biomes_widgets, bifrost_utils, ui_assets_settings,
-               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, dock]
+               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings]
 
     for module in modules:
         reload(module)
