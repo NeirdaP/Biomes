@@ -428,9 +428,14 @@ class MayaController(object):
         for obj in selection:
             if cmds.objectType(obj) == "mesh":
                 meshes.append(obj)
+            shape_transforms = set()
             for child in cmds.listRelatives(obj, ad=True, f=True) or []:
                 if cmds.objectType(child) == "mesh":
-                    meshes.append(child)
+                    transform = cmds.listRelatives(child, p=True)
+                    if transform:
+                        shape_transforms.update(transform)
+            for shape_transform in shape_transforms:
+                meshes.append(cmds.listRelatives(shape_transform, s=True)[0])
         return meshes
 
     # --- PRIVATE ---

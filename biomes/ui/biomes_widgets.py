@@ -12,7 +12,9 @@ class CustomValidator(QtGui.QIntValidator):
         self.line_edit = line_edit
 
     def validate(self, input, pos):
-        return self.Invalid
+        if "." in input or "," in input:
+            return self.Invalid
+        return self.Intermediate
 
     def fixup(self, input):
         value = int(input)
@@ -29,7 +31,7 @@ class CustomDoubleValidator(QtGui.QDoubleValidator):
         self.line_edit = line_edit
 
     def validate(self, input, pos):
-        return self.Invalid
+        return self.Intermediate
 
     def fixup(self, input):
         value = float(input)
@@ -93,14 +95,19 @@ class FloatLineEdit(QtWidgets.QLineEdit):
         locale = QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates)
         validator.setLocale(locale)
         self.setValidator(validator)
-        self.editingFinished.connect(self._editing_finished)
 
     def setText(self, text):
         """
         Override to convert int or float to string,
         :param int or float text: text
         """
-        super().setText(str(text))
+        value = float(text)
+        if value > self.maximum:
+            value = self.maximum
+        decimal = value - int(value)
+        if decimal <= 0.0000001:
+            value = int(value)
+        super().setText(str(value))
 
     def text(self):
         """
@@ -180,14 +187,6 @@ class FloatLineEdit(QtWidgets.QLineEdit):
         if not self.draggable:
             return
         self.is_editing = False
-
-    def _editing_finished(self):
-        print("AAAAAAAAAAAAAAA")
-        return
-        if self.text() < self.minimum:
-            self.setText(self.minimum)
-        if self.text() > self.maximum:
-            self.setText(self.maximum)
 
 
 class BaseButton(QtWidgets.QPushButton):
@@ -454,8 +453,6 @@ class SliderDelegate(QtWidgets.QStyledItemDelegate):
         model.setData(index, value, QtCore.Qt.EditRole)
 
 
-
-
 class TableWidget(QtWidgets.QTableWidget):
 
     """
@@ -557,9 +554,11 @@ class Vector3(QtWidgets.QWidget):
     """
     value_changed = QtCore.Signal(float, float, float)
 
-    def __init__(self, default_value=(0, 0, 0), minimum=None, maximum=None, multiplier=0.01, decimals=2, parent=None):
+    def __init__(self, default_value=None, minimum=None, maximum=None, multiplier=0.01, decimals=2,
+                 draggable=False, parent=None):
         super().__init__(parent)
-
+        if not default_value:
+            default_value = (0, 0, 0)
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setMargin(0)
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
@@ -567,21 +566,29 @@ class Vector3(QtWidgets.QWidget):
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
-            maximum=maximum
+            maximum=maximum,
+            draggable=draggable,
+            default_value=default_value[0]
         )
-        self.x_line_edit.setText(default_value[0])
+
         self.y_line_edit = FloatLineEdit(
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
-            maximum=maximum
+            maximum=maximum,
+            draggable=draggable,
+            default_value=default_value[1]
         )
+
         self.z_line_edit = FloatLineEdit(
             multiplier=multiplier,
             decimals=decimals,
             minimum=minimum,
-            maximum=maximum
+            maximum=maximum,
+            draggable=draggable,
+            default_value=default_value[2]
         )
+
         for widget in (self.x_line_edit, self.y_line_edit, self.z_line_edit):
             widget.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
             widget.setMinimumWidth(20)
@@ -707,15 +714,23 @@ class WidgetToolsMixin(object):
 
         return line_edit
 
-    def add_vector_3(self, label, decimals=2, multiplier=0.01):
+    def add_vector_3(
+            self,
+            label,
+            multiplier=0.01,
+            minimum=None,
+            maximum=None,
+            decimals=2,
+            draggable=False):
 
         label = self.make_field_label(label)
 
         vector_3 = Vector3(
-            minimum=None,
-            maximum=None,
+            multiplier=multiplier,
+            minimum=minimum,
+            maximum=maximum,
             decimals=decimals,
-            multiplier=multiplier
+            draggable=draggable
         )
 
         self.layout().addRow(label, vector_3)
