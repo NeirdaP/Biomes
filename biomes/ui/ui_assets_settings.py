@@ -2,6 +2,8 @@ from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import VisibilityCheckBox, \
     BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog
+
+from biomes.ui.ui_arnold_settings import ArnoldSettings
 from biomes.utils import utils
 
 
@@ -10,17 +12,40 @@ class AssetsSettings(QtWidgets.QWidget):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
+        
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.assets_table = AssetsTable(self.controller, self.main_window)
-        self.assets_buttons = AssetsButtons(self.controller, self.main_window)
-        self.layout().addWidget(self.assets_table)
-        self.layout().addWidget(self.assets_buttons)
+        self.layer_assets = LayerAssets(self.controller, self.main_window)
+        self.asset_settings = AssetSettings(self.controller, self.main_window)
+        splitter.addWidget(self.layer_assets)
+        splitter.addWidget(self.asset_settings)
+
+        self.layout().addWidget(splitter)
 
     def update_view(self):
-        self.assets_table.update_view()
+        self.layer_assets.assets_table.update_view()
+        self.asset_settings.update_view()
 
     def get_current_asset(self):
-        return self.assets_table.get_current_asset()
+        return self.layer_assets.assets_table.get_current_asset()
+
+    def get_selected_assets(self):
+        return self.layer_assets.assets_table.get_selected_assets()
+
+
+class LayerAssets(QtWidgets.QWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.assets_table = AssetsTable(self.controller, self.main_window)
+        self.assets_buttons = AssetsButtons(self.controller, self.main_window)
+
+        self.layout().addWidget(self.assets_table)
+        self.layout().addWidget(self.assets_buttons)
 
 
 class AssetsButtons(QtWidgets.QWidget):
@@ -29,10 +54,16 @@ class AssetsButtons(QtWidgets.QWidget):
         self.controller = controller
         self.main_window = main_window
         self.setLayout(QtWidgets.QHBoxLayout())
-        self.layout().addItem(QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding,
-                                                      QtWidgets.QSizePolicy.Minimum))
+
         self.remove_asset_button = RemoveAssetButton(self.controller, self.main_window)
         self.add_asset_button = AddAssetButton(self.controller, self.main_window)
+        self.toggle_asset_settings_button = ToggleAssetSettingsButton(self.controller, self.main_window)
+
+        self.layout().addWidget(self.toggle_asset_settings_button)
+
+        self.layout().addItem(QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding,
+                                                      QtWidgets.QSizePolicy.Minimum))
+
         self.layout().addWidget(self.remove_asset_button)
         self.layout().addWidget(self.add_asset_button)
 
@@ -54,14 +85,6 @@ class AssetNameItem(NameItem):
             layer_name = self.controller.rename_asset(biome_name, layer_name, self.name, self.text())
             self.name = layer_name
             self.setText(layer_name)
-
-
-class AssetSettingsButton(BaseButton):
-    def __init__(self, controller, main_window, parent=None):
-        super().__init__(parent)
-        self.controller = controller
-        self.main_window = main_window
-        self.setIcon(utils.get_icon("settings.png"))
 
 
 class ProbabilitySlider(PercentSlider):
@@ -101,6 +124,7 @@ class AssetsTable(TableWidget):
 
     def _item_selection_changed(self):
         self.main_window.update_assets_enabled_buttons()
+        self.main_window.update_asset_settings()
 
     def _add_asset(self, asset_data):
         row = self.rowCount()
@@ -117,8 +141,12 @@ class AssetsTable(TableWidget):
             self._add_asset(asset_data)
 
     def get_current_asset(self):
-        if self.currentItem():
-            return self.currentItem().text()
+        selected_assets = self.get_selected_assets()
+        if selected_assets:
+            return selected_assets[0]
+
+    def get_selected_assets(self):
+        return [item.text() for item in self.selectedItems()]
 
     def get_asset_name_from_slider(self, widget):
         for row in range(self.rowCount()):
@@ -226,4 +254,48 @@ class RemoveAssetButton(BaseButton):
             title="Remove Asset",
             label="Remove <font color=yellow>{}</font>?".format(self.main_window.get_current_asset()),
             parent=self).show()
+
+
+class ToggleAssetSettingsButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("settings.png"))
+        self.setToolTip("Asset Settings")
+        self.setCheckable(True)
+        self.clicked.connect(self._toggle_asset_settings)
+
+    def _toggle_asset_settings(self):
+        self.main_window.toggle_asset_settings()
+
+
+class AssetSettings(QtWidgets.QTabWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setVisible(False)
+
+        self.arnold_settings = ArnoldSettings(self.controller, self.main_window)
+        arnold_tab = QtWidgets.QScrollArea()
+        arnold_tab.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        arnold_tab.setWidgetResizable(True)
+        arnold_tab.setWidget(self.arnold_settings)
+        self.addTab(arnold_tab, "Arnold")
+
+    def toggle_asset_settings(self):
+        self.setVisible(not self.isVisible())
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        if not biome_name or not layer_name or not asset_name:
+            self.setEnabled(False)
+
+        else:
+            self.setEnabled(True)
+            self.arnold_settings.update_view()
+
 

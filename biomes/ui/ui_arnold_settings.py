@@ -77,132 +77,161 @@ class ArnoldSettings(SettingsWidget):
     def update_view(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
-        arnold_data = self.controller.get_arnold_data(biome_name, layer_name)
+        asset_name = self.main_window.get_current_asset()
+        arnold_data = self.controller.get_asset_arnold_data(biome_name, layer_name, asset_name)
         self.set_data(arnold_data)
 
     def _type_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_type(
             biome_name,
             layer_name,
+            asset_names,
             self.type.currentIndex()
         )
 
     def _iterations_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_iterations(
             biome_name,
             layer_name,
+            asset_names,
             self.iterations.text()
         )
 
     def _adaptive_error_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_adaptive_error(
             biome_name,
             layer_name,
+            asset_names,
             self.adaptive_error.text()
         )
 
     def _adaptive_metric_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_adaptive_metric(
             biome_name,
             layer_name,
+            asset_names,
             self.adaptive_metric.currentIndex()
         )
 
     def _adaptive_space_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_adaptive_space(
             biome_name,
             layer_name,
+            asset_names,
             self.adaptive_space.currentIndex()
         )
 
     def _frustum_ignore_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_frustum_ignore(
             biome_name,
             layer_name,
+            asset_names,
             self.frustum_ignore.isChecked()
         )
 
     def _uv_smoothing_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_uv_smoothing(
             biome_name,
             layer_name,
+            asset_names,
             self.uv_smoothing.currentIndex()
         )
 
     def _smooth_derivs_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_subdiv_smooth_derivs(
             biome_name,
             layer_name,
+            asset_names,
             self.smooth_derivs.isChecked()
         )
 
     def _padding_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_displacement_padding(
             biome_name,
             layer_name,
+            asset_names,
             self.padding.text()
         )
 
     def _height_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_displacement_height(
             biome_name,
             layer_name,
+            asset_names,
             self.height.text()
         )
 
     def _zero_value_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_displacement_zero_value(
             biome_name,
             layer_name,
+            asset_names,
             self.zero_value.text()
         )
 
     def _autobump_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_displacement_autobump(
             biome_name,
             layer_name,
+            asset_names,
             self.autobump.isChecked()
         )
 
     def _autobump_visibility_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_displacement_visibility(
             biome_name,
             layer_name,
+            asset_names,
             int(self.autobump_visibility.text())
         )
 
     def _smoothing_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        asset_names = self.main_window.get_selected_assets()
         self.controller.set_normals_smoothing(
             biome_name,
             layer_name,
+            asset_names,
             self.smoothing.isChecked()
         )
 

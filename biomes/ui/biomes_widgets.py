@@ -1,4 +1,3 @@
-import math
 import re
 
 from qtpy import QtWidgets, QtGui, QtCore

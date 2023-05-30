@@ -223,8 +223,8 @@ class MayaController(object):
     def get_transforms_data(self, biome_name, layer_name):
         return self.model.get_layer_transforms_data(biome_name, layer_name)
 
-    def get_arnold_data(self, biome_name, layer_name):
-        return self.model.get_layer_arnold_data(biome_name, layer_name)
+    def get_asset_arnold_data(self, biome_name, layer_name, asset_name):
+        return self.model.get_asset_arnold_data(biome_name, layer_name, asset_name)
 
     def get_scatter_mode(self, biome_name, layer_name):
         return self.model.get_scatter_mode(biome_name, layer_name)
@@ -342,61 +342,75 @@ class MayaController(object):
         self.model.set_layer_scale_max(biome_name, layer_name, value)
         self._set_layer_scale_max(biome_name, layer_name, value)
 
-    def set_subdiv_type(self, biome_name, layer_name, value):
-        self.model.set_subdiv_type(biome_name, layer_name, value)
-        self._set_subdiv_type(biome_name, layer_name, value)
+    def set_subdiv_type(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_type(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_type(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_iterations(self, biome_name, layer_name, value):
-        self.model.set_subdiv_iterations(biome_name, layer_name, value)
-        self._set_subdiv_iterations(biome_name, layer_name, value)
+    def set_subdiv_iterations(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_iterations(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_iterations(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_adaptive_error(self, biome_name, layer_name, value):
-        self.model.set_subdiv_adaptive_error(biome_name, layer_name, value)
-        self._set_subdiv_adaptive_error(biome_name, layer_name, value)
+    def set_subdiv_adaptive_error(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_adaptive_error(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_adaptive_error(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_adaptive_metric(self, biome_name, layer_name, value):
-        self.model.set_subdiv_adaptive_metric(biome_name, layer_name, value)
-        self._set_subdiv_adaptive_metric(biome_name, layer_name, value)
+    def set_subdiv_adaptive_metric(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_adaptive_metric(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_adaptive_metric(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_adaptive_space(self, biome_name, layer_name, value):
-        self.model.set_subdiv_adaptive_space(biome_name, layer_name, value)
-        self._set_subdiv_adaptive_space(biome_name, layer_name, value)
+    def set_subdiv_adaptive_space(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_adaptive_space(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_adaptive_space(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_frustum_ignore(self, biome_name, layer_name, value):
-        self.model.set_subdiv_frustum_ignore(biome_name, layer_name, value)
-        self._set_subdiv_frustum_ignore(biome_name, layer_name, value)
+    def set_subdiv_frustum_ignore(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_frustum_ignore(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_frustum_ignore(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_uv_smoothing(self, biome_name, layer_name, value):
-        self.model.set_subdiv_uv_smoothing(biome_name, layer_name, value)
-        self._set_subdiv_uv_smoothing(biome_name, layer_name, value)
+    def set_subdiv_uv_smoothing(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_uv_smoothing(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_uv_smoothing(biome_name, layer_name, asset_name, value)
 
-    def set_subdiv_smooth_derivs(self, biome_name, layer_name, value):
-        self.model.set_subdiv_smooth_derivs(biome_name, layer_name, value)
-        self._set_subdiv_smooth_derivs(biome_name, layer_name, value)
+    def set_subdiv_smooth_derivs(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_subdiv_smooth_derivs(biome_name, layer_name, asset_name, value)
+            self._set_subdiv_smooth_derivs(biome_name, layer_name, asset_name, value)
 
-    def set_displacement_padding(self, biome_name, layer_name, value):
-        self.model.set_displacement_padding(biome_name, layer_name, value)
-        self._set_displacement_padding(biome_name, layer_name, value)
+    def set_displacement_padding(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_displacement_padding(biome_name, layer_name, asset_name, value)
+            self._set_displacement_padding(biome_name, layer_name, asset_name, value)
 
-    def set_displacement_height(self, biome_name, layer_name, value):
-        self.model.set_displacement_height(biome_name, layer_name, value)
-        self._set_displacement_height(biome_name, layer_name, value)
+    def set_displacement_height(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_displacement_height(biome_name, layer_name, asset_name, value)
+            self._set_displacement_height(biome_name, layer_name, asset_name, value)
 
-    def set_displacement_zero_value(self, biome_name, layer_name, value):
-        self.model.set_displacement_zero_value(biome_name, layer_name, value)
-        self._set_displacement_zero_value(biome_name, layer_name, value)
+    def set_displacement_zero_value(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_displacement_zero_value(biome_name, layer_name, asset_name, value)
+            self._set_displacement_zero_value(biome_name, layer_name, asset_name, value)
 
-    def set_displacement_autobump(self, biome_name, layer_name, value):
-        self.model.set_displacement_autobump(biome_name, layer_name, value)
-        self._set_displacement_autobump(biome_name, layer_name, value)
+    def set_displacement_autobump(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_displacement_autobump(biome_name, layer_name, asset_name, value)
+            self._set_displacement_autobump(biome_name, layer_name, asset_name, value)
 
-    def set_displacement_visibility(self, biome_name, layer_name, value):
-        self.model.set_displacement_visibility(biome_name, layer_name, value)
-        self._set_displacement_visibility(biome_name, layer_name, value)
+    def set_displacement_visibility(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_displacement_visibility(biome_name, layer_name, asset_name, value)
+            self._set_displacement_visibility(biome_name, layer_name, asset_name, value)
 
-    def set_normals_smoothing(self, biome_name, layer_name, value):
-        self.model.set_normals_smoothing(biome_name, layer_name, value)
-        self._set_normals_smoothing(biome_name, layer_name, value)
+    def set_normals_smoothing(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.model.set_normals_smoothing(biome_name, layer_name, asset_name, value)
+            self._set_normals_smoothing(biome_name, layer_name, asset_name, value)
 
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.model.get_layer_transforms_data(biome_name, layer_name)
@@ -431,11 +445,11 @@ class MayaController(object):
             shape_transforms = set()
             for child in cmds.listRelatives(obj, ad=True, f=True) or []:
                 if cmds.objectType(child) == "mesh":
-                    transform = cmds.listRelatives(child, p=True)
+                    transform = cmds.listRelatives(child, p=True, f=True)
                     if transform:
                         shape_transforms.update(transform)
             for shape_transform in shape_transforms:
-                meshes.append(cmds.listRelatives(shape_transform, s=True)[0])
+                meshes.append(cmds.listRelatives(shape_transform, s=True, f=True)[0])
         return meshes
 
     # --- PRIVATE ---
@@ -633,11 +647,6 @@ class MayaController(object):
             create=False
         )
 
-    def _set_asset_probability(self, graph_path, asset_name, value):
-        probability_node_path = self._get_asset_probability_node_path(asset_name)
-        bifrost_utils.set_port_value(graph_path, probability_node_path, "value",
-                                     value * self._get_probability_factor())
-
     def _connect_asset_probability(self, graph_path, asset_name):
         """
         Adds a probability node for the given asset
@@ -781,128 +790,128 @@ class MayaController(object):
             "value", value * self._get_probability_factor()
         ))
 
-    def _set_subdiv_type(self, biome_name, layer_name, value):
+    def _set_subdiv_type(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_type",
             value
         )
 
-    def _set_subdiv_iterations(self, biome_name, layer_name, value):
+    def _set_subdiv_iterations(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_iterations",
             int(value)
         )
 
-    def _set_subdiv_adaptive_error(self, biome_name, layer_name, value):
+    def _set_subdiv_adaptive_error(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_adaptive_error",
             value
         )
 
-    def _set_subdiv_adaptive_metric(self, biome_name, layer_name, value):
+    def _set_subdiv_adaptive_metric(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_adaptive_metric",
             value
         )
 
-    def _set_subdiv_adaptive_space(self, biome_name, layer_name, value):
+    def _set_subdiv_adaptive_space(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_adaptive_space",
             value
         )
 
-    def _set_subdiv_frustum_ignore(self, biome_name, layer_name, value):
+    def _set_subdiv_frustum_ignore(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_frustum_ignore",
             int(value)
         )
 
-    def _set_subdiv_uv_smoothing(self, biome_name, layer_name, value):
+    def _set_subdiv_uv_smoothing(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_uv_smoothing",
             value
         )
 
-    def _set_subdiv_smooth_derivs(self, biome_name, layer_name, value):
+    def _set_subdiv_smooth_derivs(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "subdiv_smooth_derivs",
             int(value)
         )
 
-    def _set_displacement_padding(self, biome_name, layer_name, value):
+    def _set_displacement_padding(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "disp_padding",
             value
         )
 
-    def _set_displacement_height(self, biome_name, layer_name, value):
+    def _set_displacement_height(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "disp_height",
             value
         )
 
-    def _set_displacement_zero_value(self, biome_name, layer_name, value):
+    def _set_displacement_zero_value(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "disp_zero_value",
             value
         )
 
-    def _set_displacement_autobump(self, biome_name, layer_name, value):
+    def _set_displacement_autobump(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "disp_autobump",
             int(value)
         )
 
-    def _set_displacement_visibility(self, biome_name, layer_name, value):
+    def _set_displacement_visibility(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "autobump_visibility_by_ray_type",
             value
         )
 
-    def _set_normals_smoothing(self, biome_name, layer_name, value):
+    def _set_normals_smoothing(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             layer_graph_path,
-            "/set_Arnold_mesh_settings",
+            "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name)),
             "smoothing",
             int(value)
         )
@@ -929,6 +938,7 @@ class MayaController(object):
                 values.append(value[0])
 
         return values
+
     def _get_layers_transforms_paths_for_biome(self, biome_path):
         """
         Gets all layer's bifrost nodes for the given biome node
@@ -1035,9 +1045,10 @@ class MayaController(object):
         )
         return scattering_data
 
-    def _get_layer_arnold_data(self, layer_graph_path):
-        node_path = "/set_Arnold_mesh_settings"
-        arnold_data = self.model.get_default_arnold_data()
+    def _get_asset_arnold_data(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name))
+        arnold_data = self.model.get_default_asset_arnold_data()
         arnold_data["type"] = int(bifrost_utils.get_port_value(
             layer_graph_path, node_path, "subdiv_type"))
 
@@ -1300,8 +1311,8 @@ class MayaController(object):
         for asset_name in cmds.listRelatives(assets_group_path, c=True) or []:
             asset_data = self.model.get_default_asset_data(asset_name)
             asset_data["probability"] = self._get_asset_probability(layer_graph_path, asset_name)
-
             asset_data["meshes"] = self._get_meshes_from_asset(biome_name, layer_name, asset_name)
+            asset_data["arnold"] = self._get_asset_arnold_data(biome_name, layer_name, asset_name)
             assets_data[asset_name] = asset_data
         return assets_data
 
