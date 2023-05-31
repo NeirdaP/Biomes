@@ -474,72 +474,72 @@ class BiomesModel(object):
 
     def set_subdiv_type(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_type"] = value
+        arnold_data["type"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_iterations(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_iterations"] = value
+        arnold_data["iterations"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_error(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_adaptive_error"] = value
+        arnold_data["adaptive_error"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_metric(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_adaptive_metric"] = value
+        arnold_data["adaptive_metric"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_space(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_adaptive_space"] = value
+        arnold_data["adaptive_space"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_frustum_ignore(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_frustum_ignore"] = value
+        arnold_data["frustum_ignore"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_uv_smoothing(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_uv_smoothing"] = value
+        arnold_data["uv_smoothing"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_smooth_derivs(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["subdiv_smooth_derivs"] = value
+        arnold_data["smooth_derivs"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_padding(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["displacement_padding"] = value
+        arnold_data["padding"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_height(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["displacement_height"] = value
+        arnold_data["height"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_zero_value(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["displacement_zero_value"] = value
+        arnold_data["zero_value"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_autobump(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["displacement_autobump"] = value
+        arnold_data["autobump"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
-    def set_displacement_visibility(self, biome_name, layer_name, asset_name, value):
+    def set_displacement_autobump_visibility(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["displacement_visibility"] = value
+        arnold_data["autobump_visibility"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_normals_smoothing(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
-        arnold_data["normals_smoothing"] = value
+        arnold_data["smoothing"] = value
         self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def get_scatter_mode(self, biome_name, layer_name):

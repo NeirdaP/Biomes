@@ -217,7 +217,7 @@ class ArnoldSettings(SettingsWidget):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         asset_names = self.main_window.get_selected_assets()
-        self.controller.set_displacement_visibility(
+        self.controller.set_displacement_autobump_visibility(
             biome_name,
             layer_name,
             asset_names,

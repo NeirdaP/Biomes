@@ -508,7 +508,7 @@ class PercentSlider(QtWidgets.QSlider):
         self.setOrientation(QtCore.Qt.Horizontal)
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         self.setValue(default_value)
-        self.sliderReleased.connect(self._on_value_changed)
+        self.sliderReleased.connect(self._slider_released)
         self.setContentsMargins(20, 0, 20, 0)
 
     def paintEvent(self, event):
@@ -541,9 +541,9 @@ class PercentSlider(QtWidgets.QSlider):
         self.setValue(value)
         self.edited = False
 
-    def _on_value_changed(self):
+    def _slider_released(self):
         """
-        Triggered when value is changed by user
+        Triggered when slider is released by user
         """
 
 

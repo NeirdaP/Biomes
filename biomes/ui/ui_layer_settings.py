@@ -34,7 +34,7 @@ class LayerSettings(QtWidgets.QTabWidget):
 
         if not current_biome or not current_layer:
             self.setEnabled(False)
-            self.assets_settings.assets_table.setRowCount(0)
+            self.assets_settings.layer_assets.assets_table.setRowCount(0)
             return
         self.setEnabled(True)
         for widget in [

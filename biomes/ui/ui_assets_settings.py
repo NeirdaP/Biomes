@@ -95,23 +95,49 @@ class ProbabilitySlider(PercentSlider):
         self.main_window = main_window
         self.table = table
 
-    def _on_value_changed(self):
-        if not self.current_value == self.value():
-            asset_name = self.table.get_asset_name_from_slider(self)
+        self.valueChanged.connect(self._on_value_changed)
+
+    def _slider_released(self):
+
+        asset_name = self.table.get_asset_name_from_slider(self)
+        asset_names = [asset_name]
+        selected_assets = self.main_window.get_selected_assets()
+        if asset_name in selected_assets:
+            asset_names = selected_assets
+
+        for asset in asset_names:
+            slider = self.table.get_slider_from_asset_name(asset)
+
+            if float(slider.current_value) == float(self.value()):
+                continue
+
             self.controller.set_asset_probability(
                 self.main_window.get_current_biome(),
                 self.main_window.get_current_layer(),
-                asset_name,
+                asset,
                 self.value()
             )
-            self.current_value = self.value()
+            slider.current_value = slider.value()
+
+    def _on_value_changed(self):
+        """
+        Update value of other sliders if multiple assets are selected
+        """
+        selected_assets = self.main_window.get_selected_assets()
+        asset_name = self.table.get_asset_name_from_slider(self)
+        if asset_name not in selected_assets:
+            return
+        for asset in selected_assets:
+            if asset == asset_name:
+                continue
+            asset_slider = self.table.get_slider_from_asset_name(asset)
+            asset_slider.setValue(self.value())
 
 
 class AssetsTable(TableWidget):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, 2, parent)
         self.setItemDelegateForColumn(0, NameDelegate())
-        self.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
         self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().hide()
         self.setColumnWidth(2, 20)
@@ -152,6 +178,11 @@ class AssetsTable(TableWidget):
         for row in range(self.rowCount()):
             if self.cellWidget(row, 1) is widget:
                 return self.item(row, 0).text()
+
+    def get_slider_from_asset_name(self, name):
+        for row in range(self.rowCount()):
+            if self.item(row, 0).text() == name:
+                return self.cellWidget(row, 1)
 
     def update_view(self):
         self.setRowCount(0)
@@ -230,10 +261,10 @@ class AddAssetButton(BaseButton):
 
 class RemoveAssetConfirmDialog(BaseConfirmDialog):
     def _on_ok_pressed(self):
-        self.controller.remove_asset(
+        self.controller.remove_assets(
             self.main_window.get_current_biome(),
             self.main_window.get_current_layer(),
-            self.main_window.get_current_asset()
+            self.main_window.get_selected_assets()
         )
         self.main_window.update_assets_view()
 
@@ -248,11 +279,13 @@ class RemoveAssetButton(BaseButton):
         self.clicked.connect(self._show_remove_asset_dialog)
 
     def _show_remove_asset_dialog(self):
+        selected_assets_str = ", ".join(self.main_window.get_selected_assets())
+
         RemoveAssetConfirmDialog(
             self.controller,
             self.main_window,
             title="Remove Asset",
-            label="Remove <font color=yellow>{}</font>?".format(self.main_window.get_current_asset()),
+            label="Remove <font color=yellow>{}</font>?".format(selected_assets_str),
             parent=self).show()
 
 

@@ -106,6 +106,10 @@ class MayaController(object):
         self.model.remove_layer(biome_name, layer_name)
         self._remove_layer(biome_name, layer_name)
 
+    def remove_assets(self, biome_name, layer_name, asset_names):
+        for asset_name in asset_names:
+            self.remove_asset(biome_name, layer_name, asset_name)
+
     def remove_asset(self, biome_name, layer_name, asset_name):
         self.model.remove_asset(biome_name, layer_name, asset_name)
         self._remove_asset(biome_name, layer_name, asset_name)
@@ -302,6 +306,10 @@ class MayaController(object):
         self.model.set_viewport_display(biome_name, layer_name, value)
         self._set_viewport_display(biome_name, layer_name, value)
 
+    def set_assets_probability(self, biome_name, layer_name, asset_names, value):
+        for asset_name in asset_names:
+            self.set_asset_probability(biome_name, layer_name, asset_name, value)
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         self.model.set_asset_probability(biome_name, layer_name, asset_name, value)
         self._set_asset_probability(biome_name, layer_name, asset_name, value)
@@ -404,7 +412,7 @@ class MayaController(object):
 
     def set_displacement_visibility(self, biome_name, layer_name, asset_names, value):
         for asset_name in asset_names:
-            self.model.set_displacement_visibility(biome_name, layer_name, asset_name, value)
+            self.model.set_displacement_autobump_visibility(biome_name, layer_name, asset_name, value)
             self._set_displacement_visibility(biome_name, layer_name, asset_name, value)
 
     def set_normals_smoothing(self, biome_name, layer_name, asset_names, value):
@@ -780,6 +788,10 @@ class MayaController(object):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         cmds.vnnNode(graph_path, "/viewport_display", setPortDefaultValues=["value", value])
 
+    # ------------------------------
+    # ASSET SETTINGS
+    # ------------------------------
+
     def _set_asset_visibility(self, biome_name, layer_name, asset_name, visible):
         pass
 
@@ -789,6 +801,10 @@ class MayaController(object):
         cmds.vnnNode(layer_graph_path, probability_node, setPortDefaultValues=(
             "value", value * self._get_probability_factor()
         ))
+
+    # ------------------------------
+    # ARNOLD
+    # ------------------------------
 
     def _set_subdiv_type(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
