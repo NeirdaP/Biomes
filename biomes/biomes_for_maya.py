@@ -68,6 +68,8 @@ def dock(widget, width=300, height=650, title=""):
 
     # Set dock window icon
     dock_window_pointer = omui.MQtUtil.findWindow(control_name)
+    if not dock_window_pointer:
+        return
     dock_window_widget = shiboken2.wrapInstance(int(dock_window_pointer), QtWidgets.QWidget)
     dock_window_widget.setWindowIcon(widget.windowIcon())
 
