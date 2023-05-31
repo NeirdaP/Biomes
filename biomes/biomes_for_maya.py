@@ -59,11 +59,17 @@ def dock(widget, width=300, height=650, title=""):
         label=title
     )
 
-    dock_pointer = omui.MQtUtil.findControl(dock_control)
-    dock_widget = shiboken2.wrapInstance(int(dock_pointer), QtWidgets.QWidget)
-    dock_widget.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-    widget.setParent(dock_widget)
-    dock_widget.layout().addWidget(widget)
+    control_pointer = omui.MQtUtil.findControl(dock_control)
+    control_widget = shiboken2.wrapInstance(int(control_pointer), QtWidgets.QWidget)
+    control_widget.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+    widget.setParent(control_widget)
+
+    control_widget.layout().addWidget(widget)
+
+    # Set dock window icon
+    dock_window_pointer = omui.MQtUtil.findWindow(control_name)
+    dock_window_widget = shiboken2.wrapInstance(int(dock_window_pointer), QtWidgets.QWidget)
+    dock_window_widget.setWindowIcon(widget.windowIcon())
 
 
 def reload_modules():
