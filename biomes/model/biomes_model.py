@@ -586,6 +586,15 @@ class BiomesModel(object):
     def get_biomes_names(self):
         return self.biomes.keys()
 
+    def get_biome_surfaces_data(self, biome_name):
+        return self.get_biome_data(biome_name)["surfaces"]
+
+    def add_biome_surface(self, biome_name, surface_name):
+        self.get_biome_surfaces_data(biome_name).append(surface_name)
+
+    def remove_biome_surface(self, biome_name, surface_name):
+        self.get_biome_surfaces_data(biome_name).remove(surface_name)
+
     def get_layers_data(self, biome_name):
         if not biome_name:
             return dict()
@@ -642,7 +651,7 @@ class BiomesModel(object):
 
     def get_biome_data(self, biome_name):
         if not biome_name:
-            return dict()
+            return self.get_default_biome_data()
         return self.biomes[biome_name]
 
     def get_default_biome_data(self):
@@ -652,7 +661,7 @@ class BiomesModel(object):
         :return: default layer's data
         :rtype: dict
         """
-        return {"layers": {}}
+        return {"layers": {}, "surfaces": []}
 
     def get_default_layer_data(self, layer_name):
         return {

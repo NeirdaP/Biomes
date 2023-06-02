@@ -136,7 +136,9 @@ class ProbabilitySlider(PercentSlider):
 
 class AssetsTable(TableWidget):
     def __init__(self, controller, main_window, parent=None):
-        super().__init__(controller, main_window, 2, parent)
+        super().__init__(2, parent)
+        self.controller = controller
+        self.main_window = main_window
         self.setItemDelegateForColumn(0, NameDelegate())
         self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().hide()
@@ -260,6 +262,12 @@ class AddAssetButton(BaseButton):
 
 
 class RemoveAssetConfirmDialog(BaseConfirmDialog):
+
+    def __init__(self, controller, main_window, title, label, parent=None):
+        super().__init__(title, label, parent)
+        self.controller = controller
+        self.main_window = main_window
+
     def _on_ok_pressed(self):
         self.controller.remove_assets(
             self.main_window.get_current_biome(),

@@ -172,40 +172,34 @@ def connect_node_to_port(graph_path, source_node, destination_port, parent="/"):
     destination_port = parent + destination_port
     for source_port in get_node_output_ports(graph_path, source_node):
         source_port = parent + source_port
-        connect_port(graph_path, source_port, destination_port)
+        connect_ports(graph_path, source_port, destination_port)
 
 
-def add_compound_input_port(graph_path, compound, port_name="port", input_type="Amino::Object"):
-    """
-    Adds an input port to the given compound
-    :param str graph_path: dag path of the bifrost graph
-    :param str compound: path of the compound relative to the given graph, ex: '/compound'
-    :param str port_name: name of port
-    :param str input_type: input type of the added port
-    """
-    cmds.vnnCompound(graph_path, compound, createInputPort=(port_name, input_type))
-
-
-def add_input_port(graph_path, node, port_name="port", input_type="auto"):
+def add_input_port(graph_path, node, port_name="port", input_type="auto", default_value=None, port_options=None):
     """
     Adds an input port to given node
     :param str graph_path: dag path of the bifrost graph
     :param str node: path of the node relative to the given graph, ex: '/node'
     :param str port_name: name of port
     :param str input_type: input type of the added port
+    :param str port_options: port options
     """
-    cmds.vnnNode(graph_path, node, createInputPort=(port_name, input_type))
+    cmds.vnnNode(graph_path, node, createInputPort=(port_name, input_type), portOptions=port_options)
 
 
-def add_output_port(graph_path, node, port_name="port", output_type="auto"):
+def add_output_port(graph_path, node, port_name="port", output_type="auto", default_value=None, port_options=None):
     """
     Adds an output port to given node
     :param str graph_path: dag path of the bifrost graph
     :param str node: path of the node relative to the given graph, ex: '/node'
     :param str port_name: name of port
     :param str output_type: output type of the added port
+    :param str default_value: default value to set
+    :param str port_options: port options, if this is given, will prevail on default_value
     """
-    cmds.vnnNode(graph_path, node, createOutputPort=(port_name, output_type))
+    if not port_options and default_value:
+        port_options = "pathinfo={path=" + default_value.replace("|", "/") + "}"
+    cmds.vnnNode(graph_path, node, createOutputPort=(port_name, output_type), portOptions=port_options)
 
 
 def add_compound(graph_path, name="compound", parent="/"):
@@ -295,11 +289,13 @@ def connect_compound_to_port(graph_path, source_port, destination_port, create=T
             raise RuntimeError("Error occurred when creating port '{}', "
                                "if it is a compound port use connect_port_to_compound instead".format(destination_port))
 
+
 def is_compound(graph_path, node, parent="/"):
     node_list = cmds.vnnCompound(graph_path, parent, listNodes=True)
     return node in node_list
 
-def connect_port(graph_path, source_port, destination_port, create=True):
+
+def connect_ports(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
     :param str graph_path: dag path of graph
@@ -365,7 +361,7 @@ def connect_nodes(graph_path, source_node, destination_node, parent="/"):
         port_name = output_port.split(".")[-1]
         source_port = "{}.{}".format(source_node, port_name)
         destination_port = "{}.{}".format(destination_node, port_name)
-        connect_port(graph_path, source_port, destination_port)
+        connect_ports(graph_path, source_port, destination_port)
 
 
 def node_exists(graph_path, node, parent="/"):
@@ -399,6 +395,10 @@ def remove_nodes(graph_path, nodes, parent="/"):
     """
     for node in nodes:
         remove_node(graph_path, node, parent=parent)
+
+
+def remove_compound_port(graph_path, port, parent="/"):
+    cmds.vnnCompound(graph_path, parent, deletePort=port)
 
 
 def list_ports(graph_path, node):

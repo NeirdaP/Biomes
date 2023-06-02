@@ -1,6 +1,7 @@
 from qtpy import QtWidgets
 
 from biomes.ui.biomes_widgets import BaseInputDialog, BaseButton
+from biomes.ui.ui_table import TableWithButtons
 from biomes.utils import utils
 
 
@@ -10,12 +11,15 @@ class BiomesSection(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QHBoxLayout())
         self.update_button = UpdateButton(controller, main_window)
         self.biomes_combo_box = BiomesComboBox(controller, main_window)
-        self.edit_biome_name_button = EditBiomeNameButton(controller, main_window)
+        self.biome_settings_button = BiomeSettingsButton(controller, main_window)
+        self.biome_settings = BiomeSettings(controller, main_window, parent=self)
+        #self.edit_biome_name_button = EditBiomeNameButton(controller, main_window)
         self.add_biome_button = AddBiomeButton(controller, main_window)
 
         self.layout().addWidget(self.update_button)
         self.layout().addWidget(self.biomes_combo_box)
-        self.layout().addWidget(self.edit_biome_name_button)
+        #self.layout().addWidget(self.edit_biome_name_button)
+        self.layout().addWidget(self.biome_settings_button)
         self.layout().addWidget(self.add_biome_button)
 
 
@@ -111,6 +115,19 @@ class UpdateButton(BaseButton):
         self.main_window.update_view()
 
 
+class BiomeSettingsButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("settings.png"))
+        self.setToolTip("Biome Settings")
+        self.clicked.connect(self._show_biome_settings)
+
+    def _show_biome_settings(self):
+        self.main_window.show_biome_settings()
+
+
 class BiomesComboBox(QtWidgets.QComboBox):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(parent)
@@ -137,5 +154,57 @@ class BiomesComboBox(QtWidgets.QComboBox):
 
     def _on_biome_selection_changed(self):
         self.main_window.update_layers_view()
+        self.main_window.update_biome_settings_view()
         self.main_window.set_add_layer_button_enabled(True)
-        self.main_window.set_edit_biome_name_button_enabled(True)
+        self.main_window.set_biome_settings_button_enabled(True)
+
+
+class BiomeSurfaces(TableWithButtons):
+
+    def _get_data(self):
+        biome_name = self.main_window.get_current_biome()
+        return self.controller.get_biome_surfaces_data(biome_name)
+
+    def _add(self):
+        biome_name = self.main_window.get_current_biome()
+        self.controller.add_biome_surfaces(biome_name)
+
+    def _remove(self, names):
+        biome_name = self.main_window.get_current_biome()
+        self.controller.remove_biome_surfaces(biome_name, names)
+
+    def remove_icon(self):
+        return utils.get_icon("remove_surface.png")
+
+    def add_icon(self):
+        return utils.get_icon("add_surface.png")
+
+    def add_tooltip(self):
+        return "Add Surface"
+
+    def remove_tooltip(self):
+        return "Remove Surface"
+
+
+class BiomeSettings(QtWidgets.QDialog):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setWindowIcon(utils.get_icon("settings.png"))
+        self.setWindowTitle("Biome Settings")
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.tab_widget = QtWidgets.QTabWidget()
+
+        self.surfaces = BiomeSurfaces(self.controller, self.main_window)
+
+        self.tab_widget.addTab(self.surfaces, "Surfaces")
+        self.layout().addWidget(self.tab_widget)
+
+    def update_view(self):
+        for widget in [self.surfaces]:
+            widget.update_view()
+
+

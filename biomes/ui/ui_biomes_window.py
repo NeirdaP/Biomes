@@ -63,8 +63,8 @@ class MainWindow(QtWidgets.QWidget):
     def set_add_layer_button_enabled(self, enabled):
         self.biome_layers.layers_buttons.add_layer_button.setEnabled(enabled)
 
-    def set_edit_biome_name_button_enabled(self, enabled):
-        self.biome_section.edit_biome_name_button.setEnabled(enabled)
+    def set_biome_settings_button_enabled(self, enabled):
+        self.biome_section.biome_settings_button.setEnabled(enabled)
 
     def set_remove_asset_button_enabled(self, enabled):
         self.layer_settings.assets_settings.layer_assets.assets_buttons.remove_asset_button.setEnabled(enabled)
@@ -79,6 +79,11 @@ class MainWindow(QtWidgets.QWidget):
     def disable_layer_settings_view(self):
         self.layer_settings.setEnabled(False)
 
+    def show_biome_settings(self):
+        if self.biome_section.biome_settings.isVisible():
+            self.biome_section.biome_settings.close()
+        self.biome_section.biome_settings.show()
+
     def update_assets_enabled_buttons(self):
         if self.get_current_asset():
             self.set_remove_asset_button_enabled(True)
@@ -90,10 +95,10 @@ class MainWindow(QtWidgets.QWidget):
 
     def update_enabled_buttons(self):
         if self.get_current_biome():
-            self.set_edit_biome_name_button_enabled(True)
+            self.set_biome_settings_button_enabled(True)
             self.set_add_layer_button_enabled(True)
         else:
-            self.set_edit_biome_name_button_enabled(False)
+            self.set_biome_settings_button_enabled(False)
             self.set_add_layer_button_enabled(False)
         if self.get_current_layer():
             self.set_remove_layer_button_enabled(True)
@@ -106,6 +111,9 @@ class MainWindow(QtWidgets.QWidget):
 
     def update_layers_view(self):
         self.biome_layers.layers_table.update_view()
+
+    def update_biome_settings_view(self):
+        self.biome_section.biome_settings.update_view()
 
     def update_assets_view(self):
         self.layer_settings.assets_settings.update_view()

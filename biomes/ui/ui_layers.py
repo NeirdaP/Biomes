@@ -86,6 +86,11 @@ class LayerVisibilityCheckBox(VisibilityCheckBox):
 
 class RemoveLayerConfirmDialog(BaseConfirmDialog):
 
+    def __init__(self, controller, main_window, title, label, parent=None):
+        super().__init__(title, label, parent)
+        self.controller = controller
+        self.main_window = main_window
+
     def _on_ok_pressed(self):
         self.controller.remove_layer(self.main_window.get_current_biome(), self.main_window.get_current_layer())
         self.main_window.update_layers_view()
@@ -109,7 +114,9 @@ class BiomeLayers(QtWidgets.QWidget):
 class LayersTable(TableWidget):
 
     def __init__(self, controller, main_window, parent=None):
-        super().__init__(controller, main_window, 2, parent)
+        super().__init__(2, parent)
+        self.controller = controller
+        self.main_window = main_window
         self.setColumnWidth(0, 20)
         self.setItemDelegateForColumn(1, NameDelegate())
         self.horizontalHeader().hide()

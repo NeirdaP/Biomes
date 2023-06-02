@@ -293,18 +293,18 @@ class BaseConfirmDialog(QtWidgets.QMessageBox):
     Implement on_ok_pressed (mandatory) and on_cancel_pressed method (optional)
     """
     def __init__(self,
-                 controller,
-                 main_window,
                  title="Confirm",
                  label="Are you sure?",
                  parent=None):
         super().__init__(parent)
-        self.controller = controller
-        self.main_window = main_window
         self.setWindowTitle(title)
         self.setText(label)
         if parent:
-            self.setWindowIcon(parent.icon())
+            try:
+                icon = parent.icon()
+            except AttributeError:
+                icon = parent.windowIcon()
+            self.setWindowIcon(icon)
         self.addButton(QtWidgets.QMessageBox.No).clicked.connect(self._on_cancel_pressed)
         self.addButton(QtWidgets.QMessageBox.Yes).clicked.connect(self._on_ok_pressed)
 
@@ -331,7 +331,11 @@ class BaseInputDialog(QtWidgets.QDialog):
         self.controller = controller
         self.main_window = main_window
         if parent:
-            self.setWindowIcon(parent.icon())
+            try:
+                icon = parent.icon()
+            except AttributeError:
+                icon = parent.windowIcon()
+            self.setWindowIcon(icon)
         self.setWindowTitle(title)
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setSizeConstraint(QtWidgets.QLayout.SetFixedSize)
@@ -457,10 +461,8 @@ class TableWidget(QtWidgets.QTableWidget):
     """
     Base class for table widgets
     """
-    def __init__(self, controller, main_window, column_count=2, parent=None):
+    def __init__(self, column_count=2, parent=None):
         super().__init__(parent)
-        self.controller = controller
-        self.main_window = main_window
         self.setColumnCount(column_count)
         self.setShowGrid(False)
         self.verticalHeader().hide()

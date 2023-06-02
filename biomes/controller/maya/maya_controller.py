@@ -45,10 +45,26 @@ class MayaController(object):
 
     def add_biome(self, biome_name):
         default_layer_name = self.model.DEFAULT_LAYER_NAME
-
-        self.model.add_biome(biome_name)
+        biome_data = self.model.get_default_biome_data()
+        surfaces_shapes = self.get_selected_meshes()
+        surfaces_transforms = [cmds.listRelatives(shape, p=True, f=True)[0] for shape in surfaces_shapes]
+        biome_data["surfaces"] = surfaces_transforms
+        self.model.add_biome(biome_name, biome_data)
         self._add_biome(biome_name)
         self.add_layer(biome_name, default_layer_name)
+
+    def add_biome_surfaces(self, biome_name):
+        meshes = self.get_selected_meshes()
+        transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
+
+        for transform_path in transforms:
+            self.model.add_biome_surface(biome_name, transform_path)
+        self._add_biome_surfaces(biome_name, self.get_selected_meshes())
+
+    def remove_biome_surfaces(self, biome_name, surfaces_names):
+        for surface_name in surfaces_names:
+            self.model.remove_biome_surface(biome_name, surface_name)
+        self._remove_biome_surfaces(biome_name, surfaces_names)
 
     def add_layer(self, biome_name, layer_name, layer_data=None):
         layer_data = self.model.add_layer(biome_name, layer_name, layer_data)
@@ -201,6 +217,9 @@ class MayaController(object):
 
     def get_biomes_names(self):
         return self.model.get_biomes_names()
+
+    def get_biome_surfaces_data(self, biome_name):
+        return self.model.get_biome_surfaces_data(biome_name)
 
     def get_default_layer_name(self):
         return self.model.DEFAULT_LAYER_NAME
@@ -433,6 +452,7 @@ class MayaController(object):
             biome_name = biome_transform_path.split("|")[-1]
             layers_transforms_path = self._get_layers_transforms_paths_for_biome(biome_transform_path)
             biome_data = self.model.get_default_biome_data()
+            biome_data["surfaces"] = self._get_biome_surfaces(biome_name)
             for layer_transform_path in layers_transforms_path:
                 layer_data = self._get_layer_data_from_node(layer_transform_path)
                 biome_data["layers"][layer_data["name"]] = layer_data
@@ -470,21 +490,72 @@ class MayaController(object):
         selected_meshes = self.get_selected_meshes()
         biome_transform_dag_path = "{}{}".format(self._get_biomes_location(), biome_name)
         cmds.group(name=biome_name, em=True, w=True)
-        biome_node = cmds.createNode(
+        cmds.createNode(
             biomes_node.BiomesNode.TYPE_NAME,
             name="{}_{}".format(biome_name, biomes_node.BiomesNode.TYPE_NAME),
             parent=biome_transform_dag_path
         )
-        for mesh in selected_meshes:
+        self._add_biome_surfaces(biome_name, selected_meshes)
+        cmds.group(name=self._get_layers_group_name(biome_name), parent=biome_transform_dag_path, em=True)
+
+    def _add_biome_surfaces(self, biome_name, surfaces_paths):
+        biome_node = self._get_biome_node_path(biome_name)
+        for surface_path in surfaces_paths:
             message_attribute_name = self._get_next_available_message_name(biome_node)
             cmds.addAttr(
                 biome_node,
                 ln=message_attribute_name,
                 at="message")
-            cmds.connectAttr("{}.message".format(mesh), "{}.{}".format(biome_node, message_attribute_name))
+            cmds.connectAttr("{}.message".format(surface_path), "{}.{}".format(biome_node, message_attribute_name))
+        biome_surfaces = self._get_biome_surfaces(biome_name)
+        self._set_biome_surfaces(biome_name, biome_surfaces)
 
-        cmds.group(name=self._get_layers_group_name(biome_name), parent=biome_transform_dag_path, em=True)
-        
+    def _remove_biome_surfaces(self, biome_name, surfaces_paths):
+        biome_node = self._get_biome_node_path(biome_name)
+
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_message_attribute_from_value(biome_node, surface_path)
+            if message_attribute_name:
+                cmds.deleteAttr("{}.{}".format(biome_node, message_attribute_name))
+        remaining_biome_surfaces = self._get_biome_surfaces(biome_name)
+        self._set_biome_surfaces(biome_name, remaining_biome_surfaces)
+
+    def _set_biome_surfaces(self, biome_name, surfaces):
+        for layer_graph_path in self._get_layers_graphs_paths_for_biome(biome_name):
+            surfaces_str = " ".join(surfaces)
+            try:
+                bifrost_utils.remove_compound_port(layer_graph_path, self._get_biome_surfaces_port_name())
+            except RuntimeError:
+                # Port does not exist (the case when the biome has no surfaces)
+                pass
+            bifrost_utils.add_output_port(
+                layer_graph_path,
+                "/" + self._get_surfaces_inputs_node_name(),
+                self._get_biome_surfaces_port_name(),
+                default_value=surfaces_str
+            )
+            if not surfaces:
+                return
+
+            source_port = "/{}.{}".format(
+                self._get_surfaces_inputs_node_name(),
+                self._get_biome_surfaces_port_name()
+            )
+            destination_port = "/{}.{}".format(
+                self._get_surfaces_array_node_name(),
+                self._get_biome_surfaces_port_name()
+            )
+            bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
+
+    def _get_surfaces_inputs_node_name(self):
+        return "surfaces_inputs"
+
+    def _get_biome_surfaces_port_name(self):
+        return "biome_surfaces"
+
+    def _get_surfaces_array_node_name(self):
+        return "surfaces_array"
+
     def _add_layer(self, biome_name, layer_data):
         """
         Add a layer in maya under the given biome
@@ -510,23 +581,26 @@ class MayaController(object):
 
         # Add bifrost nodes
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        meshes = self._get_meshes_from_biome(biome_name)
-        for mesh in meshes:
-            port_name = "object1"
-            port_options = "pathinfo={path=" + mesh + ";setOperation=+;active=true}"
-            cmds.vnnNode(
-                layer_graph_path,
-                "/meshes_inputs",
-                createOutputPort=[port_name, "Amino::Object"],
-                portOptions=port_options)
+        biome_surfaces = self._get_biome_surfaces(biome_name)
+        path_value = ""
+        for surface in biome_surfaces:
+            path_value += surface + " "
 
-            cmds.vnnNode(
-                layer_graph_path,
-                "/ground_array",
-                createInputPort=[port_name, "Amino::Object"]
-            )
-        bifrost_utils.connect_nodes(layer_graph_path, "meshes_inputs", "ground_array")
-        bifrost_utils.remove_node(layer_graph_path, "to_delete")
+        port_options = "pathinfo={path=" + path_value + ";setOperation=+;active=true}"
+
+        bifrost_utils.add_output_port(
+            layer_graph_path,
+            "/" + self._get_surfaces_inputs_node_name(),
+            port_name=self._get_biome_surfaces_port_name(),
+            output_type="array<Amino::Object>",
+            port_options=port_options
+        )
+
+        bifrost_utils.connect_nodes(
+            layer_graph_path,
+            self._get_surfaces_inputs_node_name(),
+            self._get_surfaces_array_node_name()
+        )
         cmds.delete(temp_group_unique_path)
         self._set_layer_data(biome_name, layer_data.copy())
 
@@ -614,12 +688,12 @@ class MayaController(object):
         )
 
         input_port = bifrost_utils.get_node_output_ports(layer_graph_path, "/" + asset_inputs)[0]
-        bifrost_utils.connect_port(layer_graph_path, "/" + input_port,
+        bifrost_utils.connect_ports(layer_graph_path, "/" + input_port,
                                    "{}.input".format("/" + asset_compound), create=False)
 
         source_port = "/{}.geometry".format(asset_compound)
         destination_port = "{}.{}".format("/create_instances.instance_geometries", "{}_geometry".format(asset_name))
-        bifrost_utils.connect_port(layer_graph_path, source_port, destination_port)
+        bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
 
         self._connect_asset_probability(layer_graph_path, asset_name)
 
@@ -674,7 +748,7 @@ class MayaController(object):
                 bifrost_utils.remove_node(graph_path, "more_probabilities_empty")
             bifrost_utils.add_input_port(graph_path, "/more_probabilities", target_probability_port, input_type="float")
             target_port_path = "/{}.{}".format("more_probabilities", target_probability_port)
-        bifrost_utils.connect_port(
+        bifrost_utils.connect_ports(
             graph_path,
             asset_probability_port_path,
             target_port_path
@@ -937,7 +1011,7 @@ class MayaController(object):
         asset_compound_port = self._get_asset_geometry_output_name()
         return cmds.vnnNode(graph_path, asset_compound, listConnectedNodes=True, connectedTo=asset_compound_port)[0]
 
-    def _get_meshes_from_biome(self, biome_name):
+    def _get_biome_surfaces(self, biome_name):
         biome_path = self._get_biome_node_path(biome_name)
         return self._get_message_values_from_node(biome_path)
 
@@ -946,14 +1020,21 @@ class MayaController(object):
         return self._get_message_values_from_node(asset_path)
 
     def _get_message_values_from_node(self, node_path):
-        mesh_attributes = cmds.listAttr(node_path, userDefined=True)
         values = []
-        for attribute in mesh_attributes:
-            value = cmds.listConnections("{}.{}".format(node_path, attribute), s=True)
+        surfaces_attributes = cmds.listAttr(node_path, userDefined=True)
+        if not surfaces_attributes:
+            return values
+        for attribute in surfaces_attributes:
+            value = self._get_connected_object_from_message(node_path, attribute)
             if value:
-                values.append(value[0])
+                values.append(value)
 
         return values
+
+    def _get_connected_object_from_message(self, node_path, message_attribute_name):
+        connected = cmds.ls(cmds.listConnections("{}.{}".format(node_path, message_attribute_name), s=True), l=True)
+        if connected:
+            return connected[0]
 
     def _get_layers_transforms_paths_for_biome(self, biome_path):
         """
@@ -1351,8 +1432,18 @@ class MayaController(object):
         :rtype: str
         """
         message = "object_{}"
-        message_attribute = cmds.listAttr(node, userDefined=True) or []
-        return message.format(str(len(message_attribute) + 1))
+        i = 1
+        message_attributes = cmds.listAttr(node, userDefined=True) or []
+        while message.format(i) in message_attributes:
+            i += 1
+        return message.format(i)
+
+    def _get_message_attribute_from_value(self, node_path, value):
+        attributes = cmds.listAttr(node_path, userDefined=True)
+        for attribute in attributes:
+            if self._get_connected_object_from_message(node_path, attribute) == value:
+                return attribute
+
 
     def _get_probability_factor(self):
         return 100
