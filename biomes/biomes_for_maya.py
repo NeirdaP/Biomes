@@ -83,7 +83,7 @@ def reload_modules():
         ui_assets_settings, ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table
     modules = [utils, maya_controller, maya_utils, biomes_model, ui_biomes, ui_biomes_window, ui_layers,
                ui_layer_settings, biomes_css, biomes_widgets, bifrost_utils, ui_assets_settings,
-               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_surfaces]
+               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table]
 
     for module in modules:
         reload(module)
