@@ -71,6 +71,12 @@ class BiomesModel(object):
         layer_data = self.add_layer(biome_name, layer_name, layer_data)
         return layer_data
 
+    def duplicate_asset(self, biome_name, layer_name, asset_name):
+        asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
+        asset_data = self.add_asset(biome_name, layer_name, asset_name, asset_data)
+
+        return asset_data
+
     def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
         """
         Add an asset to the given layer from the given biome with the given asset_data

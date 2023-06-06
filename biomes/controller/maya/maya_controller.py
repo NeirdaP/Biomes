@@ -38,7 +38,8 @@ class MayaController(object):
         self.view = view
         self.model = BiomesModel()
         self.init_model_from_scene()
-        self.copied_layers = []  # List of layer data
+        self.copied_layers = []  # List of copied layers data
+        self.copied_assets = []  # List of copied assets data
 
     def set_view(self, view):
         self.view = view
@@ -88,6 +89,9 @@ class MayaController(object):
     def get_copied_layers(self):
         return self.copied_layers
 
+    def get_copied_assets(self):
+        return self.copied_assets
+
     def copy_layers(self, biome_name, layers_names):
         self.copied_layers = [self.get_layer_data(biome_name, layer_name).copy() for layer_name in layers_names]
 
@@ -99,6 +103,18 @@ class MayaController(object):
             pasted_layers_data.append(pasted_layer_data)
         return pasted_layers_data
 
+    def copy_assets(self, biome_name, layer_name, assets_names):
+        self.copied_assets = [self.get_asset_data(biome_name, layer_name, asset_name).copy()
+                              for asset_name in assets_names]
+
+    def paste_assets(self, biome_name, layer_name):
+        pasted_assets_data = []
+        for asset_data in self.copied_assets:
+            copied_asset_data = asset_data.copy()
+            pasted_asset_data = self.add_asset(biome_name, layer_name, copied_asset_data["name"], copied_asset_data)
+            pasted_assets_data.append(pasted_asset_data)
+        return pasted_assets_data
+
     def duplicate_layer(self, biome_name, layer_name):
         layer_data = self.model.duplicate_layer(biome_name, layer_name)
         self._add_layer(biome_name, layer_data)
@@ -107,17 +123,20 @@ class MayaController(object):
 
     def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
         asset_data = self.model.add_asset(biome_name, layer_name, asset_name, asset_data)
-        meshes = self.get_selected_meshes()
-        meshes_transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
-        asset_data["meshes"] = meshes_transforms
+        if not asset_data["meshes"]:
+            meshes = self.get_selected_meshes()
+            meshes_transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
+            asset_data["meshes"] = meshes_transforms
         # Pause graph to avoid computation while creating nodes
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
 
         paused = bifrost_utils.pause_graph(layer_graph_path)
-        self._add_asset(biome_name, layer_name, asset_data, meshes)
+        self._add_asset(biome_name, layer_name, asset_data)
 
         # Set back graph computation
         bifrost_utils.set_pause_graph(layer_graph_path, paused)
+
+        return asset_data
 
     def add_multi_assets(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -127,10 +146,16 @@ class MayaController(object):
             transform = cmds.listRelatives(mesh, p=True, f=True)[0]
             asset_name = self._get_object_name_from_path(transform)
             asset_data = self.model.add_asset(biome_name, layer_name, asset_name)
-            asset_data["meshes"] = [mesh]
-            self._add_asset(biome_name, layer_name, asset_data, [mesh])
+            asset_data["meshes"] = [transform]
+            self._add_asset(biome_name, layer_name, asset_data)
         # Set back graph computation
         bifrost_utils.set_pause_graph(layer_graph_path, paused)
+
+    def duplicate_asset(self, biome_name, layer_name, asset_name):
+        asset_data = self.model.duplicate_asset(biome_name, layer_name, asset_name)
+        self._add_asset(biome_name, layer_name, asset_data)
+
+        return asset_data
 
     def remove_layer(self, biome_name, layer_name):
         self.model.remove_layer(biome_name, layer_name)
@@ -253,6 +278,9 @@ class MayaController(object):
 
     def get_layer_data(self, biome_name, layer_name):
         return self.model.get_layer_data(biome_name, layer_name)
+
+    def get_asset_data(self, biome_name, layer_name, asset_name):
+        return self.model.get_asset_data(biome_name, layer_name, asset_name)
 
     def get_assets_data(self, biome_name, layer_name):
         return self.model.get_assets_data(biome_name, layer_name)
@@ -682,7 +710,7 @@ class MayaController(object):
 
     def _set_layer_assets_data(self, biome_name, layer_name, assets_data):
         for asset_name, asset_data in assets_data.items():
-            self._add_asset(biome_name, layer_name, asset_data, asset_data["meshes"])
+            self._add_asset(biome_name, layer_name, asset_data)
 
     def _set_layer_scattering_data(self, biome_name, layer_name, scattering_data):
         self._set_scatter_mode(biome_name, layer_name, scattering_data["scatter_mode"])
@@ -716,8 +744,9 @@ class MayaController(object):
     def _get_assets_group_name(self):
         return "assets"
 
-    def _add_asset(self, biome_name, layer_name, asset_data, meshes):
+    def _add_asset(self, biome_name, layer_name, asset_data):
         asset_name = asset_data["name"]
+        meshes = asset_data["meshes"]
         assets_group_path = self._get_assets_group_path(biome_name, layer_name)
         if not cmds.objExists(assets_group_path):
             parent = "|".join(assets_group_path.split("|")[:-1])
@@ -736,8 +765,6 @@ class MayaController(object):
             layer_graph_path,
             self._get_asset_compound_name(asset_name)
         )
-
-        input_value = ""
         self._add_asset_meshes(biome_name, layer_name, asset_name, meshes)
         source_port = "/{}.geometry".format(asset_compound)
         destination_port = "{}.{}".format("/create_instances.instance_geometries", "{}_geometry".format(asset_name))

@@ -47,6 +47,9 @@ class MainWindow(QtWidgets.QWidget):
     def duplicate_layer(self):
         self.biome_layers.layers_table.duplicate_layer()
 
+    def duplicate_assets(self):
+        self.layer_settings.assets_settings.layer_assets.assets_table.duplicate_assets()
+
     def set_current_biome(self, name):
         self.biome_section.biomes_combo_box.set_current_biome(name)
 
@@ -69,6 +72,9 @@ class MainWindow(QtWidgets.QWidget):
     def set_remove_asset_button_enabled(self, enabled):
         self.layer_settings.assets_settings.layer_assets.assets_buttons.remove_asset_button.setEnabled(enabled)
 
+    def set_duplicate_asset_button_enabled(self, enabled):
+        self.layer_settings.assets_settings.layer_assets.assets_buttons.duplicate_asset_button.setEnabled(enabled)
+
     def disable_layer_view(self):
         self.set_remove_layer_button_enabled(False)
         self.set_add_layer_button_enabled(False)
@@ -89,8 +95,10 @@ class MainWindow(QtWidgets.QWidget):
     def update_assets_enabled_buttons(self):
         if self.get_current_asset():
             self.set_remove_asset_button_enabled(True)
+            self.set_duplicate_asset_button_enabled(True)
         else:
             self.set_remove_asset_button_enabled(False)
+            self.set_duplicate_asset_button_enabled(False)
 
     def update_asset_settings(self):
         self.layer_settings.assets_settings.asset_settings.update_view()

@@ -157,6 +157,15 @@ class AddButton(BaseButton):
         self.setToolTip(self.widget.add_tooltip())
 
 
+class DuplicateButton(BaseButton):
+    def __init__(self, widget, parent=None):
+        super().__init__(parent)
+        self.widget = widget
+        self.setIcon(self.widget.duplicate_icon())
+        self.clicked.connect(self.widget.duplicate)
+        self.setToolTip(self.widget.duplicate_tool_tip())
+
+
 class Table(TableWidget):
     def __init__(self, widget, parent=None):
         super().__init__(len(widget.row_items()), parent)
@@ -195,5 +204,4 @@ class Table(TableWidget):
                 self.setCellWidget(row, column, item(self.widget.controller, self.widget.main_window))
 
         return row
-
 

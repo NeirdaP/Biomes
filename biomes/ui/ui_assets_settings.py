@@ -53,15 +53,17 @@ class AssetsButtons(QtWidgets.QWidget):
         self.main_window = main_window
         self.setLayout(QtWidgets.QHBoxLayout())
 
+        self.asset_settings_button = AssetSettingsButton(self.controller, self.main_window)
+        self.duplicate_asset_button = DuplicateAssetButton(self.controller, self.main_window)
         self.remove_asset_button = RemoveAssetButton(self.controller, self.main_window)
         self.add_asset_button = AddAssetButton(self.controller, self.main_window)
-        self.asset_settings_button = AssetSettingsButton(self.controller, self.main_window)
 
         self.layout().addWidget(self.asset_settings_button)
 
         self.layout().addItem(QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding,
                                                       QtWidgets.QSizePolicy.Minimum))
 
+        self.layout().addWidget(self.duplicate_asset_button)
         self.layout().addWidget(self.remove_asset_button)
         self.layout().addWidget(self.add_asset_button)
 
@@ -143,6 +145,25 @@ class AssetsTable(TableWidget):
         self.setColumnWidth(2, 20)
         self.itemChanged.connect(self._item_changed)
         self.itemSelectionChanged.connect(self._item_selection_changed)
+        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_context_menu)
+
+    def _show_context_menu(self):
+        mouse_pos = QtGui.QCursor.pos()
+        local_pos = self.mapFromGlobal(mouse_pos)
+        item = self.itemAt(local_pos)
+        menu = QtWidgets.QMenu()
+        if item:
+            menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_assets)
+        else:
+            enabled = bool(self.controller.get_copied_assets())
+            paste_icon = utils.get_icon("paste.png")
+            action = QtWidgets.QAction(paste_icon, "Paste", self)
+            action.setIcon(utils.get_icon("paste.png"))
+            action.setEnabled(enabled)
+            action.triggered.connect(self.paste_assets)
+            menu.addAction(action)
+        menu.exec_(mouse_pos)
 
     def _item_changed(self, item):
         if isinstance(item, NameItem):
@@ -161,6 +182,8 @@ class AssetsTable(TableWidget):
         self.setItem(row, 0, AssetNameItem(self.controller, self.main_window, asset_data["name"]))
         self.setItem(row, 1, slider_item)
         self.setCellWidget(row, 1, slider)
+
+        return row
 
     def set_data(self, assets_data):
         for i, (name, asset_data) in enumerate(assets_data.items()):
@@ -183,6 +206,44 @@ class AssetsTable(TableWidget):
         for row in range(self.rowCount()):
             if self.item(row, 0).text() == name:
                 return self.cellWidget(row, 1)
+
+    def duplicate_assets(self):
+        """
+        Function called when DuplicateLayerButton is pressed by user
+        Duplicates selected layer
+        """
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        assets_names = self.get_selected_assets()
+        row = None
+        for asset_name in assets_names:
+            asset_data = self.controller.duplicate_asset(biome_name, layer_name, asset_name)
+            row = self._add_asset(asset_data)
+
+        if row is not None:
+            self.setCurrentItem(self.item(row, 1))
+
+    def copy_assets(self):
+        """
+        Copies selected assets in clipboard
+        """
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        assets_names = self.main_window.get_selected_assets()
+
+        self.controller.copy_assets(biome_name, layer_name, assets_names)
+
+    def paste_assets(self):
+        """
+        Paste copied assets in current layer
+        """
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        assets_data = self.controller.paste_assets(biome_name, layer_name)
+        row = 0
+        for asset_data in assets_data:
+            row = self._add_asset(asset_data)
+        self.setCurrentItem(self.item(row, 1))
 
     def update_view(self):
         self.setRowCount(0)
@@ -293,6 +354,16 @@ class RemoveAssetButton(BaseButton):
             title="Remove Asset",
             label="Remove <font color=yellow>{}</font>?".format(selected_assets_str),
             parent=self).show()
+
+
+class DuplicateAssetButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("duplicate_asset.png"))
+        self.setToolTip("Duplicate asset")
+        self.clicked.connect(self.main_window.duplicate_assets)
 
 
 class AssetSettingsButton(BaseButton):
