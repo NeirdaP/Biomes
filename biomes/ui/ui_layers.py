@@ -80,7 +80,7 @@ class LayerNameItem(NameItem):
 class LayerVisibilityCheckBox(VisibilityCheckBox):
 
     def toggle_visibility(self):
-        layer_name = self.layers_table.get_layer_name_from_vis_button(self)
+        layer_name = self.table.get_layer_name_from_vis_button(self)
         self.controller.set_layer_visibility(self.main_window.get_current_biome(), layer_name, self.isChecked())
 
 

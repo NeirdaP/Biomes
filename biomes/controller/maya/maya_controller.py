@@ -173,6 +173,10 @@ class MayaController(object):
         self.model.set_layer_visibility(biome_name, layer_name, visibility)
         self._set_layer_visibility(biome_name, layer_name, visibility)
 
+    def set_asset_visibility(self, biome_name, layer_name, asset_name, visibility):
+        self.model.set_asset_visibility(biome_name, layer_name, asset_name, visibility)
+        self._set_asset_visibility(biome_name, layer_name, asset_name, visibility)
+
     def check_biome_name(self, biome_name):
         """
         Called by the view to check if the biome name is available
@@ -901,6 +905,8 @@ class MayaController(object):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         cmds.setAttr("{}.runOnDemand".format(graph_path), not visibility)
 
+    def _get_asset_visibility_node(self):
+        return "visibility"
     # ------------------------------
     # SCATTERING
     # ------------------------------
@@ -941,8 +947,14 @@ class MayaController(object):
     # ASSET SETTINGS
     # ------------------------------
 
-    def _set_asset_visibility(self, biome_name, layer_name, asset_name, visible):
-        pass
+    def _set_asset_visibility(self, biome_name, layer_name, asset_name, visibility):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        asset_compound = self._get_asset_compound_name(asset_name)
+        asset_visibility_node = self._get_asset_visibility_node_name()
+        bifrost_utils.set_port_value(
+            graph_path, "/{}/{}".format(asset_compound, asset_visibility_node),
+            "condition", self._bool_to_string(visibility)
+        )
 
     def _set_asset_probability(self, biome_name, layer_name, asset_name, value):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -950,6 +962,9 @@ class MayaController(object):
         cmds.vnnNode(layer_graph_path, probability_node, setPortDefaultValues=(
             "value", value * self._get_probability_factor()
         ))
+
+    def _get_asset_visibility_node_name(self):
+        return "visibility"
 
     # ------------------------------
     # ARNOLD
@@ -1305,6 +1320,19 @@ class MayaController(object):
     def _get_object_name_from_path(self, path):
         return path.split("|")[-1]
 
+    def _get_asset_visibility(self, layer_node_path, asset_name):
+        """
+        Get the visibility value from the scene of the given asset in the given graph
+        :param str layer_node_path: dag path of bifrost graph
+        :param str asset_name: name of asset
+        :return: visibility value
+        :rtype: bool
+        """
+        asset_compound = self._get_asset_compound_name(asset_name)
+        visibility_node = self._get_asset_visibility_node_name()
+        visibility_value = bifrost_utils.get_port_value(layer_node_path, "/{}/{}".format(asset_compound, visibility_node), "condition")
+        return self._string_to_bool(visibility_value)
+
     def _get_asset_probability(self, layer_node_path, asset_name):
         """
         Get the probability value from the scene of the given asset in the given graph
@@ -1482,6 +1510,7 @@ class MayaController(object):
         layer_name = layer_node_path.split("|")[-1]
         for asset_name in cmds.listRelatives(assets_group_path, c=True) or []:
             asset_data = self.model.get_default_asset_data(asset_name)
+            asset_data["visible"] = self._get_asset_visibility(layer_graph_path, asset_name)
             asset_data["probability"] = self._get_asset_probability(layer_graph_path, asset_name)
             asset_data["meshes"] = self._get_asset_meshes(biome_name, layer_name, asset_name)
             asset_data["arnold"] = self._get_asset_arnold_data(biome_name, layer_name, asset_name)

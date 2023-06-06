@@ -56,7 +56,6 @@ class BiomesModel(object):
         if layer_data["scattering"]["seed"] == 0:
             layer_data["scattering"]["seed"] = random.randrange(0, 1000000)
         layers_data[layer_unique_name] = layer_data
-        self.set_layers_data(biome_name, layers_data)
         return layer_data
 
     def duplicate_layer(self, biome_name, layer_name):
@@ -95,7 +94,6 @@ class BiomesModel(object):
         asset_unique_name = self.make_name_unique(asset_name, assets_data)
         asset_data["name"] = asset_unique_name
         assets_data[asset_unique_name] = asset_data
-        self.set_assets_data(biome_name, layer_name, assets_data)
 
         return asset_data
 
@@ -157,7 +155,6 @@ class BiomesModel(object):
         """
         layers_data = self.get_layers_data(biome_name)
         layers_data.pop(layer_name)
-        self.set_layers_data(biome_name, layers_data)
 
     def remove_asset(self, biome_name, layer_name, asset_name):
         """
@@ -169,18 +166,27 @@ class BiomesModel(object):
 
         assets_data = self.get_assets_data(biome_name, layer_name)
         assets_data.pop(asset_name)
-        self.set_assets_data(biome_name, layer_name, assets_data)
 
     def set_layer_visibility(self, biome_name, layer_name, visibility):
         """
         Sets visibility data to given layer in model
         :param str biome_name: layer's biome
-        :param str layer_name: name of layer to unhide
+        :param str layer_name: name of layer to set visibility
         :param bool visibility: visibility state
         """
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["visible"] = visibility
-        self.set_layer_data(biome_name, layer_name, layer_data)
+
+    def set_asset_visibility(self, biome_name, layer_name, asset_name, visibility):
+        """
+        Sets visibility data to given asset in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param str asset_name: name of asset to set visibility
+        :param bool visibility: visibility state
+        """
+        asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
+        asset_data["visible"] = visibility
 
     def set_layer_translate_enabled(self, biome_name, layer_name, enabled):
         """
@@ -191,7 +197,6 @@ class BiomesModel(object):
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
         translate_data["enabled"] = enabled
-        self.set_layer_translate_data(biome_name, layer_name, translate_data)
 
     def set_layer_translate_min(self, biome_name, layer_name, vector):
         """
@@ -202,7 +207,6 @@ class BiomesModel(object):
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
         translate_data["min"] = vector
-        self.set_layer_translate_data(biome_name, layer_name, translate_data)
 
     def set_layer_translate_max(self, biome_name, layer_name, vector):
         """
@@ -213,7 +217,6 @@ class BiomesModel(object):
         """
         translate_data = self.get_layer_translate_data(biome_name, layer_name)
         translate_data["max"] = vector
-        self.set_layer_translate_data(biome_name, layer_name, translate_data)
 
     def set_layer_rotate_enabled(self, biome_name, layer_name, enabled):
         """
@@ -224,7 +227,6 @@ class BiomesModel(object):
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
         rotate_data["enabled"] = enabled
-        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
 
     def set_layer_rotate_min(self, biome_name, layer_name, vector):
         """
@@ -235,7 +237,6 @@ class BiomesModel(object):
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
         rotate_data["min"] = vector
-        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
 
     def set_layer_rotate_max(self, biome_name, layer_name, vector):
         """
@@ -246,7 +247,6 @@ class BiomesModel(object):
         """
         rotate_data = self.get_layer_rotate_data(biome_name, layer_name)
         rotate_data["max"] = vector
-        self.set_layer_rotate_data(biome_name, layer_name, rotate_data)
 
     def set_layer_scale_enabled(self, biome_name, layer_name, enabled):
         """
@@ -257,7 +257,6 @@ class BiomesModel(object):
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         scale_data["enabled"] = enabled
-        self.set_layer_scale_data(biome_name, layer_name, scale_data)
 
     def set_layer_scale_min(self, biome_name, layer_name, value):
         """
@@ -268,7 +267,6 @@ class BiomesModel(object):
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         scale_data["min"] = value
-        self.set_layer_scale_data(biome_name, layer_name, scale_data)
 
     def set_layer_scale_max(self, biome_name, layer_name, value):
         """
@@ -279,7 +277,6 @@ class BiomesModel(object):
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         scale_data["max"] = value
-        self.set_layer_scale_data(biome_name, layer_name, scale_data)
 
     def get_layer_translate_data(self, biome_name, layer_name):
         """
@@ -416,22 +413,18 @@ class BiomesModel(object):
     def set_layers_data(self, biome_name, layers_data):
         biome_data = self.get_biome_data(biome_name)
         biome_data["layers"] = layers_data
-        self.set_biome_data(biome_name, biome_data)
 
     def set_layer_data(self, biome_name, layer_name, layer_data):
         biome_data = self.get_biome_data(biome_name)
         biome_data["layers"][layer_name] = layer_data
-        self.set_biome_data(biome_name, biome_data)
 
     def set_asset_data(self, biome_name, layer_name, asset_name, asset_data):
         assets_data = self.get_assets_data(biome_name, layer_name)
         assets_data[asset_name] = asset_data
-        self.set_assets_data(biome_name, layer_name, assets_data)
 
     def set_assets_data(self, biome_name, layer_name, assets_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["assets"] = assets_data
-        self.set_layer_data(biome_name, layer_name, layer_data)
 
     def set_biome_data(self, biome_name, biome_data):
         self.biomes[biome_name] = biome_data
@@ -442,32 +435,26 @@ class BiomesModel(object):
     def set_scatter_mode(self, biome_name, layer_name, index):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["scatter_mode"] = index
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_amount_mode(self, biome_name, layer_name, index):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["amount_mode"] = index
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_amount(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["amount"] = value
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_seed(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["seed"] = value
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_cull_overlapping(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["cull_overlapping"] = value
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_overlapping_radius(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["overlapping_radius"] = value
-        self.set_scattering_data(biome_name, layer_name, scattering_data)
 
     def set_viewport_display(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
@@ -476,77 +463,62 @@ class BiomesModel(object):
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
-        self.set_asset_data(biome_name, layer_name, asset_name, asset_data)
 
     def set_subdiv_type(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["type"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_iterations(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["iterations"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_error(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["adaptive_error"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_metric(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["adaptive_metric"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_adaptive_space(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["adaptive_space"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_frustum_ignore(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["frustum_ignore"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_uv_smoothing(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["uv_smoothing"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_subdiv_smooth_derivs(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["smooth_derivs"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_padding(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["padding"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_height(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["height"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_zero_value(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["zero_value"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_autobump(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["autobump"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_displacement_autobump_visibility(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["autobump_visibility"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def set_normals_smoothing(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["smoothing"] = value
-        self.set_asset_arnold_data(biome_name, layer_name, asset_name, arnold_data)
 
     def get_scatter_mode(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["scatter_mode"]
@@ -631,7 +603,6 @@ class BiomesModel(object):
     def set_scattering_data(self, biome_name, layer_name, scattering_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["scattering"] = scattering_data
-        self.set_layer_data(biome_name, layer_name, layer_data)
 
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["transforms"]
@@ -642,27 +613,22 @@ class BiomesModel(object):
     def set_asset_arnold_data(self, biome_name, layer_name, asset_name, arnold_data):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["arnold"] = arnold_data
-        self.set_asset_data(biome_name, layer_name, asset_name, asset_data)
 
     def set_layer_transforms_data(self, biome_name, layer_name, transforms_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["transforms"] = transforms_data
-        self.set_layer_data(biome_name, layer_name, layer_data)
 
     def set_layer_translate_data(self, biome_name, layer_name, translate_data):
         transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
         transforms_data["translate"] = translate_data
-        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
 
     def set_layer_rotate_data(self, biome_name, layer_name, rotate_data):
         transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
         transforms_data["rotate"] = rotate_data
-        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
 
     def set_layer_scale_data(self, biome_name, layer_name, scale_data):
         transforms_data = self.get_layer_transforms_data(biome_name, layer_name)
         transforms_data["scale"] = scale_data
-        self.set_layer_transforms_data(biome_name, layer_name, transforms_data)
 
     def get_biome_data(self, biome_name):
         if not biome_name:

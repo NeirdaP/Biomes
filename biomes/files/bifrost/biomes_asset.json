@@ -29,17 +29,17 @@
                                             "metaValue": "2"
                                         },
                                         {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-863.156 28.9609"
+                                        },
+                                        {
                                             "metaName": "io_ports",
                                             "metadata": [
                                                 {
                                                     "metaName": "input"
                                                 }
                                             ]
-                                        },
-                                        {
-                                            "metaName": "LayoutPos",
-                                            "metaType": "string",
-                                            "metaValue": "-863.156 28.9609"
                                         }
                                     ]
                                 }
@@ -57,6 +57,11 @@
                                             "metaValue": "2"
                                         },
                                         {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "525.616 -41.4516"
+                                        },
+                                        {
                                             "metaName": "io_ports",
                                             "metadata": [
                                                 {
@@ -66,42 +71,12 @@
                                                     "metaName": "probability"
                                                 }
                                             ]
-                                        },
-                                        {
-                                            "metaName": "LayoutPos",
-                                            "metaType": "string",
-                                            "metaValue": "525.616 -41.4516"
                                         }
                                     ]
                                 }
                             ]
                         }
                     ]
-                },
-                {
-                    "metaName": "_recentNode_",
-                    "metaType": "string",
-                    "metaValue": "BifrostGraph,Core::Constants,float"
-                },
-                {
-                    "metaName": "_recentNode_",
-                    "metaType": "string",
-                    "metaValue": "BifrostGraph,Core::String,string_to_array"
-                },
-                {
-                    "metaName": "_recentNode_",
-                    "metaType": "string",
-                    "metaValue": "BifrostGraph,Core::Logic,if"
-                },
-                {
-                    "metaName": "_recentNode_",
-                    "metaType": "string",
-                    "metaValue": "BifrostGraph,Core::Object,is_a"
-                },
-                {
-                    "metaName": "_recentNode_",
-                    "metaType": "string",
-                    "metaValue": "BifrostGraph,Core::Type_Conversion,from_type_any"
                 },
                 {
                     "metaName": "backdrop",
@@ -124,9 +99,34 @@
                     ]
                 },
                 {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Logic,if"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Geometry::Volume,create_empty_volume"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Constants,float"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::String,string_to_array"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Object,is_a"
+                },
+                {
                     "metaName": "ViewportRect",
                     "metaType": "string",
-                    "metaValue": "-1032.9 -243.764 1311.17 878.469"
+                    "metaValue": "-261.984 -476.527 950.55 742.229"
                 },
                 {
                     "metaName": "DisplayMode",
@@ -136,7 +136,7 @@
                 {
                     "metaName": "LayoutPos",
                     "metaType": "string",
-                    "metaValue": "557.202 -102.078"
+                    "metaValue": "348.761 135.539"
                 }
             ],
             "ports": [
@@ -187,7 +187,7 @@
                         {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "264.387 73.4143"
+                            "metaValue": "262.797 -4.49382"
                         }
                     ]
                 },
@@ -225,6 +225,38 @@
                             "metaValue": "-5.15455 -37.2717"
                         }
                     ]
+                },
+                {
+                    "nodeName": "create_empty_volume",
+                    "nodeType": "Geometry::Volume::create_empty_volume",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-35.2058 -280.087"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "visibility",
+                    "nodeType": "Core::Logic::if",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "263.433 -303.559"
+                        }
+                    ]
                 }
             ],
             "connections": [
@@ -246,6 +278,14 @@
                 },
                 {
                     "source": "set_Arnold_mesh_settings.out_mesh",
+                    "target": "visibility.true_case"
+                },
+                {
+                    "source": "create_empty_volume.volume",
+                    "target": "visibility.false_case"
+                },
+                {
+                    "source": "visibility.output",
                     "target": ".geometry"
                 }
             ],
@@ -317,6 +357,11 @@
                 },
                 {
                     "valueName": "set_Arnold_mesh_settings.smoothing",
+                    "valueType": "bool",
+                    "value": "true"
+                },
+                {
+                    "valueName": "visibility.condition",
                     "valueType": "bool",
                     "value": "true"
                 }

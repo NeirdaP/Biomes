@@ -69,7 +69,21 @@ class AssetsButtons(QtWidgets.QWidget):
 
 
 class AssetVisibilityCheckBox(VisibilityCheckBox):
-    pass
+
+    def toggle_visibility(self):
+
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.table.get_asset_name_from_vis_button(self)
+        selected_assets = self.main_window.get_selected_assets()
+        assets_names = [asset_name]
+        if asset_name in selected_assets:
+            assets_names = selected_assets
+        for asset in assets_names:
+            self.controller.set_asset_visibility(biome_name, layer_name, asset, self.isChecked())
+            if not asset == asset_name:
+                vis_button = self.table.get_vis_button_from_asset_name(asset)
+                vis_button.setChecked(self.isChecked())
 
 
 class AssetNameItem(NameItem):
@@ -136,13 +150,13 @@ class ProbabilitySlider(PercentSlider):
 
 class AssetsTable(TableWidget):
     def __init__(self, controller, main_window, parent=None):
-        super().__init__(2, parent)
+        super().__init__(3, parent)
         self.controller = controller
         self.main_window = main_window
-        self.setItemDelegateForColumn(0, NameDelegate())
-        self.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.setItemDelegateForColumn(1, NameDelegate())
+        self.horizontalHeader().setSectionResizeMode(2, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().hide()
-        self.setColumnWidth(2, 20)
+        self.setColumnWidth(0, 20)
         self.itemChanged.connect(self._item_changed)
         self.itemSelectionChanged.connect(self._item_selection_changed)
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
@@ -175,13 +189,19 @@ class AssetsTable(TableWidget):
 
     def _add_asset(self, asset_data):
         row = self.rowCount()
+        vis_button = AssetVisibilityCheckBox(self.controller, self.main_window, self)
+        vis_item = QtWidgets.QTableWidgetItem()
+        vis_item.setFlags(QtCore.Qt.NoItemFlags)
         slider = ProbabilitySlider(self.controller, self.main_window, self, default_value=asset_data["probability"])
         slider_item = QtWidgets.QTableWidgetItem()
         slider_item.setFlags(QtCore.Qt.NoItemFlags)
         self.insertRow(row)
-        self.setItem(row, 0, AssetNameItem(self.controller, self.main_window, asset_data["name"]))
-        self.setItem(row, 1, slider_item)
-        self.setCellWidget(row, 1, slider)
+        self.setItem(row, 0, vis_item)
+        self.setCellWidget(row, 0, vis_button)
+        self.setItem(row, 1, AssetNameItem(self.controller, self.main_window, asset_data["name"]))
+        self.setItem(row, 2, slider_item)
+        self.setCellWidget(row, 2, slider)
+        vis_button.setChecked(asset_data["visible"])
 
         return row
 
@@ -199,13 +219,23 @@ class AssetsTable(TableWidget):
 
     def get_asset_name_from_slider(self, widget):
         for row in range(self.rowCount()):
-            if self.cellWidget(row, 1) is widget:
-                return self.item(row, 0).text()
+            if self.cellWidget(row, 2) is widget:
+                return self.item(row, 1).text()
 
     def get_slider_from_asset_name(self, name):
         for row in range(self.rowCount()):
-            if self.item(row, 0).text() == name:
-                return self.cellWidget(row, 1)
+            if self.item(row, 1).text() == name:
+                return self.cellWidget(row, 2)
+
+    def get_asset_name_from_vis_button(self, widget):
+        for row in range(self.rowCount()):
+            if self.cellWidget(row, 0) is widget:
+                return self.item(row, 1).text()
+
+    def get_vis_button_from_asset_name(self, name):
+        for row in range(self.rowCount()):
+            if self.item(row, 1).text() == name:
+                return self.cellWidget(row, 0)
 
     def duplicate_assets(self):
         """

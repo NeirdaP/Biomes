@@ -391,11 +391,11 @@ class VisibilityCheckBox(QtWidgets.QCheckBox):
         self.controller = controller
         self.main_window = main_window
         self.setObjectName("VisibilityCheckBox")
-        self.layers_table = parent
+        self.table = parent
         self.visible_icon_path = utils.get_icon_path("visible.png")
         self.hidden_icon_path = utils.get_icon_path("hidden.png")
         self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Maximum)
-        self.toggled.connect(self.toggle_visibility)
+        self.clicked.connect(self.toggle_visibility)
 
     def toggle_visibility(self):
         pass
