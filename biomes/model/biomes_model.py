@@ -589,11 +589,20 @@ class BiomesModel(object):
     def get_biome_surfaces_data(self, biome_name):
         return self.get_biome_data(biome_name)["surfaces"]
 
+    def get_asset_meshes(self, biome_name, layer_name, asset_name):
+        return self.get_asset_data(biome_name, layer_name, asset_name)["meshes"]
+
     def add_biome_surface(self, biome_name, surface_name):
         self.get_biome_surfaces_data(biome_name).append(surface_name)
 
+    def add_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
+        self.get_asset_data(biome_name, layer_name, asset_name)["meshes"].append(mesh_name)
+
     def remove_biome_surface(self, biome_name, surface_name):
         self.get_biome_surfaces_data(biome_name).remove(surface_name)
+
+    def remove_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
+        self.get_asset_meshes(biome_name, layer_name, asset_name).remove(mesh_name)
 
     def get_layers_data(self, biome_name):
         if not biome_name:

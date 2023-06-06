@@ -69,9 +69,6 @@ class MainWindow(QtWidgets.QWidget):
     def set_remove_asset_button_enabled(self, enabled):
         self.layer_settings.assets_settings.layer_assets.assets_buttons.remove_asset_button.setEnabled(enabled)
 
-    def toggle_asset_settings(self):
-        self.layer_settings.assets_settings.asset_settings.toggle_asset_settings()
-
     def disable_layer_view(self):
         self.set_remove_layer_button_enabled(False)
         self.set_add_layer_button_enabled(False)
@@ -83,6 +80,11 @@ class MainWindow(QtWidgets.QWidget):
         if self.biome_section.biome_settings.isVisible():
             self.biome_section.biome_settings.close()
         self.biome_section.biome_settings.show()
+
+    def show_asset_settings(self):
+        if self.layer_settings.assets_settings.asset_settings.isVisible():
+            self.layer_settings.assets_settings.asset_settings.close()
+        self.layer_settings.assets_settings.asset_settings.show()
 
     def update_assets_enabled_buttons(self):
         if self.get_current_asset():

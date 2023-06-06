@@ -89,7 +89,7 @@ class TableWithButtons(QtWidgets.QWidget):
         """
         return []
 
-    def _remove(self, name):
+    def _remove(self, names):
         """
         Implement this by updating the model and doing things necessary in the scene
         Called when ok of remove dialogue is clicked

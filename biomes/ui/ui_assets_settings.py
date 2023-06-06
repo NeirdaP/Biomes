@@ -1,9 +1,10 @@
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.ui.biomes_widgets import VisibilityCheckBox, \
     BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog
 
 from biomes.ui.ui_arnold_settings import ArnoldSettings
+from biomes.ui.ui_table import TableWithButtons
 from biomes.utils import utils
 
 
@@ -12,15 +13,12 @@ class AssetsSettings(QtWidgets.QWidget):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
-        
+
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layer_assets = LayerAssets(self.controller, self.main_window)
-        self.asset_settings = AssetSettings(self.controller, self.main_window)
-        splitter.addWidget(self.layer_assets)
-        splitter.addWidget(self.asset_settings)
+        self.asset_settings = AssetSettings(self.controller, self.main_window, parent=self)
 
-        self.layout().addWidget(splitter)
+        self.layout().addWidget(self.layer_assets)
 
     def update_view(self):
         self.layer_assets.assets_table.update_view()
@@ -57,9 +55,9 @@ class AssetsButtons(QtWidgets.QWidget):
 
         self.remove_asset_button = RemoveAssetButton(self.controller, self.main_window)
         self.add_asset_button = AddAssetButton(self.controller, self.main_window)
-        self.toggle_asset_settings_button = ToggleAssetSettingsButton(self.controller, self.main_window)
+        self.asset_settings_button = AssetSettingsButton(self.controller, self.main_window)
 
-        self.layout().addWidget(self.toggle_asset_settings_button)
+        self.layout().addWidget(self.asset_settings_button)
 
         self.layout().addItem(QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding,
                                                       QtWidgets.QSizePolicy.Minimum))
@@ -297,38 +295,52 @@ class RemoveAssetButton(BaseButton):
             parent=self).show()
 
 
-class ToggleAssetSettingsButton(BaseButton):
+class AssetSettingsButton(BaseButton):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
         self.setIcon(utils.get_icon("settings.png"))
-        self.setToolTip("Asset Settings")
-        self.setCheckable(True)
-        self.clicked.connect(self._toggle_asset_settings)
+        self.setToolTip("Asset settings")
+        self.clicked.connect(self._show_asset_settings)
 
-    def _toggle_asset_settings(self):
-        self.main_window.toggle_asset_settings()
+    def _show_asset_settings(self):
+        self.main_window.show_asset_settings()
 
 
-class AssetSettings(QtWidgets.QTabWidget):
+class AssetSettings(QtWidgets.QDialog):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setVisible(False)
+        self.setWindowTitle("Asset Settings")
+        self.setWindowIcon(utils.get_icon("settings.png"))
 
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.assets_label = LabelList()
+        self.assets_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.tab_widget = QtWidgets.QTabWidget()
         self.arnold_settings = ArnoldSettings(self.controller, self.main_window)
-        arnold_tab = QtWidgets.QScrollArea()
-        arnold_tab.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        arnold_tab.setWidgetResizable(True)
-        arnold_tab.setWidget(self.arnold_settings)
-        self.addTab(arnold_tab, "Arnold")
+        self.asset_meshes = AssetMeshes(self.controller, self.main_window)
+        arnold_scroll = QtWidgets.QScrollArea()
+        arnold_scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        arnold_scroll.setWidgetResizable(True)
+        arnold_scroll.setWidget(self.arnold_settings)
 
-    def toggle_asset_settings(self):
-        self.setVisible(not self.isVisible())
+        self.tab_widget.addTab(self.asset_meshes, "Meshes")
+        self.tab_widget.addTab(arnold_scroll, "Arnold")
+
+        self.layout().addWidget(self.assets_label)
+        self.layout().addWidget(self.tab_widget)
 
     def update_view(self):
+        assets_names = self.main_window.get_selected_assets()
+        assets_names_str = ", ".join(assets_names)
+        if not assets_names_str:
+            assets_names_str = "No asset selected"
+        self.assets_label.setText(assets_names_str)
+
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         asset_name = self.main_window.get_current_asset()
@@ -337,6 +349,78 @@ class AssetSettings(QtWidgets.QTabWidget):
 
         else:
             self.setEnabled(True)
+            for widget in [self.asset_meshes, self.arnold_settings]:
+                widget.update_view()
             self.arnold_settings.update_view()
 
+
+class AssetMeshes(TableWithButtons):
+
+    def _add(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        self.controller.add_asset_meshes(biome_name, layer_name, asset_name)
+
+    def _remove(self, names):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        self.controller.remove_asset_meshes(biome_name, layer_name, asset_name, names)
+
+    def remove_icon(self):
+        return utils.get_icon("remove_mesh.png")
+
+    def add_icon(self):
+        return utils.get_icon("add_mesh.png")
+
+    def remove_tooltip(self):
+        return "Remove mesh"
+
+    def add_tooltip(self):
+        return "Add mesh"
+
+    def _get_data(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        return self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+
+
+class LabelList(QtWidgets.QLabel):
+
+    def __init__(self, text="", limit=5, separator=", ", parent=None):
+        super().__init__(text, parent)
+        self.limit = limit
+        self.separator = separator
+        self.full_text = text
+
+    def setText(self, text):
+        self.full_text = text
+        text_list = text.split(self.separator)
+        if len(text_list) > self.limit:
+            text = self.separator.join(text_list[:self.limit])
+        super().setText(text)
+
+    def paintEvent(self, event):
+        full_text = self.full_text
+        painter = QtGui.QPainter(self)
+        font_metrics = painter.fontMetrics()
+        full_text_list = full_text.split(self.separator)
+        text_list = full_text_list[:5]
+
+        text_str = self.separator.join(text_list)
+        if len(full_text_list) > self.limit:
+            text_str += "..."
+            self.setToolTip(full_text)
+        else:
+            self.setToolTip(None)
+        text_rect = self.style().itemTextRect(
+            font_metrics,
+            self.rect(),
+            QtCore.Qt.AlignCenter,
+            self.isEnabled(),
+            text_str
+        )
+        painter.drawText(text_rect, text_str)
 

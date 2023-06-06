@@ -59,12 +59,25 @@ class MayaController(object):
 
         for transform_path in transforms:
             self.model.add_biome_surface(biome_name, transform_path)
-        self._add_biome_surfaces(biome_name, self.get_selected_meshes())
+        self._add_biome_surfaces(biome_name, meshes)
+
+    def add_asset_meshes(self, biome_name, layer_name, asset_name):
+        meshes = self.get_selected_meshes()
+        transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
+        for transform_path in transforms:
+            self.model.add_asset_mesh(biome_name, layer_name, asset_name, transform_path)
+
+        self._add_asset_meshes(biome_name, layer_name, asset_name, meshes)
 
     def remove_biome_surfaces(self, biome_name, surfaces_names):
         for surface_name in surfaces_names:
             self.model.remove_biome_surface(biome_name, surface_name)
         self._remove_biome_surfaces(biome_name, surfaces_names)
+
+    def remove_asset_meshes(self, biome_name, layer_name, asset_name, meshes_names):
+        for mesh_name in meshes_names:
+            self.model.remove_asset_mesh(biome_name, layer_name, asset_name, mesh_name)
+        self._remove_asset_meshes(biome_name, layer_name, asset_name, meshes_names)
 
     def add_layer(self, biome_name, layer_name, layer_data=None):
         layer_data = self.model.add_layer(biome_name, layer_name, layer_data)
@@ -95,7 +108,8 @@ class MayaController(object):
     def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
         asset_data = self.model.add_asset(biome_name, layer_name, asset_name, asset_data)
         meshes = self.get_selected_meshes()
-        asset_data["meshes"] = meshes
+        meshes_transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
+        asset_data["meshes"] = meshes_transforms
         # Pause graph to avoid computation while creating nodes
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
 
@@ -220,6 +234,9 @@ class MayaController(object):
 
     def get_biome_surfaces_data(self, biome_name):
         return self.model.get_biome_surfaces_data(biome_name)
+
+    def get_asset_meshes(self, biome_name, layer_name, asset_name):
+        return self.model.get_asset_meshes(biome_name, layer_name, asset_name)
 
     def get_default_layer_name(self):
         return self.model.DEFAULT_LAYER_NAME
@@ -510,6 +527,21 @@ class MayaController(object):
         biome_surfaces = self._get_biome_surfaces(biome_name)
         self._set_biome_surfaces(biome_name, biome_surfaces)
 
+    def _add_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
+        asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
+
+        for mesh_path in meshes_paths:
+            message_attribute_name = self._get_next_available_message_name(asset_node)
+            cmds.addAttr(
+                asset_node,
+                ln=message_attribute_name,
+                at="message"
+            )
+            cmds.connectAttr("{}.message".format(mesh_path), "{}.{}".format(asset_node, message_attribute_name))
+        asset_meshes = self._get_asset_meshes(biome_name, layer_name, asset_name)
+
+        self._set_asset_meshes(biome_name, layer_name, asset_name, asset_meshes)
+
     def _remove_biome_surfaces(self, biome_name, surfaces_paths):
         biome_node = self._get_biome_node_path(biome_name)
 
@@ -519,6 +551,15 @@ class MayaController(object):
                 cmds.deleteAttr("{}.{}".format(biome_node, message_attribute_name))
         remaining_biome_surfaces = self._get_biome_surfaces(biome_name)
         self._set_biome_surfaces(biome_name, remaining_biome_surfaces)
+
+    def _remove_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
+        asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
+        for mesh_path in meshes_paths:
+            message_attribute_name = self._get_message_attribute_from_value(asset_node, mesh_path)
+            if message_attribute_name:
+                cmds.deleteAttr("{}.{}".format(asset_node, message_attribute_name))
+        remaining_asset_meshes = self._get_asset_meshes(biome_name, layer_name, asset_name)
+        self._set_asset_meshes(biome_name, layer_name, asset_name, remaining_asset_meshes)
 
     def _set_biome_surfaces(self, biome_name, surfaces):
         for layer_graph_path in self._get_layers_graphs_paths_for_biome(biome_name):
@@ -546,6 +587,33 @@ class MayaController(object):
                 self._get_biome_surfaces_port_name()
             )
             bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
+
+    def _set_asset_meshes(self, biome_name, layer_name, asset_name, meshes):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        asset_compound_name = self._get_asset_compound_name(asset_name)
+        asset_inputs = self._get_asset_input_node_name(asset_name)
+        input_value = " ".join(meshes)
+        input_ports = bifrost_utils.list_ports(layer_graph_path, "/" + asset_inputs)
+        if input_ports:
+            try:
+                bifrost_utils.remove_compound_port(layer_graph_path, input_ports[0].split(".")[-1])
+            except RuntimeError:
+                # Port does not exist (the case when the biome has no surfaces)
+                pass
+
+        bifrost_utils.add_output_port(
+            layer_graph_path,
+            "/" + asset_inputs,
+            self._get_input_node_suffix(),
+            default_value=input_value
+        )
+        # Check again ports, as if the value was empty, the port not created
+        ports = bifrost_utils.list_ports(layer_graph_path, "/" + asset_inputs)
+        if ports:
+            bifrost_utils.connect_ports(
+                layer_graph_path, "/" + ports[0],
+                "{}.input".format("/" + asset_compound_name), create=False
+            )
 
     def _get_surfaces_inputs_node_name(self):
         return "surfaces_inputs"
@@ -670,27 +738,7 @@ class MayaController(object):
         )
 
         input_value = ""
-        for mesh_path in meshes:
-            message_attribute_name = self._get_next_available_message_name(asset_node)
-            cmds.addAttr(
-                asset_node,
-                ln=message_attribute_name,
-                at="message")
-            cmds.connectAttr("{}.message".format(mesh_path), "{}.{}".format(asset_node, message_attribute_name))
-            if input_value:
-                input_value += " "
-            input_value += mesh_path
-
-        bifrost_utils.add_input_path(
-            graph_path=layer_graph_path,
-            node_name=asset_inputs,
-            path=input_value,
-        )
-
-        input_port = bifrost_utils.get_node_output_ports(layer_graph_path, "/" + asset_inputs)[0]
-        bifrost_utils.connect_ports(layer_graph_path, "/" + input_port,
-                                   "{}.input".format("/" + asset_compound), create=False)
-
+        self._add_asset_meshes(biome_name, layer_name, asset_name, meshes)
         source_port = "/{}.geometry".format(asset_compound)
         destination_port = "{}.{}".format("/create_instances.instance_geometries", "{}_geometry".format(asset_name))
         bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
@@ -1015,7 +1063,7 @@ class MayaController(object):
         biome_path = self._get_biome_node_path(biome_name)
         return self._get_message_values_from_node(biome_path)
 
-    def _get_meshes_from_asset(self, biome_name, layer_name, asset_name):
+    def _get_asset_meshes(self, biome_name, layer_name, asset_name):
         asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
         return self._get_message_values_from_node(asset_path)
 
@@ -1408,7 +1456,7 @@ class MayaController(object):
         for asset_name in cmds.listRelatives(assets_group_path, c=True) or []:
             asset_data = self.model.get_default_asset_data(asset_name)
             asset_data["probability"] = self._get_asset_probability(layer_graph_path, asset_name)
-            asset_data["meshes"] = self._get_meshes_from_asset(biome_name, layer_name, asset_name)
+            asset_data["meshes"] = self._get_asset_meshes(biome_name, layer_name, asset_name)
             asset_data["arnold"] = self._get_asset_arnold_data(biome_name, layer_name, asset_name)
             assets_data[asset_name] = asset_data
         return assets_data

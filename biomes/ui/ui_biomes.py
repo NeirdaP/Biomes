@@ -1,4 +1,4 @@
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import BaseInputDialog, BaseButton
 from biomes.ui.ui_table import TableWithButtons
@@ -121,7 +121,7 @@ class BiomeSettingsButton(BaseButton):
         self.controller = controller
         self.main_window = main_window
         self.setIcon(utils.get_icon("settings.png"))
-        self.setToolTip("Biome Settings")
+        self.setToolTip("Biome settings")
         self.clicked.connect(self._show_biome_settings)
 
     def _show_biome_settings(self):
@@ -133,7 +133,7 @@ class BiomesComboBox(QtWidgets.QComboBox):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setToolTip("Current Biome")
+        self.setToolTip("Current biome")
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         self.currentTextChanged.connect(self._on_biome_selection_changed)
 
@@ -196,14 +196,19 @@ class BiomeSettings(QtWidgets.QDialog):
         self.setWindowTitle("Biome Settings")
         self.setLayout(QtWidgets.QVBoxLayout())
 
+        self.label = QtWidgets.QLabel()
+        self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.tab_widget = QtWidgets.QTabWidget()
 
         self.surfaces = BiomeSurfaces(self.controller, self.main_window)
 
         self.tab_widget.addTab(self.surfaces, "Surfaces")
+
+        self.layout().addWidget(self.label)
         self.layout().addWidget(self.tab_widget)
 
     def update_view(self):
+        self.label.setText("<b>{}</b>".format(self.main_window.get_current_biome()))
         for widget in [self.surfaces]:
             widget.update_view()
 
