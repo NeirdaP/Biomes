@@ -167,9 +167,10 @@ class AssetsTable(TableWidget):
         local_pos = self.mapFromGlobal(mouse_pos)
         item = self.itemAt(local_pos)
         menu = QtWidgets.QMenu()
-        if item:
+        if isinstance(item, NameItem):
             menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_assets)
-        else:
+            menu.exec_(mouse_pos)
+        if not item:
             enabled = bool(self.controller.get_copied_assets())
             paste_icon = utils.get_icon("paste.png")
             action = QtWidgets.QAction(paste_icon, "Paste", self)
@@ -177,7 +178,7 @@ class AssetsTable(TableWidget):
             action.setEnabled(enabled)
             action.triggered.connect(self.paste_assets)
             menu.addAction(action)
-        menu.exec_(mouse_pos)
+            menu.exec_(mouse_pos)
 
     def _item_changed(self, item):
         if isinstance(item, NameItem):
