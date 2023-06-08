@@ -457,6 +457,13 @@ class AssetSettings(QtWidgets.QDialog):
 
 class AssetMeshes(TableWithButtons):
 
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, parent)
+        self._label = QtWidgets.QLabel("Multiple assets selected")
+        self._label.setAlignment(QtCore.Qt.AlignCenter)
+        self.table.setLayout(QtWidgets.QHBoxLayout())
+        self.table.layout().addWidget(self._label)
+
     def _add(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
@@ -486,6 +493,16 @@ class AssetMeshes(TableWithButtons):
         layer_name = self.main_window.get_current_layer()
         asset_name = self.main_window.get_current_asset()
         return self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+
+    def update_view(self):
+        if len(self.main_window.get_selected_assets()) > 1:
+            self.setEnabled(False)
+            self.table.clear()
+            self._label.show()
+        else:
+            self.setEnabled(True)
+            self._label.hide()
+            super().update_view()
 
 
 class LabelList(QtWidgets.QLabel):
