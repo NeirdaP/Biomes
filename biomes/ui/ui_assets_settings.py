@@ -462,6 +462,7 @@ class AssetMeshes(TableWithButtons):
         super().__init__(controller, main_window, parent)
         self._label = QtWidgets.QLabel("Multiple assets selected")
         self._label.setAlignment(QtCore.Qt.AlignCenter)
+        self._label.hide()
         self.table.setLayout(QtWidgets.QHBoxLayout())
         self.table.layout().addWidget(self._label)
 
