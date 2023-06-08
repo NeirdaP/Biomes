@@ -169,6 +169,7 @@ class AssetsTable(TableWidget):
         menu = QtWidgets.QMenu()
         if isinstance(item, NameItem):
             menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_assets)
+            menu.addAction(utils.get_icon("settings.png"), "Settings", self.main_window.show_asset_settings)
             menu.exec_(mouse_pos)
         if not item:
             enabled = bool(self.controller.get_copied_assets())
