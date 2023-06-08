@@ -18,6 +18,8 @@ class TransformsSettings(SettingsWidget):
         self.scale_max_uniform = self.scale_group.add_float("Max")
         self.scale_min = self.scale_group.add_vector_3("Min")
         self.scale_max = self.scale_group.add_vector_3("Max")
+        self.set_widget_row_visibility(self.scale_min_uniform, False, parent=self.scale_group)
+        self.set_widget_row_visibility(self.scale_max_uniform, False, parent=self.scale_group)
 
         self.translate_group.toggled.connect(self._translate_enabled_changed)
         self.translate_min.value_changed.connect(self._translate_min_changed)
