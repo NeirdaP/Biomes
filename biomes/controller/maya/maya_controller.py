@@ -340,6 +340,12 @@ class MayaController(object):
     def get_layer_scale_enabled(self, biome_name, layer_name):
         return self.model.get_layer_scale_enabled(biome_name, layer_name)
 
+    def get_layer_scale_min_uniform(self, biome_name, layer_name):
+        return self.model.get_layer_scale_min_uniform(biome_name, layer_name)
+
+    def get_layer_scale_max_uniform(self, biome_name, layer_name):
+        return self.model.get_layer_scale_max_uniform(biome_name, layer_name)
+
     def get_layer_scale_min(self, biome_name, layer_name):
         return self.model.get_layer_scale_min(biome_name, layer_name)
 
@@ -410,13 +416,25 @@ class MayaController(object):
         self.model.set_layer_scale_enabled(biome_name, layer_name, enabled)
         self._set_layer_scale_enabled(biome_name, layer_name, enabled)
 
-    def set_layer_scale_min(self, biome_name, layer_name, value):
-        self.model.set_layer_scale_min(biome_name, layer_name, value)
-        self._set_layer_scale_min(biome_name, layer_name, value)
+    def set_layer_scale_uniform(self, biome_name, layer_name, uniform):
+        self.model.set_layer_scale_uniform(biome_name, layer_name, uniform)
+        self._set_layer_scale_uniform(biome_name, layer_name, uniform)
 
-    def set_layer_scale_max(self, biome_name, layer_name, value):
-        self.model.set_layer_scale_max(biome_name, layer_name, value)
-        self._set_layer_scale_max(biome_name, layer_name, value)
+    def set_layer_scale_min_uniform(self, biome_name, layer_name, value):
+        self.model.set_layer_scale_min_uniform(biome_name, layer_name, value)
+        self._set_layer_scale_min_uniform(biome_name, layer_name, value)
+
+    def set_layer_scale_max_uniform(self, biome_name, layer_name, value):
+        self.model.set_layer_scale_max_uniform(biome_name, layer_name, value)
+        self._set_layer_scale_max_uniform(biome_name, layer_name, value)
+
+    def set_layer_scale_min(self, biome_name, layer_name, vector):
+        self.model.set_layer_scale_min(biome_name, layer_name, vector)
+        self._set_layer_scale_min(biome_name, layer_name, vector)
+
+    def set_layer_scale_max(self, biome_name, layer_name, vector):
+        self.model.set_layer_scale_max(biome_name, layer_name, vector)
+        self._set_layer_scale_max(biome_name, layer_name, vector)
 
     def set_subdiv_type(self, biome_name, layer_name, asset_names, value):
         for asset_name in asset_names:
@@ -500,10 +518,12 @@ class MayaController(object):
             biome_transform_path = cmds.listRelatives(biome_node, p=True, f=True)[0]
             biome_name = biome_transform_path.split("|")[-1]
             layers_transforms_path = self._get_layers_transforms_paths_for_biome(biome_transform_path)
+
             biome_data = self.model.get_default_biome_data()
             biome_data["surfaces"] = self._get_biome_surfaces(biome_name)
             for layer_transform_path in layers_transforms_path:
-                layer_data = self._get_layer_data_from_node(layer_transform_path)
+                layer_name = self._get_object_name_from_path(layer_transform_path)
+                layer_data = self._get_layer_data(biome_name, layer_name)
                 biome_data["layers"][layer_data["name"]] = layer_data
             self.model.add_biome(biome_name, biome_data)
 
@@ -738,8 +758,8 @@ class MayaController(object):
         self._set_layer_rotate_max(biome_name, layer_name, rotate_data["max"])
 
         self._set_layer_scale_enabled(biome_name, layer_name, scale_data["enabled"])
-        self._set_layer_scale_min(biome_name, layer_name, scale_data["min"])
-        self._set_layer_scale_max(biome_name, layer_name, scale_data["max"])
+        self._set_layer_scale_min_uniform(biome_name, layer_name, scale_data["min_uniform"])
+        self._set_layer_scale_max_uniform(biome_name, layer_name, scale_data["max_uniform"])
 
     def _get_assets_group_path(self, biome_name, layer_name):
         layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
@@ -867,6 +887,9 @@ class MayaController(object):
 
     def _get_asset_probability_node_path(self, asset_name):
         return "/{}/{}".format(self._get_asset_compound_name(asset_name), self._get_probability_node_name())
+
+    def _get_asset_arnold_node_path(self, asset_name):
+        return "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name))
 
     def _get_asset_input_node_name(self, asset_name):
         return "{}_{}".format(asset_name, self._get_input_node_suffix())
@@ -1213,10 +1236,12 @@ class MayaController(object):
             if graph.split("|")[-1].startswith(layer_name):
                 return graph
 
-    def _get_layer_visibility(self, layer):
-        return not cmds.getAttr("{}.runOnDemand".format(layer))
+    def _get_layer_visibility(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return not cmds.getAttr("{}.runOnDemand".format(layer_graph_path))
 
-    def _get_layer_scattering_data(self, layer_graph_path):
+    def _get_layer_scattering_data(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         scattering_data = self.model.get_default_scattering_settings()
         scattering_data["scatter_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="scatter_mode"))
         scattering_data["amount_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="amount_mode"))
@@ -1233,80 +1258,47 @@ class MayaController(object):
         return scattering_data
 
     def _get_asset_arnold_data(self, biome_name, layer_name, asset_name):
-        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        node_path = "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name))
         arnold_data = self.model.get_default_asset_arnold_data()
-        arnold_data["type"] = int(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_type"))
 
-        arnold_data["iterations"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_iterations")
-        arnold_data["adaptive_error"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_adaptive_error")
-        arnold_data["adaptive_metric"] = int(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_adaptive_metric"))
-        arnold_data["adaptive_space"] = int(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_adaptive_space"))
-        arnold_data["frustum_ignore"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_frustum_ignore"))
-        arnold_data["uv_smoothing"] = int(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_uv_smoothing"))
-        arnold_data["smooth_derivs"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "subdiv_smooth_derivs"))
-        arnold_data["padding"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "disp_padding")
-        arnold_data["height"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "disp_height")
-        arnold_data["zero_value"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "disp_zero_value")
-        arnold_data["autobump"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "disp_autobump"))
-        arnold_data["autobump_visibility"] = bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "autobump_visibility_by_ray_type")
-        arnold_data["smoothing"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, node_path, "smoothing"))
+        arnold_data["type"] = self._get_subdiv_type(biome_name, layer_name, asset_name)
+        arnold_data["iterations"] = self._get_subdiv_iterations(biome_name, layer_name, asset_name)
+        arnold_data["adaptive_error"] = self._get_subdiv_adaptive_error(biome_name, layer_name, asset_name)
+        arnold_data["adaptive_metric"] = self._get_subdiv_adaptive_metric(biome_name, layer_name, asset_name)
+        arnold_data["adaptive_space"] = self._get_subdiv_adaptive_space(biome_name, layer_name, asset_name)
+        arnold_data["frustum_ignore"] = self._get_subdiv_frustum_ignore(biome_name, layer_name, asset_name)
+        arnold_data["uv_smoothing"] = self._get_subdiv_uv_smoothing(biome_name, layer_name, asset_name)
+        arnold_data["smooth_derivs"] = self._get_subdiv_smooth_derivs(biome_name, layer_name, asset_name)
+        arnold_data["padding"] = self._get_displacement_padding(biome_name, layer_name, asset_name)
+        arnold_data["height"] = self._get_displacement_height(biome_name, layer_name, asset_name)
+        arnold_data["zero_value"] = self._get_displacement_zero_value(biome_name, layer_name, asset_name)
+        arnold_data["autobump"] = self._get_displacement_autobump(biome_name, layer_name, asset_name)
+        arnold_data["autobump_visibility"] = self._get_displacement_visibility(biome_name, layer_name, asset_name)
+        arnold_data["smoothing"] = self._get_normals_smoothing(biome_name, layer_name, asset_name)
 
         return arnold_data
 
-    def _get_layer_transforms_data(self, layer_graph_path):
+    def _get_layer_transforms_data(self, biome_name, layer_name):
         transforms_data = self.model.get_default_transforms_data()
 
         translate_data = transforms_data["translate"]
         rotate_data = transforms_data["rotate"]
         scale_data = transforms_data["scale"]
 
-        translate_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_translation_on_off", "condition"
-        ))
-        translate_data["translate"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_translation", "min"
-        )
-        translate_data["max"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_translation", "max"
-        )
-        rotate_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_rotation_on_off", "condition"
-        ))
+        translate_data["enabled"] = self._get_layer_translate_enabled(biome_name, layer_name)
+        translate_data["min"] = self._get_layer_translate_min(biome_name, layer_name)
+        translate_data["max"] = self._get_layer_translate_max(biome_name, layer_name)
 
-        rotate_data["min"] = self._radians_to_degrees(
-            bifrost_utils.get_port_value(
-                layer_graph_path, "/randomize_point_rotation", "min_radians"
-            )
-        )
-        rotate_data["max"] = self._radians_to_degrees(
-            bifrost_utils.get_port_value(
-                layer_graph_path, "/randomize_point_rotation", "max_radians"
-            )
-        )
-        scale_data["enabled"] = self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_scale_on_off", "condition"
-        ))
-        scale_data["min"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_scale", "min"
-        )
-        scale_data["max"] = bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_scale", "max"
-        )
+        rotate_data["enabled"] = self._get_layer_rotate_enabled(biome_name, layer_name)
+        rotate_data["min"] = self._get_layer_rotate_min(biome_name, layer_name)
+        rotate_data["max"] = self._get_layer_rotate_max(biome_name, layer_name)
+
+        scale_data["enabled"] = self._get_layer_scale_enabled(biome_name, layer_name)
+        scale_data["uniform"] = self._get_layer_scale_uniform(biome_name, layer_name)
+        scale_data["min_uniform"] = self._get_layer_scale_min_uniform(biome_name, layer_name)
+        scale_data["max_uniform"] = self._get_layer_scale_max_uniform(biome_name, layer_name)
+        scale_data["min"] = self._get_layer_scale_min(biome_name, layer_name)
+        scale_data["max"] = self._get_layer_scale_max(biome_name, layer_name)
+
         transforms_data["translate"] = translate_data
         transforms_data["rotate"] = rotate_data
         transforms_data["scale"] = scale_data
@@ -1320,7 +1312,7 @@ class MayaController(object):
     def _get_object_name_from_path(self, path):
         return path.split("|")[-1]
 
-    def _get_asset_visibility(self, layer_node_path, asset_name):
+    def _get_asset_visibility(self, biome_name, layer_name, asset_name):
         """
         Get the visibility value from the scene of the given asset in the given graph
         :param str layer_node_path: dag path of bifrost graph
@@ -1328,12 +1320,13 @@ class MayaController(object):
         :return: visibility value
         :rtype: bool
         """
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         asset_compound = self._get_asset_compound_name(asset_name)
         visibility_node = self._get_asset_visibility_node_name()
-        visibility_value = bifrost_utils.get_port_value(layer_node_path, "/{}/{}".format(asset_compound, visibility_node), "condition")
+        visibility_value = bifrost_utils.get_port_value(layer_graph_path, "/{}/{}".format(asset_compound, visibility_node), "condition")
         return self._string_to_bool(visibility_value)
 
-    def _get_asset_probability(self, layer_node_path, asset_name):
+    def _get_asset_probability(self, biome_name, layer_name, asset_name):
         """
         Get the probability value from the scene of the given asset in the given graph
         :param str layer_node_path: dag path of bifrost graph
@@ -1341,9 +1334,16 @@ class MayaController(object):
         :return: probability value
         :rtype: int
         """
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return float(bifrost_utils.get_port_value(
-            layer_node_path,
+            layer_graph_path,
             self._get_asset_probability_node_path(asset_name), "value")) / self._get_probability_factor()
+
+    def _get_layer_translate_enabled(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_translation_on_off", "condition"
+        ))
 
     def _get_layer_translate_min(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1353,63 +1353,137 @@ class MayaController(object):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return bifrost_utils.get_port_value(graph_path, "/randomize_point_translation", "max")
 
+    def _get_layer_rotate_enabled(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_rotation_on_off", "condition"
+        ))
+
     def _get_layer_rotate_min(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        return math.degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "min"))
+        return self._radians_to_degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "min_radians"))
 
     def _get_layer_rotate_max(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        return math.degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "max"))
+        return self._radians_to_degrees(bifrost_utils.get_port_value(graph_path, "/randomize_point_rotation", "max_radians"))
 
-    def _get_layer_scale_min(self, biome_name, layer_name):
+    def _get_layer_scale_enabled(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/randomize_point_scale_on_off", "condition"
+        ))
+
+    def _get_layer_scale_uniform(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, "/scale_uniform", "condition"
+        ))
+
+    def _get_layer_scale_min_uniform(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return bifrost_utils.get_port_value(graph_path, "/randomize_point_scale", "min")
 
-    def _get_layer_scale_max(self, biome_name, layer_name):
+    def _get_layer_scale_max_uniform(self, biome_name, layer_name):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return bifrost_utils.get_port_value(graph_path, "/randomize_point_scale", "max")
 
-    def _get_subdiv_type(self, biome_name, layer_name):
-        return
+    def _get_layer_scale_min(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        x = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_x", "min")
+        y = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_y", "min")
+        z = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_z", "min")
+        return x, y, z
 
-    def _get_subdiv_iterations(self, biome_name, layer_name):
-        return
+    def _get_layer_scale_max(self, biome_name, layer_name):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        x = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_x", "max")
+        y = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_y", "max")
+        z = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_z", "max")
+        return x, y, z
 
-    def _get_subdiv_adaptive_error(self, biome_name, layer_name):
-        return
+    def _get_subdiv_type(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_type"))
 
-    def _get_subdiv_adaptive_metric(self, biome_name, layer_name):
-        return
+    def _get_subdiv_iterations(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_iterations")
 
-    def _get_subdiv_adaptive_space(self, biome_name, layer_name):
-        return
+    def _get_subdiv_adaptive_error(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_error")
 
-    def _get_subdiv_frustum_ignore(self, biome_name, layer_name):
-        return
+    def _get_subdiv_adaptive_metric(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_metric"))
 
-    def _get_subdiv_uv_smoothing(self, biome_name, layer_name):
-        return
+    def _get_subdiv_adaptive_space(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_adaptive_space"))
 
-    def _get_subdiv_smooth_derivs(self, biome_name, layer_name):
-        return
+    def _get_subdiv_frustum_ignore(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_frustum_ignore"))
 
-    def _get_displacement_padding(self, biome_name, layer_name):
-        return
+    def _get_subdiv_uv_smoothing(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return int(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_uv_smoothing"))
 
-    def _get_displacement_height(self, biome_name, layer_name):
-        return
+    def _get_subdiv_smooth_derivs(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "subdiv_smooth_derivs"))
 
-    def _get_displacement_zero_value(self, biome_name, layer_name):
-        return
+    def _get_displacement_padding(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_padding")
 
-    def _get_displacement_autobump(self, biome_name, layer_name):
-        return
+    def _get_displacement_height(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_height")
 
-    def _get_displacement_visibility(self, biome_name, layer_name):
-        return
+    def _get_displacement_zero_value(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_zero_value")
 
-    def _get_normals_smoothing(self, biome_name, layer_name):
-        return
+    def _get_displacement_autobump(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "disp_autobump"))
+
+    def _get_displacement_visibility(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "autobump_visibility_by_ray_type")
+
+    def _get_normals_smoothing(self, biome_name, layer_name, asset_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        node_path = self._get_asset_arnold_node_path(asset_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path, node_path, "smoothing"))
 
     def _set_layer_translate_enabled(self, biome_name, layer_name, enabled):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1474,6 +1548,15 @@ class MayaController(object):
             )
         )
 
+    def _set_layer_scale_uniform(self, biome_name, layer_name, uniform):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/scale_uniform",
+            "condition",
+            self._bool_to_string(uniform)
+        )
+
     def _set_layer_scale_enabled(self, biome_name, layer_name, enabled):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
@@ -1483,7 +1566,7 @@ class MayaController(object):
             self._bool_to_string(enabled)
         )
 
-    def _set_layer_scale_min(self, biome_name, layer_name, value):
+    def _set_layer_scale_min_uniform(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
             graph_path,
@@ -1492,40 +1575,68 @@ class MayaController(object):
             value
         )
 
-    def _set_layer_scale_max(self, biome_name, layer_name, value):
+    def _set_layer_scale_max_uniform(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        bifrost_utils.set_port_value(graph_path, "/randomize_point_scale", "max", value)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/randomize_point_scale",
+            "max",
+            value
+        )
 
-    def _get_assets_data_from_layer_node(self, layer_node_path):
+    def _set_layer_scale_min(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        x_value = vector[0]
+        y_value = vector[1]
+        z_value = vector[2]
+
+        for axis, value in zip(("x", "y", "z"), (x_value, y_value, z_value)):
+            bifrost_utils.set_port_value(
+                graph_path,
+                "/randomize_point_scale_{}".format(axis),
+                "min",
+                value
+            )
+
+    def _set_layer_scale_max(self, biome_name, layer_name, vector):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        x_value = vector[0]
+        y_value = vector[1]
+        z_value = vector[2]
+
+        for axis, value in zip(("x", "y", "z"), (x_value, y_value, z_value)):
+            bifrost_utils.set_port_value(
+                graph_path,
+                "/randomize_point_scale_{}".format(axis),
+                "max",
+                value
+            )
+
+    def _get_assets_data(self, biome_name, layer_name):
         """
         Gets the assets data from the given layer
-        :param str layer_node_path:
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
         :return: assets data of the layer
         :rtype: dict
         """
-        assets_group_path = "{}|{}".format(layer_node_path, self._get_assets_group_name())
-        layer_graph_path = cmds.listRelatives(layer_node_path, s=True, f=True)[0]
+        assets_group_path = self._get_assets_group_path(biome_name, layer_name)
         assets_data = dict()
-        biome_name = layer_node_path.split("|")[1]
-        layer_name = layer_node_path.split("|")[-1]
         for asset_name in cmds.listRelatives(assets_group_path, c=True) or []:
             asset_data = self.model.get_default_asset_data(asset_name)
-            asset_data["visible"] = self._get_asset_visibility(layer_graph_path, asset_name)
-            asset_data["probability"] = self._get_asset_probability(layer_graph_path, asset_name)
+            asset_data["visible"] = self._get_asset_visibility(biome_name, layer_name, asset_name)
+            asset_data["probability"] = self._get_asset_probability(biome_name, layer_name, asset_name)
             asset_data["meshes"] = self._get_asset_meshes(biome_name, layer_name, asset_name)
             asset_data["arnold"] = self._get_asset_arnold_data(biome_name, layer_name, asset_name)
             assets_data[asset_name] = asset_data
         return assets_data
 
-    def _get_layer_data_from_node(self, layer_node_path):
-        layer_graph_path = cmds.listRelatives(layer_node_path, s=True, f=True)[0]
-        layer_transform_path = cmds.listRelatives(layer_graph_path, p=True, f=True)[0]
-        layer_name = self._get_object_name_from_path(layer_transform_path)
+    def _get_layer_data(self, biome_name, layer_name):
         layer_data = self.model.get_default_layer_data(layer_name)
-        layer_data["assets"] = self._get_assets_data_from_layer_node(layer_node_path)
-        layer_data["visible"] = self._get_layer_visibility(layer_graph_path)
-        layer_data["scattering"] = self._get_layer_scattering_data(layer_graph_path)
-        layer_data["transforms"] = self._get_layer_transforms_data(layer_graph_path)
+        layer_data["assets"] = self._get_assets_data(biome_name, layer_name)
+        layer_data["visible"] = self._get_layer_visibility(biome_name, layer_name)
+        layer_data["scattering"] = self._get_layer_scattering_data(biome_name, layer_name)
+        layer_data["transforms"] = self._get_layer_transforms_data(biome_name, layer_name)
         return layer_data
 
     def _get_next_available_message_name(self, node):

@@ -258,7 +258,17 @@ class BiomesModel(object):
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         scale_data["enabled"] = enabled
 
-    def set_layer_scale_min(self, biome_name, layer_name, value):
+    def set_layer_scale_uniform(self, biome_name, layer_name, uniform):
+        """
+        Sets uniform data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param bool uniform: True will be uniform, False non uniform
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["uniform"] = uniform
+
+    def set_layer_scale_min_uniform(self, biome_name, layer_name, value):
         """
         Sets scale min data to given layer in model
         :param str biome_name: name of biome
@@ -266,17 +276,37 @@ class BiomesModel(object):
         :param float value: scale min data
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        scale_data["min"] = value
+        scale_data["min_uniform"] = value
 
-    def set_layer_scale_max(self, biome_name, layer_name, value):
+    def set_layer_scale_max_uniform(self, biome_name, layer_name, value):
         """
-        Sets scale max data to given layer in model
+        Sets scale max uniform data to given layer in model
         :param str biome_name: name of biome
         :param str layer_name: name of layer
         :param float value: scale max data
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
-        scale_data["max"] = value
+        scale_data["max_uniform"] = value
+
+    def set_layer_scale_min(self, biome_name, layer_name, vector):
+        """
+        Sets scale min data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param list[float] vector: scale min uniform data
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["min"] = vector
+
+    def set_layer_scale_max(self, biome_name, layer_name, vector):
+        """
+        Sets scale max data to given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param list[float] vector: scale max uniform data
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        scale_data["max"] = vector
 
     def get_layer_translate_data(self, biome_name, layer_name):
         """
@@ -388,13 +418,35 @@ class BiomesModel(object):
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         return scale_data["enabled"]
 
+    def get_layer_scale_min_uniform(self, biome_name, layer_name):
+        """
+        Gets scale min uniform data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: scale min data
+        :rtype: float
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        return scale_data["min_uniform"]
+
+    def get_layer_scale_max_uniform(self, biome_name, layer_name):
+        """
+        Gets scale max uniform data from given layer in model
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: scale max data
+        :rtype: float
+        """
+        scale_data = self.get_layer_scale_data(biome_name, layer_name)
+        return scale_data["max_uniform"]
+
     def get_layer_scale_min(self, biome_name, layer_name):
         """
         Gets scale min data from given layer in model
         :param str biome_name: name of biome
         :param str layer_name: name of layer
         :return: scale min data
-        :rtype: float
+        :rtype: list[float]
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         return scale_data["min"]
@@ -404,8 +456,8 @@ class BiomesModel(object):
         Gets scale max data from given layer in model
         :param str biome_name: name of biome
         :param str layer_name: name of layer
-        :return: scale max data
-        :rtype: float
+        :return: scale min data
+        :rtype: list[float]
         """
         scale_data = self.get_layer_scale_data(biome_name, layer_name)
         return scale_data["max"]
@@ -678,7 +730,8 @@ class BiomesModel(object):
         return {
             "translate": {"enabled": False, "min": (0, 0, 0), "max": (0, 0, 0)},
             "rotate": {"enabled": False, "min": (0, 0, 0), "max": (0, 0, 0)},
-            "scale": {"enabled": False, "min": 1, "max": 1}
+            "scale": {"enabled": False, "uniform": True, "min": (1, 1, 1),
+                      "max": (1, 1, 1), "min_uniform": 1, "max_uniform": 1},
         }
 
     def get_default_asset_arnold_data(self):

@@ -645,13 +645,8 @@ class WidgetToolsMixin(object):
     def add_group(self, name, checkable=False):
         group = SettingsGroup(name, self)
         group.setCheckable(checkable)
-        self.layout().addWidget(group)
-        group.label_layout = QtWidgets.QVBoxLayout()
-        group.widget_layout = QtWidgets.QVBoxLayout()
-        layout = QtWidgets.QHBoxLayout()
-        layout.addLayout(group.label_layout)
-        layout.addLayout(group.widget_layout)
-        group.setLayout(layout)
+        self.layout().addRow(group)
+        group.setLayout(QtWidgets.QFormLayout())
 
         return group
 
@@ -725,7 +720,6 @@ class WidgetToolsMixin(object):
             draggable=False):
 
         label = self.make_field_label(label)
-
         vector_3 = Vector3(
             multiplier=multiplier,
             minimum=minimum,
@@ -744,6 +738,25 @@ class WidgetToolsMixin(object):
         slider = PercentSlider(minimum, maximum, default_value)
         self.layout().addRow(label, slider)
         return slider
+
+    def set_widget_row_visibility(self, widget, visibility, parent=None):
+        if not parent:
+            parent = self
+        layout = parent.layout()
+        for index in range(layout.count()):
+            item = layout.itemAt(index)
+            if not item:
+                continue
+            row_widget = item.widget()
+            if row_widget is not widget:
+                continue
+            label = layout.itemAt(index-1).widget()
+            if visibility:
+                row_widget.show()
+                label.show()
+            else:
+                row_widget.hide()
+                label.hide()
 
 
 class SettingsGroup(QtWidgets.QGroupBox, WidgetToolsMixin):

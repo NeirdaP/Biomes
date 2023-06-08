@@ -13,8 +13,11 @@ class TransformsSettings(SettingsWidget):
         self.rotate_min = self.rotate_group.add_vector_3("Min")
         self.rotate_max = self.rotate_group.add_vector_3("Max")
         self.scale_group = self.add_group("Scale", checkable=True)
-        self.scale_min = self.scale_group.add_float("Min")
-        self.scale_max = self.scale_group.add_float("Max")
+        self.scale_uniform = self.scale_group.add_check_box("Uniform")
+        self.scale_min_uniform = self.scale_group.add_float("Min")
+        self.scale_max_uniform = self.scale_group.add_float("Max")
+        self.scale_min = self.scale_group.add_vector_3("Min")
+        self.scale_max = self.scale_group.add_vector_3("Max")
 
         self.translate_group.toggled.connect(self._translate_enabled_changed)
         self.translate_min.value_changed.connect(self._translate_min_changed)
@@ -25,8 +28,11 @@ class TransformsSettings(SettingsWidget):
         self.rotate_max.value_changed.connect(self._rotate_max_changed)
 
         self.scale_group.toggled.connect(self._scale_enabled_changed)
-        self.scale_min.editingFinished.connect(self._scale_min_changed)
-        self.scale_max.editingFinished.connect(self._scale_max_changed)
+        self.scale_uniform.toggled.connect(self._scale_uniformed_changed)
+        self.scale_min_uniform.editingFinished.connect(self._scale_min_uniform_changed)
+        self.scale_max_uniform.editingFinished.connect(self._scale_max_uniform_changed)
+        self.scale_min.value_changed.connect(self._scale_min_changed)
+        self.scale_max.value_changed.connect(self._scale_max_changed)
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()
@@ -56,8 +62,11 @@ class TransformsSettings(SettingsWidget):
         self.rotate_max.set_vector(rotate_data["max"])
 
         self.scale_group.setChecked(scale_data["enabled"])
-        self.scale_min.setText(scale_data["min"])
-        self.scale_max.setText(scale_data["max"])
+        self.scale_uniform.setChecked(scale_data["uniform"])
+        self.scale_min.set_vector(scale_data["min"])
+        self.scale_max.set_vector(scale_data["max"])
+        self.scale_min_uniform.setText(scale_data["min_uniform"])
+        self.scale_max_uniform.setText(scale_data["max_uniform"])
 
     def _translate_enabled_changed(self):
         biome_name = self.main_window.get_current_biome()
@@ -149,29 +158,64 @@ class TransformsSettings(SettingsWidget):
             self.scale_group.isChecked()
         )
 
+    def _scale_uniformed_changed(self):
+        uniform = self.scale_uniform.isChecked()
+        self.set_widget_row_visibility(self.scale_min, not uniform, self.scale_group)
+        self.set_widget_row_visibility(self.scale_max, not uniform, self.scale_group)
+        self.set_widget_row_visibility(self.scale_min_uniform, uniform, self.scale_group)
+        self.set_widget_row_visibility(self.scale_max_uniform, uniform, self.scale_group)
+
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_layer_scale_uniform(biome_name, layer_name, uniform)
+
+    def _scale_min_uniform_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        data = self.controller.get_layer_scale_min_uniform(biome_name, layer_name)
+        if self.scale_min_uniform.text() == data:
+            return
+
+        self.controller.set_layer_scale_min_uniform(
+            biome_name,
+            layer_name,
+            self.scale_min_uniform.text()
+        )
+
+    def _scale_max_uniform_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        data = self.controller.get_layer_scale_max_uniform(biome_name, layer_name)
+        if self.scale_max_uniform.text() == data:
+            return
+
+        self.controller.set_layer_scale_max_uniform(
+            biome_name,
+            layer_name,
+            self.scale_max_uniform.text()
+        )
+
     def _scale_min_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         data = self.controller.get_layer_scale_min(biome_name, layer_name)
-        if self.scale_min.text() == data:
+        if self.scale_min.get_vector() == data:
             return
-
         self.controller.set_layer_scale_min(
             biome_name,
             layer_name,
-            self.scale_min.text()
+            self.scale_min.get_vector()
         )
 
     def _scale_max_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         data = self.controller.get_layer_scale_max(biome_name, layer_name)
-        if self.scale_max.text() == data:
+        if self.scale_max.get_vector() == data:
             return
-
         self.controller.set_layer_scale_max(
             biome_name,
             layer_name,
-            self.scale_max.text()
+            self.scale_max.get_vector()
         )
 
