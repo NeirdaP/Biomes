@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.ui.biomes_widgets import VisibilityCheckBox, \
-    BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog
+    BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog, SettingsWidget
 
 from biomes.ui.ui_arnold_settings import ArnoldSettings
 from biomes.ui.ui_table import TableWithButtons
@@ -424,13 +424,17 @@ class AssetSettings(QtWidgets.QDialog):
         self.assets_label = LabelList()
         self.assets_label.setAlignment(QtCore.Qt.AlignCenter)
         self.tab_widget = QtWidgets.QTabWidget()
-        self.arnold_settings = ArnoldSettings(self.controller, self.main_window)
+
+        self.general_settings = AssetGeneralSettings(self.controller, self.main_window)
         self.asset_meshes = AssetMeshes(self.controller, self.main_window)
+        self.arnold_settings = ArnoldSettings(self.controller, self.main_window)
+
         arnold_scroll = QtWidgets.QScrollArea()
         arnold_scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         arnold_scroll.setWidgetResizable(True)
         arnold_scroll.setWidget(self.arnold_settings)
 
+        self.tab_widget.addTab(self.general_settings, "General")
         self.tab_widget.addTab(self.asset_meshes, "Meshes")
         self.tab_widget.addTab(arnold_scroll, "Arnold")
 
@@ -452,9 +456,36 @@ class AssetSettings(QtWidgets.QDialog):
 
         else:
             self.setEnabled(True)
-            for widget in [self.asset_meshes, self.arnold_settings]:
+            for widget in [self.general_settings, self.asset_meshes, self.arnold_settings]:
                 widget.update_view()
-            self.arnold_settings.update_view()
+
+
+class AssetGeneralSettings(SettingsWidget):
+    
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, parent)
+        self.display = self.add_combo_box("Display")
+
+        self.display.addItems(["Asset", "Bounding Box", "Diagnostic Sphere"])
+        self.display.currentIndexChanged.connect(self._display_changed)
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        asset_data = self.controller.get_asset_data(biome_name, layer_name, asset_name)
+        self.probability.setValue(asset_data["probability"])
+        self.display.setCurrentIndex(asset_data["display"])
+
+    def _display_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        asset_name = self.main_window.get_current_asset()
+        data = self.controller.get_asset_display(biome_name, layer_name, asset_name)
+        if data == self.display.currentIndex():
+            return
+
+        self.controller.set_asset_display(biome_name, layer_name, asset_name, self.display.currentIndex())
 
 
 class AssetMeshes(TableWithButtons):

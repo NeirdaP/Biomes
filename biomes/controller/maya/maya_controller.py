@@ -267,6 +267,9 @@ class MayaController(object):
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.model.get_asset_meshes(biome_name, layer_name, asset_name)
 
+    def get_asset_display(self, biome_name, layer_name, asset_name):
+        return self.model.get_asset_display(biome_name, layer_name, asset_name)
+
     def get_default_layer_name(self):
         return self.model.DEFAULT_LAYER_NAME
 
@@ -387,6 +390,10 @@ class MayaController(object):
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         self.model.set_asset_probability(biome_name, layer_name, asset_name, value)
         self._set_asset_probability(biome_name, layer_name, asset_name, value)
+
+    def set_asset_display(self, biome_name, layer_name, asset_name, value):
+        self.model.set_asset_display(biome_name, layer_name, asset_name, value)
+        self._set_asset_display(biome_name, layer_name, asset_name, value)
 
     def set_layer_translate_enabled(self, biome_name, layer_name, enabled):
         self.model.set_layer_translate_enabled(biome_name, layer_name, enabled)
@@ -888,6 +895,12 @@ class MayaController(object):
     def _get_asset_probability_node_path(self, asset_name):
         return "/{}/{}".format(self._get_asset_compound_name(asset_name), self._get_probability_node_name())
 
+    def _get_asset_display_node_path(self, asset_name):
+        return "/{}/{}".format(self._get_asset_compound_name(asset_name), self._get_asset_display_node_name())
+
+    def _get_asset_display_node_name(self):
+        return "display"
+
     def _get_asset_arnold_node_path(self, asset_name):
         return "/{}/set_Arnold_mesh_settings".format(self._get_asset_compound_name(asset_name))
 
@@ -985,6 +998,15 @@ class MayaController(object):
         cmds.vnnNode(layer_graph_path, probability_node, setPortDefaultValues=(
             "value", value * self._get_probability_factor()
         ))
+
+    def _set_asset_display(self, biome_name, layer_name, asset_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            layer_graph_path,
+            self._get_asset_display_node_path(asset_name),
+            "index",
+            value
+        )
 
     def _get_asset_visibility_node_name(self):
         return "visibility"
@@ -1329,15 +1351,32 @@ class MayaController(object):
     def _get_asset_probability(self, biome_name, layer_name, asset_name):
         """
         Get the probability value from the scene of the given asset in the given graph
-        :param str layer_node_path: dag path of bifrost graph
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
         :param str asset_name: name of asset
         :return: probability value
-        :rtype: int
+        :rtype: float
         """
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return float(bifrost_utils.get_port_value(
             layer_graph_path,
             self._get_asset_probability_node_path(asset_name), "value")) / self._get_probability_factor()
+
+    def _get_asset_display(self, biome_name, layer_name, asset_name):
+        """
+        Gets the display value from the scene of the given asset in the given graph
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :param str asset_name: name of asset
+        :return: display value
+        :rtype: int
+        """
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return int(bifrost_utils.get_port_value(
+            layer_graph_path,
+            self._get_asset_display_node_path(asset_name),
+            "index"
+        ))
 
     def _get_layer_translate_enabled(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1626,6 +1665,7 @@ class MayaController(object):
             asset_data = self.model.get_default_asset_data(asset_name)
             asset_data["visible"] = self._get_asset_visibility(biome_name, layer_name, asset_name)
             asset_data["probability"] = self._get_asset_probability(biome_name, layer_name, asset_name)
+            asset_data["display"] = self._get_asset_display(biome_name, layer_name, asset_name)
             asset_data["meshes"] = self._get_asset_meshes(biome_name, layer_name, asset_name)
             asset_data["arnold"] = self._get_asset_arnold_data(biome_name, layer_name, asset_name)
             assets_data[asset_name] = asset_data

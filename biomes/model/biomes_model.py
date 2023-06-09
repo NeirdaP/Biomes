@@ -516,6 +516,10 @@ class BiomesModel(object):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
 
+    def set_asset_display(self, biome_name, layer_name, asset_name, value):
+        asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
+        asset_data["display"] = value
+
     def set_subdiv_type(self, biome_name, layer_name, asset_name, value):
         arnold_data = self.get_asset_arnold_data(biome_name, layer_name, asset_name)
         arnold_data["type"] = value
@@ -622,6 +626,8 @@ class BiomesModel(object):
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["meshes"]
 
+    def get_asset_display(self, biome_name, layer_name, asset_name):
+        return self.get_asset_data(biome_name, layer_name, asset_name)["display"]
     def add_biome_surface(self, biome_name, surface_name):
         self.get_biome_surfaces_data(biome_name).append(surface_name)
 
@@ -708,6 +714,7 @@ class BiomesModel(object):
     def get_default_asset_data(self, asset_name):
         return {
             "visible": True,
+            "display": 0,
             "name": asset_name,
             "probability": 100,
             "meshes": [],
