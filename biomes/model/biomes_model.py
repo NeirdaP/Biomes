@@ -512,6 +512,14 @@ class BiomesModel(object):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["viewport_display"] = value
 
+    def set_frustum_culling(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["frustum_culling"] = value
+
+    def set_camera(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["camera"] = value
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -596,6 +604,12 @@ class BiomesModel(object):
 
     def get_viewport_display(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["viewport_display"]
+
+    def get_frustum_culling(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["frustum_culling"]
+
+    def get_camera(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["camera"]
 
     @staticmethod
     def make_name_unique(name, data):
@@ -707,7 +721,7 @@ class BiomesModel(object):
             "name": layer_name,
             "visible": True,
             "assets": {},
-            "scattering": self.get_default_scattering_settings(),
+            "scattering": self.get_default_scattering_data(),
             "transforms": self.get_default_transforms_data(),
         }
 
@@ -721,7 +735,7 @@ class BiomesModel(object):
             "arnold": self.get_default_asset_arnold_data()
         }
 
-    def get_default_scattering_settings(self):
+    def get_default_scattering_data(self):
         scattering_settings = {
             "scatter_mode": 0,
             "amount_mode": 1,
@@ -729,7 +743,9 @@ class BiomesModel(object):
             "seed": 0,
             "cull_overlapping": False,
             "overlapping_radius": 0.1,
-            "viewport_display": 100
+            "viewport_display": 100,
+            "frustum_culling": False,
+            "camera": "persp",
         }
         return scattering_settings
 

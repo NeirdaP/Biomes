@@ -24,6 +24,9 @@ class ScatteringSettings(SettingsWidget):
         self.display_group = self.add_group("Display")
         self.viewport_display = self.display_group.add_slider("Viewport Display", default_value=100, minimum=0, maximum=100)
 
+        self.frustum_culling_group = self.add_group("Frustum Culling", checkable=True)
+        self.camera = self.frustum_culling_group.add_combo_box("Camera")
+
         self.scatter_mode.currentIndexChanged.connect(self._scatter_mode_changed)
         self.amount_mode.currentIndexChanged.connect(self._amount_mode_changed)
         self.amount.editingFinished.connect(self._amount_changed)
@@ -33,6 +36,9 @@ class ScatteringSettings(SettingsWidget):
         self.overlapping_radius.editingFinished.connect(self._overlapping_radius_changed)
 
         self.viewport_display.sliderReleased.connect(self._viewport_display_changed)
+
+        self.frustum_culling_group.toggled.connect(self._frustum_culling_changed)
+        self.camera.currentTextChanged.connect(self._camera_changed)
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()
@@ -56,6 +62,13 @@ class ScatteringSettings(SettingsWidget):
         self.cull_overlapping.setChecked(scattering_data["cull_overlapping"])
         self.overlapping_radius.setText(scattering_data["overlapping_radius"])
         self.viewport_display.setValue(scattering_data["viewport_display"])
+        self.frustum_culling_group.setChecked(scattering_data["frustum_culling"])
+        self.camera.clear()
+        self.camera.addItems(self._get_available_cameras())
+        self.camera.setCurrentText(scattering_data["camera"])
+
+    def _get_available_cameras(self):
+        return self.controller.get_available_cameras()
 
     def _scatter_mode_changed(self):
         biome_name = self.main_window.get_current_biome()
@@ -136,6 +149,32 @@ class ScatteringSettings(SettingsWidget):
         if value == self.controller.get_viewport_display(biome_name, layer_name):
             return
         self.controller.set_viewport_display(
+            biome_name,
+            layer_name,
+            value
+        )
+
+    def _frustum_culling_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.frustum_culling_group.isChecked()
+        if value == self.controller.get_frustum_culling(biome_name, layer_name):
+            return
+        self.controller.set_frustum_culling(
+            biome_name,
+            layer_name,
+            value
+        )
+
+    def _camera_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.camera.currentText()
+
+        if value == self.controller.get_camera(biome_name, layer_name):
+            return
+
+        self.controller.set_camera(
             biome_name,
             layer_name,
             value

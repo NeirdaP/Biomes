@@ -258,6 +258,10 @@ class MayaController(object):
         maya_files_folder_path = os.path.dirname(maya_files.__file__)
         return os.path.join(maya_files_folder_path, name)
 
+    def get_available_cameras(self):
+        cameras = cmds.ls(type="camera")
+        return [cmds.listRelatives(camera, p=True)[0] for camera in cameras]
+
     def get_biomes_names(self):
         return self.model.get_biomes_names()
 
@@ -322,6 +326,12 @@ class MayaController(object):
     def get_viewport_display(self, biome_name, layer_name):
         return self.model.get_viewport_display(biome_name, layer_name)
 
+    def get_frustum_culling(self, biome_name, layer_name):
+        return self.model.get_frustum_culling(biome_name, layer_name)
+
+    def get_camera(self, biome_name, layer_name):
+        return self.model.get_camera(biome_name, layer_name)
+
     def get_layer_translate_enabled(self, biome_name, layer_name):
         return self.model.get_layer_translate_enabled(biome_name, layer_name)
 
@@ -382,6 +392,14 @@ class MayaController(object):
     def set_viewport_display(self, biome_name, layer_name, value):
         self.model.set_viewport_display(biome_name, layer_name, value)
         self._set_viewport_display(biome_name, layer_name, value)
+
+    def set_frustum_culling(self, biome_name, layer_name, value):
+        self.model.set_frustum_culling(biome_name, layer_name, value)
+        self._set_frustum_culling(biome_name, layer_name, value)
+
+    def set_camera(self, biome_name, layer_name, value):
+        self.model.set_camera(biome_name, layer_name, value)
+        self._set_camera(biome_name, layer_name, value)
 
     def set_assets_probability(self, biome_name, layer_name, asset_names, value):
         for asset_name in asset_names:
@@ -979,6 +997,61 @@ class MayaController(object):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         cmds.vnnNode(graph_path, "/viewport_display", setPortDefaultValues=["value", value])
 
+    def _set_frustum_culling(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/frustum_culling_on_off", "condition", self._bool_to_string(value))
+
+    def _set_camera(self, biome_name, layer_name, value):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        camera = None
+        matching_transforms = cmds.ls(value, type="transform", l=True)
+        for transform in matching_transforms:
+            shape = cmds.listRelatives(transform, s=True, f=True)
+            if not shape:
+                continue
+            if cmds.objectType(shape[0]) == "camera":
+                camera = shape[0]
+                break
+
+        if not camera:
+            return
+
+        cmds.connectAttr(
+            "{}.worldMatrix[0]".format(camera),
+            "{}.camera_transform".format(layer_graph_path),
+            force=True
+            )
+
+        cmds.connectAttr(
+            "{}.verticalFilmAperture".format(camera),
+            "{}.vertical_aperture".format(layer_graph_path),
+            force=True
+        )
+
+        cmds.connectAttr(
+            "{}.horizontalFilmAperture".format(camera),
+            "{}.horizontal_aperture".format(layer_graph_path),
+            force=True
+        )
+
+        cmds.connectAttr(
+            "{}.focalLength".format(camera),
+            "{}.focal".format(layer_graph_path),
+            force=True
+        )
+
+        cmds.connectAttr(
+            "{}.farClipPlane".format(camera),
+            "{}.far_clip_distance".format(layer_graph_path),
+            force=True
+        )
+
+        cmds.connectAttr(
+            "{}.nearClipPlane".format(camera),
+            "{}.near_clip_distance".format(layer_graph_path),
+            force=True
+        )
+
     # ------------------------------
     # ASSET SETTINGS
     # ------------------------------
@@ -1263,20 +1336,18 @@ class MayaController(object):
         return not cmds.getAttr("{}.runOnDemand".format(layer_graph_path))
 
     def _get_layer_scattering_data(self, biome_name, layer_name):
-        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        scattering_data = self.model.get_default_scattering_settings()
-        scattering_data["scatter_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="scatter_mode"))
-        scattering_data["amount_mode"] = int(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="amount_mode"))
-        scattering_data["amount"] = float(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="amount"))
-        scattering_data["seed"] = float(cmds.vnnNode(layer_graph_path, "/scatter_points", qpv="seed"))
-        scattering_data["cull_overlapping"] = cmds.vnnNode(
-            layer_graph_path, "/scatter_points", qpv="cull_overlapping") == "1"
-        scattering_data["overlapping_radius"] = float(cmds.vnnNode(
-            layer_graph_path, "/scatter_points", qpv="overlapping_radius")
-        )
-        scattering_data["viewport_display"] = float(cmds.vnnNode(
-            layer_graph_path, "/viewport_display", qpv="value")
-        )
+        scattering_data = self.model.get_default_scattering_data()
+
+        scattering_data["scatter_mode"] = self._get_scatter_mode(biome_name, layer_name)
+        scattering_data["amount_mode"] = self._get_amount_mode(biome_name, layer_name)
+        scattering_data["amount"] = self._get_amount(biome_name, layer_name)
+        scattering_data["seed"] = self._get_seed(biome_name, layer_name)
+        scattering_data["cull_overlapping"] = self._get_cull_overlapping(biome_name, layer_name)
+        scattering_data["overlapping_radius"] = self._get_overlapping_radius(biome_name, layer_name)
+        scattering_data["viewport_display"] = self._get_viewport_display(biome_name, layer_name)
+        scattering_data["frustum_culling"] = self._get_frustum_culling(biome_name, layer_name)
+        scattering_data["camera"] = self._get_camera(biome_name, layer_name)
+
         return scattering_data
 
     def _get_asset_arnold_data(self, biome_name, layer_name, asset_name):
@@ -1381,7 +1452,7 @@ class MayaController(object):
     def _get_layer_translate_enabled(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return self._string_to_bool(bifrost_utils.get_port_value(
-            layer_graph_path, "/randomize_point_translation_on_off", "condition"
+            layer_graph_path, "/randomize_point_translation_on_off", "value"
         ))
 
     def _get_layer_translate_min(self, biome_name, layer_name):
@@ -1439,6 +1510,47 @@ class MayaController(object):
         y = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_y", "max")
         z = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_z", "max")
         return x, y, z
+
+    def _get_scatter_mode(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return int(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "scatter_mode"))
+
+    def _get_amount_mode(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return int(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "amount_mode"))
+
+    def _get_amount(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return float(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "amount"))
+
+    def _get_seed(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return float(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "seed"))
+
+    def _get_cull_overlapping(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "cull_overlapping") == "1"
+
+    def _get_overlapping_radius(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return float(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "overlapping_radius"))
+
+    def _get_viewport_display(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return float(bifrost_utils.get_port_value(layer_graph_path, "/viewport_display", "value"))
+
+    def _get_frustum_culling(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(
+            bifrost_utils.get_port_value(layer_graph_path, "/frustum_culling_on_off", "condition")
+        )
+
+    def _get_camera(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+
+        connections = cmds.listConnections("{}.camera_transform".format(layer_graph_path))
+        if connections:
+            return connections[0]
 
     def _get_subdiv_type(self, biome_name, layer_name, asset_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1529,7 +1641,7 @@ class MayaController(object):
         bifrost_utils.set_port_value(
             graph_path,
             "/randomize_point_translation_on_off",
-            "condition",
+            "value",
             self._bool_to_string(enabled)
         )
 
