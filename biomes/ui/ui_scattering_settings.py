@@ -63,8 +63,10 @@ class ScatteringSettings(SettingsWidget):
         self.overlapping_radius.setText(scattering_data["overlapping_radius"])
         self.viewport_display.setValue(scattering_data["viewport_display"])
         self.frustum_culling_group.setChecked(scattering_data["frustum_culling"])
+        self.camera.blockSignals(True)
         self.camera.clear()
         self.camera.addItems(self._get_available_cameras())
+        self.camera.blockSignals(False)
         self.camera.setCurrentText(scattering_data["camera"])
 
     def _get_available_cameras(self):
@@ -173,7 +175,7 @@ class ScatteringSettings(SettingsWidget):
 
         if value == self.controller.get_camera(biome_name, layer_name):
             return
-
+        print(value)
         self.controller.set_camera(
             biome_name,
             layer_name,
