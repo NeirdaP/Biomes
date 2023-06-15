@@ -474,7 +474,6 @@ class AssetGeneralSettings(SettingsWidget):
         layer_name = self.main_window.get_current_layer()
         asset_name = self.main_window.get_current_asset()
         asset_data = self.controller.get_asset_data(biome_name, layer_name, asset_name)
-        self.probability.setValue(asset_data["probability"])
         self.display.setCurrentIndex(asset_data["display"])
 
     def _display_changed(self):
