@@ -185,11 +185,16 @@ class ScatteringSettings(SettingsWidget):
         )
 
     def _camera_changed(self):
+        print("AAAAAAAAAAAAAAAA")
+        print("CURRENT TEXT CHANGED")
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         value = self.camera.currentText()
 
         if value == self.controller.get_camera(biome_name, layer_name):
+            print("SAME")
+            print(value)
+            print(self.controller.get_camera(biome_name, layer_name))
             return
         self.controller.set_camera(
             biome_name,

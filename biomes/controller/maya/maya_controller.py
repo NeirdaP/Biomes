@@ -772,9 +772,11 @@ class MayaController(object):
         self._set_scatter_mode(biome_name, layer_name, scattering_data["scatter_mode"])
         self._set_amount_mode(biome_name, layer_name, scattering_data["amount_mode"])
         self._set_amount(biome_name, layer_name, scattering_data["amount"])
+        self._set_max_amount(biome_name, layer_name, scattering_data["max_amount"])
         self._set_seed(biome_name, layer_name, scattering_data["seed"])
         self._set_cull_overlapping(biome_name, layer_name, scattering_data["cull_overlapping"])
         self._set_overlapping_radius(biome_name, layer_name, scattering_data["overlapping_radius"])
+        self._set_camera(biome_name, layer_name, scattering_data["camera"])
 
     def _set_layer_transforms_data(self, biome_name, layer_name, transforms_data):
         translate_data = transforms_data["translate"]
