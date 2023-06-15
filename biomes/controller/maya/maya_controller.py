@@ -314,6 +314,9 @@ class MayaController(object):
     def get_amount(self, biome_name, layer_name):
         return self.model.get_amount(biome_name, layer_name)
 
+    def get_max_amount(self, biome_name, layer_name):
+        return self.model.get_max_amount(biome_name, layer_name)
+
     def get_seed(self, biome_name, layer_name):
         return self.model.get_seed(biome_name, layer_name)
 
@@ -376,6 +379,10 @@ class MayaController(object):
     def set_amount(self, biome_name, layer_name, value):
         self.model.set_amount(biome_name, layer_name, value)
         self._set_amount(biome_name, layer_name, value)
+
+    def set_max_amount(self, biome_name, layer_name, value):
+        self.model.set_max_amount(biome_name, layer_name, value)
+        self._set_max_amount(biome_name, layer_name, value)
 
     def set_seed(self, biome_name, layer_name, value):
         self.model.set_seed(biome_name, layer_name, value)
@@ -961,41 +968,42 @@ class MayaController(object):
 
     def _get_asset_visibility_node(self):
         return "visibility"
+
     # ------------------------------
     # SCATTERING
     # ------------------------------
 
     def _set_scatter_mode(self, biome_name, layer_name, index):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["scatter_mode", index])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "scatter_mode", index)
 
     def _set_amount_mode(self, biome_name, layer_name, index):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["amount_mode", index])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "amount_mode", index)
 
     def _set_amount(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["amount", value])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "amount", value)
+
+    def _set_max_amount(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "max_number", int(value))
 
     def _set_seed(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["seed", int(value)])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "seed", value)
 
     def _set_cull_overlapping(self, biome_name, layer_name, value):
-        if value:
-            value = "1"
-        else:
-            value = "0"
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["cull_overlapping", value])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "max_number", self._string_to_bool(value))
 
     def _set_overlapping_radius(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/scatter_points", setPortDefaultValues=["overlapping_radius", value])
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "overlapping_radius", value)
 
     def _set_viewport_display(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        cmds.vnnNode(graph_path, "/viewport_display", setPortDefaultValues=["value", value])
+        bifrost_utils.set_port_value(graph_path, "/viewport_display", "value", value)
 
     def _set_frustum_culling(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1341,6 +1349,7 @@ class MayaController(object):
         scattering_data["scatter_mode"] = self._get_scatter_mode(biome_name, layer_name)
         scattering_data["amount_mode"] = self._get_amount_mode(biome_name, layer_name)
         scattering_data["amount"] = self._get_amount(biome_name, layer_name)
+        scattering_data["max_amount"] = self._get_max_amount(biome_name, layer_name)
         scattering_data["seed"] = self._get_seed(biome_name, layer_name)
         scattering_data["cull_overlapping"] = self._get_cull_overlapping(biome_name, layer_name)
         scattering_data["overlapping_radius"] = self._get_overlapping_radius(biome_name, layer_name)
@@ -1522,6 +1531,10 @@ class MayaController(object):
     def _get_amount(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         return float(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "amount"))
+
+    def _get_max_amount(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return float(bifrost_utils.get_port_value(layer_graph_path, "/scatter_points", "max_number"))
 
     def _get_seed(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)

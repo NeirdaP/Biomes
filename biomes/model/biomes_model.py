@@ -496,6 +496,10 @@ class BiomesModel(object):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["amount"] = value
 
+    def set_max_amount(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["max_amount"] = value
+
     def set_seed(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["seed"] = value
@@ -592,6 +596,9 @@ class BiomesModel(object):
 
     def get_amount(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["amount"]
+
+    def get_max_amount(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["max_amount"]
 
     def get_seed(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["seed"]
@@ -740,6 +747,7 @@ class BiomesModel(object):
             "scatter_mode": 0,
             "amount_mode": 1,
             "amount": 1000,
+            "max_amount": 1000000,
             "seed": 0,
             "cull_overlapping": False,
             "overlapping_radius": 0.1,

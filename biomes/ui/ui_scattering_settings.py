@@ -14,6 +14,7 @@ class ScatteringSettings(SettingsWidget):
         self.amount_mode = self.scatter_group.add_combo_box("Amount Mode")
         self.amount_mode.addItems(["Radius", "Number", "Density"])
         self.amount = self.scatter_group.add_float("Amount", value=1000, decimals=0, multiplier=1, minimum=0)
+        self.max_amount = self.scatter_group.add_float("Max Amount", value=1000000, decimals=0, multiplier=1, minimum=0)
         self.seed = self.scatter_group.add_float("Seed", value=0, decimals=0, multiplier=1)
 
         self.cull_group = self.add_group("Cull")
@@ -30,6 +31,7 @@ class ScatteringSettings(SettingsWidget):
         self.scatter_mode.currentIndexChanged.connect(self._scatter_mode_changed)
         self.amount_mode.currentIndexChanged.connect(self._amount_mode_changed)
         self.amount.editingFinished.connect(self._amount_changed)
+        self.max_amount.editingFinished.connect(self._max_amount_changed)
         self.seed.editingFinished.connect(self._seed_changed)
 
         self.cull_overlapping.stateChanged.connect(self._cull_overlapping_changed)
@@ -58,6 +60,7 @@ class ScatteringSettings(SettingsWidget):
         self.scatter_mode.setCurrentIndex(scattering_data["scatter_mode"])
         self.amount_mode.setCurrentIndex(scattering_data["amount_mode"])
         self.amount.setText(scattering_data["amount"])
+        self.max_amount.setText(scattering_data["max_amount"])
         self.seed.setText(scattering_data["seed"])
         self.cull_overlapping.setChecked(scattering_data["cull_overlapping"])
         self.overlapping_radius.setText(scattering_data["overlapping_radius"])
@@ -103,6 +106,19 @@ class ScatteringSettings(SettingsWidget):
         if value == self.controller.get_amount(biome_name, layer_name):
             return
         self.controller.set_amount(
+            biome_name,
+            layer_name,
+            value
+        )
+
+    def _max_amount_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.max_amount.text()
+        if value == self.controller.get_max_amount(biome_name, layer_name):
+            return
+
+        self.controller.set_max_amount(
             biome_name,
             layer_name,
             value
@@ -175,7 +191,6 @@ class ScatteringSettings(SettingsWidget):
 
         if value == self.controller.get_camera(biome_name, layer_name):
             return
-        print(value)
         self.controller.set_camera(
             biome_name,
             layer_name,
