@@ -524,6 +524,13 @@ class BiomesModel(object):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["camera"] = value
 
+    def set_frustum_offset(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["frustum_offset"] = value
+
+    def set_frustum_display(self, biome_name, layer_name, value):
+        scattering_data = self.get_scattering_data(biome_name, layer_name)
+        scattering_data["frustum_display"] = value
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -617,6 +624,12 @@ class BiomesModel(object):
 
     def get_camera(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["camera"]
+
+    def get_frustum_offset(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["frustum_offset"]
+
+    def get_frustum_display(self, biome_name, layer_name):
+        return self.get_scattering_data(biome_name, layer_name)["frustum_display"]
 
     @staticmethod
     def make_name_unique(name, data):
@@ -754,6 +767,8 @@ class BiomesModel(object):
             "viewport_display": 100,
             "frustum_culling": False,
             "camera": "persp",
+            "frustum_offset": 0,
+            "frustum_display": False
         }
         return scattering_settings
 

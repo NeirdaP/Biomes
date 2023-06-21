@@ -335,6 +335,12 @@ class MayaController(object):
     def get_camera(self, biome_name, layer_name):
         return self.model.get_camera(biome_name, layer_name)
 
+    def get_frustum_offset(self, biome_name, layer_name):
+        return self.model.get_frustum_offset(biome_name, layer_name)
+
+    def get_frustum_display(self, biome_name, layer_name):
+        return self.model.get_frustum_display(biome_name, layer_name)
+
     def get_layer_translate_enabled(self, biome_name, layer_name):
         return self.model.get_layer_translate_enabled(biome_name, layer_name)
 
@@ -407,6 +413,14 @@ class MayaController(object):
     def set_camera(self, biome_name, layer_name, value):
         self.model.set_camera(biome_name, layer_name, value)
         self._set_camera(biome_name, layer_name, value)
+
+    def set_frustum_offset(self, biome_name, layer_name, value):
+        self.model.set_frustum_offset(biome_name, layer_name, value)
+        self._set_frustum_offset(biome_name, layer_name, value)
+
+    def set_display_frustum(self, biome_name, layer_name, value):
+        self.model.set_frustum_display(biome_name, layer_name, value)
+        self._set_frustum_display(biome_name, layer_name, value)
 
     def set_assets_probability(self, biome_name, layer_name, asset_names, value):
         for asset_name in asset_names:
@@ -1062,6 +1076,14 @@ class MayaController(object):
             force=True
         )
 
+    def _set_frustum_offset(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/make_frustum/frustum_culling_offset", "value", value)
+
+    def _set_frustum_display(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/frustum_display_on_off", "condition", self._bool_to_string(value))
+
     # ------------------------------
     # ASSET SETTINGS
     # ------------------------------
@@ -1358,7 +1380,8 @@ class MayaController(object):
         scattering_data["viewport_display"] = self._get_viewport_display(biome_name, layer_name)
         scattering_data["frustum_culling"] = self._get_frustum_culling(biome_name, layer_name)
         scattering_data["camera"] = self._get_camera(biome_name, layer_name)
-
+        scattering_data["frustum_offset"] = self._get_frustum_offset(biome_name, layer_name)
+        scattering_data["frustum_display"] = self._get_frustum_display(biome_name, layer_name)
         return scattering_data
 
     def _get_asset_arnold_data(self, biome_name, layer_name, asset_name):
@@ -1566,6 +1589,17 @@ class MayaController(object):
         connections = cmds.listConnections("{}.camera_transform".format(layer_graph_path))
         if connections:
             return connections[0]
+
+    def _get_frustum_offset(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+
+        return bifrost_utils.get_port_value(layer_graph_path, "/make_frustum/frustum_culling_offset", "value")
+
+    def _get_frustum_display(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+
+        return self._string_to_bool(bifrost_utils.get_port_value(layer_graph_path, "/frustum_display_on_off", "condition"))
+
 
     def _get_subdiv_type(self, biome_name, layer_name, asset_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)

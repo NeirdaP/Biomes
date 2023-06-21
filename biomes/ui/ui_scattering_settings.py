@@ -27,6 +27,8 @@ class ScatteringSettings(SettingsWidget):
 
         self.frustum_culling_group = self.add_group("Frustum Culling", checkable=True)
         self.camera = self.frustum_culling_group.add_combo_box("Camera")
+        self.frustum_offset = self.frustum_culling_group.add_float("Offset")
+        self.frustum_display = self.frustum_culling_group.add_check_box("Display Frustum")
 
         self.scatter_mode.currentIndexChanged.connect(self._scatter_mode_changed)
         self.amount_mode.currentIndexChanged.connect(self._amount_mode_changed)
@@ -41,6 +43,8 @@ class ScatteringSettings(SettingsWidget):
 
         self.frustum_culling_group.toggled.connect(self._frustum_culling_changed)
         self.camera.currentTextChanged.connect(self._camera_changed)
+        self.frustum_offset.editingFinished.connect(self._frustum_offset_changed)
+        self.frustum_display.stateChanged.connect(self._display_frustum_changed)
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()
@@ -71,6 +75,7 @@ class ScatteringSettings(SettingsWidget):
         self.camera.addItems(self._get_available_cameras())
         self.camera.blockSignals(False)
         self.camera.setCurrentText(scattering_data["camera"])
+        self.frustum_display.setChecked(scattering_data["frustum_display"])
 
     def _get_available_cameras(self):
         return self.controller.get_available_cameras()
@@ -191,11 +196,34 @@ class ScatteringSettings(SettingsWidget):
 
         if value == self.controller.get_camera(biome_name, layer_name):
             return
+
         self.controller.set_camera(
             biome_name,
             layer_name,
             value
         )
 
+    def _frustum_offset_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.frustum_offset.text()
 
+        if value == self.controller.get_frustum_offset(biome_name, layer_name):
+            return
+
+        self.controller.set_frustum_offset(
+            biome_name,
+            layer_name,
+            value
+        )
+
+    def _display_frustum_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.frustum_display.isChecked()
+
+        if value == self.controller.get_frustum_display(biome_name, layer_name):
+            return
+
+        self.controller.set_display_frustum(biome_name, layer_name, value)
 
