@@ -81,10 +81,11 @@ def reload_modules():
     from biomes.model import biomes_model
     from biomes.ui import ui_biomes_window, ui_biomes, ui_layers, ui_layer_settings, biomes_widgets, biomes_css, \
         ui_assets_settings, ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table, \
-        ui_mask_settings
+        ui_mask_settings, ui_surfaces_settings
     modules = [utils, maya_controller, maya_utils, biomes_model, ui_biomes, ui_biomes_window, ui_layers,
                ui_layer_settings, biomes_css, biomes_widgets, bifrost_utils, ui_assets_settings,
-               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table, ui_mask_settings]
+               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table, ui_mask_settings,
+               ui_surfaces_settings]
 
     for module in modules:
         reload(module)

@@ -62,6 +62,13 @@ class MayaController(object):
             self.model.add_biome_surface(biome_name, transform_path)
         self._add_biome_surfaces(biome_name, meshes)
 
+    def add_layer_surfaces(self, biome_name, layer_name):
+        meshes = self.get_selected_meshes()
+        transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
+        for transform_path in transforms:
+            self.model.add_layer_surface(biome_name, layer_name, transform_path)
+        self._add_layer_surfaces(biome_name, layer_name, meshes)
+
     def add_asset_meshes(self, biome_name, layer_name, asset_name):
         meshes = self.get_selected_meshes()
         transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
@@ -74,6 +81,11 @@ class MayaController(object):
         for surface_name in surfaces_names:
             self.model.remove_biome_surface(biome_name, surface_name)
         self._remove_biome_surfaces(biome_name, surfaces_names)
+
+    def remove_layer_surfaces(self, biome_name, layer_name, surfaces_names):
+        for surface_name in surfaces_names:
+            self.model.remove_layer_surface(biome_name, layer_name, surface_name)
+        self._remove_layer_surfaces(biome_name, layer_name, surfaces_names)
 
     def remove_asset_meshes(self, biome_name, layer_name, asset_name, meshes_names):
         for mesh_name in meshes_names:
@@ -267,6 +279,9 @@ class MayaController(object):
 
     def get_biome_surfaces_data(self, biome_name):
         return self.model.get_biome_surfaces_data(biome_name)
+
+    def get_layer_surfaces_data(self, biome_name, layer_name):
+        return self.model.get_layer_surfaces_data(biome_name, layer_name)
 
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.model.get_asset_meshes(biome_name, layer_name, asset_name)
@@ -653,6 +668,21 @@ class MayaController(object):
         biome_surfaces = self._get_biome_surfaces(biome_name)
         self._set_biome_surfaces(biome_name, biome_surfaces)
 
+    def _add_layer_surfaces(self, biome_name, layer_name, surfaces_paths):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_next_available_message_name(layer_transform_path)
+            cmds.addAttr(
+                layer_transform_path,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr(
+                "{}.message".format(surface_path),
+                "{}.{}".format(layer_transform_path, message_attribute_name)
+            )
+        layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
+        self._set_layer_surfaces(biome_name, layer_name, layer_surfaces)
+
     def _add_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
         asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
 
@@ -677,6 +707,16 @@ class MayaController(object):
                 cmds.deleteAttr("{}.{}".format(biome_node, message_attribute_name))
         remaining_biome_surfaces = self._get_biome_surfaces(biome_name)
         self._set_biome_surfaces(biome_name, remaining_biome_surfaces)
+
+    def _remove_layer_surfaces(self, biome_name, layer_name, surfaces_paths):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_message_attribute_from_value(layer_transform_path, surface_path)
+            if message_attribute_name:
+                cmds.deleteAttr("{}.{}".format(layer_transform_path, message_attribute_name))
+        remaining_layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
+        self._set_layer_surfaces(biome_name, layer_name, remaining_layer_surfaces)
 
     def _remove_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
         asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
@@ -714,6 +754,32 @@ class MayaController(object):
             )
             bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
 
+    def _set_layer_surfaces(self, biome_name, layer_name, surfaces):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        surfaces_str = " ".join(surfaces)
+        try:
+            bifrost_utils.remove_compound_port(layer_graph_path, self._get_layer_surfaces_port_name())
+        except RuntimeError:
+            # Port does not exist (the case when the layer has no surfaces)
+            pass
+        bifrost_utils.add_output_port(
+            layer_graph_path,
+            "/" + self._get_surfaces_inputs_node_name(),
+            self._get_layer_surfaces_port_name(),
+            default_value=surfaces_str
+        )
+        if not surfaces:
+            return
+
+        source_port = "/{}.{}".format(
+            self._get_surfaces_inputs_node_name(),
+            self._get_layer_surfaces_port_name()
+        )
+        destination_port = "/{}.{}".format(
+            self._get_surfaces_array_node_name(),
+            self._get_layer_surfaces_port_name()
+        )
+        bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
     def _set_asset_meshes(self, biome_name, layer_name, asset_name, meshes):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         asset_compound_name = self._get_asset_compound_name(asset_name)
@@ -747,6 +813,9 @@ class MayaController(object):
     def _get_biome_surfaces_port_name(self):
         return "biome_surfaces"
 
+    def _get_layer_surfaces_port_name(self):
+        return "layer_surfaces"
+
     def _get_surfaces_array_node_name(self):
         return "surfaces_array"
 
@@ -776,18 +845,34 @@ class MayaController(object):
         # Add bifrost nodes
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         biome_surfaces = self._get_biome_surfaces(biome_name)
-        path_value = ""
-        for surface in biome_surfaces:
-            path_value += surface + " "
+        layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
+        biome_surfaces_path_value = ""
+        layer_surfaces_path_value = ""
+        for biome_surface in biome_surfaces:
+            biome_surfaces_path_value += biome_surface + " "
 
-        port_options = "pathinfo={path=" + path_value + ";setOperation=+;active=true}"
+        for layer_surface in layer_surfaces:
+            layer_surfaces_path_value += layer_surface + " "
 
+        biome_surfaces_options = "pathinfo={path=" + biome_surfaces_path_value + ";setOperation=+;active=true}"
+        layer_surfaces_options = "pathinfo={path=" + layer_surfaces_path_value + ";setOperation=+;active=true}"
+
+        # Add biome surfaces inputs
         bifrost_utils.add_output_port(
             layer_graph_path,
             "/" + self._get_surfaces_inputs_node_name(),
             port_name=self._get_biome_surfaces_port_name(),
             output_type="array<Amino::Object>",
-            port_options=port_options
+            port_options=biome_surfaces_options
+        )
+        # Add layer surfaces inputs
+
+        bifrost_utils.add_output_port(
+            layer_graph_path,
+            "/" + self._get_surfaces_inputs_node_name(),
+            port_name=self._get_layer_surfaces_port_name(),
+            output_type="array<Amino::Object>",
+            port_options=layer_surfaces_options
         )
 
         bifrost_utils.connect_nodes(
@@ -1329,6 +1414,10 @@ class MayaController(object):
     def _get_biome_surfaces(self, biome_name):
         biome_path = self._get_biome_node_path(biome_name)
         return self._get_message_values_from_node(biome_path)
+
+    def _get_layer_surfaces(self, biome_name, layer_name):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        return self._get_message_values_from_node(layer_transform_path)
 
     def _get_asset_meshes(self, biome_name, layer_name, asset_name):
         asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
@@ -1947,6 +2036,7 @@ class MayaController(object):
         layer_data["scattering"] = self._get_layer_scattering_data(biome_name, layer_name)
         layer_data["transforms"] = self._get_layer_transforms_data(biome_name, layer_name)
         layer_data["mask"] = self._get_layer_mask_data(biome_name, layer_name)
+        layer_data["surfaces"] = self._get_layer_surfaces(biome_name, layer_name)
 
         return layer_data
 

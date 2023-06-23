@@ -679,19 +679,29 @@ class BiomesModel(object):
     def get_biome_surfaces_data(self, biome_name):
         return self.get_biome_data(biome_name)["surfaces"]
 
+    def get_layer_surfaces_data(self, biome_name, layer_name):
+        return self.get_layer_data(biome_name, layer_name)["surfaces"]
+
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["meshes"]
 
     def get_asset_display(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["display"]
+
     def add_biome_surface(self, biome_name, surface_name):
         self.get_biome_surfaces_data(biome_name).append(surface_name)
+
+    def add_layer_surface(self, biome_name, layer_name, surface_name):
+        self.get_layer_surfaces_data(biome_name, layer_name).append(surface_name)
 
     def add_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
         self.get_asset_data(biome_name, layer_name, asset_name)["meshes"].append(mesh_name)
 
     def remove_biome_surface(self, biome_name, surface_name):
         self.get_biome_surfaces_data(biome_name).remove(surface_name)
+
+    def remove_layer_surface(self, biome_name, layer_name, surface_name):
+        self.get_layer_surfaces_data(biome_name, layer_name).remove(surface_name)
 
     def remove_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
         self.get_asset_meshes(biome_name, layer_name, asset_name).remove(mesh_name)
@@ -770,6 +780,7 @@ class BiomesModel(object):
             "name": layer_name,
             "visible": True,
             "assets": {},
+            "surfaces": self.get_default_surfaces_data(),
             "scattering": self.get_default_scattering_data(),
             "transforms": self.get_default_transforms_data(),
             "mask": self.get_default_mask_data()
@@ -816,6 +827,9 @@ class BiomesModel(object):
             "spatial_gradient_cull": True,
             "spatial_gradient_scale": True,
         }
+
+    def get_default_surfaces_data(self):
+        return []
 
     def get_default_asset_arnold_data(self):
         return {

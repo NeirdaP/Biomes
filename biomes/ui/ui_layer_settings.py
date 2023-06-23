@@ -4,6 +4,7 @@ from biomes.ui.ui_assets_settings import AssetsSettings
 from biomes.ui.ui_scattering_settings import ScatteringSettings
 from biomes.ui.ui_transforms_settings import TransformsSettings
 from biomes.ui.ui_mask_settings import MaskSettings
+from biomes.ui.ui_surfaces_settings import SurfacesSettings
 
 
 class LayerSettings(QtWidgets.QTabWidget):
@@ -27,10 +28,13 @@ class LayerSettings(QtWidgets.QTabWidget):
 
         self.mask_settings = MaskSettings(self.controller, self.main_window)
 
+        self.surfaces_settings = SurfacesSettings(self.controller, self.main_window)
+
         self.addTab(self.assets_settings, "Assets")
         self.addTab(scattering_tab, "Scattering")
         self.addTab(transforms_tab, "Transforms")
         self.addTab(self.mask_settings, "Mask")
+        self.addTab(self.surfaces_settings, "Surfaces")
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()
@@ -46,6 +50,7 @@ class LayerSettings(QtWidgets.QTabWidget):
             self.scattering_settings,
             self.transforms_settings,
             self.mask_settings,
+            self.surfaces_settings
         ]:
             widget.update_view()
 
