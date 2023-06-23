@@ -805,6 +805,7 @@ class MayaController(object):
         self._set_layer_assets_data(biome_name, layer_name, layer_data["assets"].copy())
         self._set_layer_scattering_data(biome_name, layer_name, layer_data["scattering"])
         self._set_layer_transforms_data(biome_name, layer_name, layer_data["transforms"])
+        self._set_layer_mask_data(biome_name, layer_name, layer_data["mask"])
 
     def _set_layer_assets_data(self, biome_name, layer_name, assets_data):
         for asset_name, asset_data in assets_data.items():
@@ -836,6 +837,11 @@ class MayaController(object):
         self._set_layer_scale_enabled(biome_name, layer_name, scale_data["enabled"])
         self._set_layer_scale_min_uniform(biome_name, layer_name, scale_data["min_uniform"])
         self._set_layer_scale_max_uniform(biome_name, layer_name, scale_data["max_uniform"])
+
+    def _set_layer_mask_data(self, biome_name, layer_name, mask_data):
+        self._set_spatial_gradient(biome_name, layer_name, mask_data["spatial_gradient"])
+        self._set_spatial_gradient_cull(biome_name, layer_name, mask_data["spatial_gradient_cull"])
+        self._set_spatial_gradient_scale(biome_name, layer_name, mask_data["spatial_gradient_scale"])
 
     def _get_assets_group_path(self, biome_name, layer_name):
         layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
