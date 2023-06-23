@@ -531,6 +531,19 @@ class BiomesModel(object):
     def set_frustum_display(self, biome_name, layer_name, value):
         scattering_data = self.get_scattering_data(biome_name, layer_name)
         scattering_data["frustum_display"] = value
+
+    def set_spatial_gradient(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["spatial_gradient"] = value
+
+    def set_spatial_gradient_cull(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["spatial_gradient_cull"] = value
+
+    def set_spatial_gradient_scale(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["spatial_gradient_scale"] = value
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -631,6 +644,15 @@ class BiomesModel(object):
     def get_frustum_display(self, biome_name, layer_name):
         return self.get_scattering_data(biome_name, layer_name)["frustum_display"]
 
+    def get_spatial_gradient(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["spatial_gradient"]
+
+    def get_spatial_gradient_cull(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["spatial_gradient_cull"]
+
+    def get_spatial_gradient_scale(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["spatial_gradient_scale"]
+
     @staticmethod
     def make_name_unique(name, data):
         """
@@ -692,9 +714,16 @@ class BiomesModel(object):
     def get_scattering_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["scattering"]
 
+    def get_mask_data(self, biome_name, layer_name):
+        return self.get_layer_data(biome_name, layer_name)["mask"]
+
     def set_scattering_data(self, biome_name, layer_name, scattering_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["scattering"] = scattering_data
+
+    def set_mask_data(self, biome_name, layer_name, mask_data):
+        layer_data = self.get_layer_data(biome_name, layer_name)
+        layer_data["mask"] = mask_data
 
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["transforms"]
@@ -743,6 +772,7 @@ class BiomesModel(object):
             "assets": {},
             "scattering": self.get_default_scattering_data(),
             "transforms": self.get_default_transforms_data(),
+            "mask": self.get_default_mask_data()
         }
 
     def get_default_asset_data(self, asset_name):
@@ -778,6 +808,13 @@ class BiomesModel(object):
             "rotate": {"enabled": False, "min": (0, 0, 0), "max": (0, 0, 0)},
             "scale": {"enabled": False, "uniform": True, "min": (1, 1, 1),
                       "max": (1, 1, 1), "min_uniform": 1, "max_uniform": 1},
+        }
+
+    def get_default_mask_data(self):
+        return {
+            "spatial_gradient": False,
+            "spatial_gradient_cull": True,
+            "spatial_gradient_scale": True,
         }
 
     def get_default_asset_arnold_data(self):

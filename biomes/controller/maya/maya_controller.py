@@ -302,6 +302,9 @@ class MayaController(object):
     def get_transforms_data(self, biome_name, layer_name):
         return self.model.get_layer_transforms_data(biome_name, layer_name)
 
+    def get_mask_data(self, biome_name, layer_name):
+        return self.model.get_mask_data(biome_name, layer_name)
+
     def get_asset_arnold_data(self, biome_name, layer_name, asset_name):
         return self.model.get_asset_arnold_data(biome_name, layer_name, asset_name)
 
@@ -421,6 +424,31 @@ class MayaController(object):
     def set_display_frustum(self, biome_name, layer_name, value):
         self.model.set_frustum_display(biome_name, layer_name, value)
         self._set_frustum_display(biome_name, layer_name, value)
+
+    # MASK SETTINGS
+
+    def get_spatial_gradient(self, biome_name, layer_name):
+        return self.model.get_spatial_gradient(biome_name, layer_name)
+
+    def get_spatial_gradient_cull(self, biome_name, layer_name):
+        return self.model.get_spatial_gradient_cull(biome_name, layer_name)
+
+    def get_spatial_gradient_scale(self, biome_name, layer_name):
+        return self.model.get_spatial_gradient_scale(biome_name, layer_name)
+
+    def set_spatial_gradient(self, biome_name, layer_name, value):
+        self.model.set_spatial_gradient(biome_name, layer_name, value)
+        self._set_spatial_gradient(biome_name, layer_name, value)
+
+    def set_spatial_gradient_cull(self, biome_name, layer_name, value):
+        self.model.set_spatial_gradient_cull(biome_name, layer_name, value)
+        self._set_spatial_gradient_cull(biome_name, layer_name, value)
+
+    def set_spatial_gradient_scale(self, biome_name, layer_name, value):
+        self.model.set_spatial_gradient_scale(biome_name, layer_name, value)
+        self._set_spatial_gradient_scale(biome_name, layer_name, value)
+
+    # ASSET SETTINGS
 
     def set_assets_probability(self, biome_name, layer_name, asset_names, value):
         for asset_name in asset_names:
@@ -1085,6 +1113,47 @@ class MayaController(object):
         bifrost_utils.set_port_value(graph_path, "/frustum_display_on_off", "condition", self._bool_to_string(value))
 
     # ------------------------------
+    # MASK
+    # ------------------------------
+
+    def _set_spatial_gradient(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(graph_path, "/spatial_gradient_on_off", "value", self._bool_to_string(value))
+        self._toggle_spatial_gradient_visibility(biome_name, layer_name, value)
+
+    def _set_spatial_gradient_cull(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/spatial_gradient/spatial_gradient_cull_on_off",
+            "condition",
+            self._bool_to_string(value)
+        )
+
+    def _set_spatial_gradient_scale(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/spatial_gradient/spatial_gradient_scale_on_off",
+            "condition",
+            self._bool_to_string(value)
+        )
+
+    def _toggle_spatial_gradient_visibility(self, biome_name, layer_name, visible):
+        spatial_gradient_group_path = self._get_spatial_gradient_group_path(biome_name, layer_name)
+        cmds.setAttr("{}.v".format(spatial_gradient_group_path), visible)
+
+    def _get_spatial_gradient_group_path(self, biome_name, layer_name):
+
+        spatial_gradient_group = self._get_spatial_gradient_group_name()
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        return "{}|{}".format(layer_transform_path, spatial_gradient_group)
+
+    def _get_spatial_gradient_group_name(self):
+        return "spatial_gradient"
+
+
+    # ------------------------------
     # ASSET SETTINGS
     # ------------------------------
 
@@ -1432,6 +1501,15 @@ class MayaController(object):
 
         return transforms_data
 
+    def _get_layer_mask_data(self, biome_name, layer_name):
+        mask_data = self.model.get_default_mask_data()
+
+        mask_data["spatial_gradient"] = self._get_spatial_gradient(biome_name, layer_name)
+        mask_data["spatial_gradient_cull"] = self._get_spatial_gradient_cull(biome_name, layer_name)
+        mask_data["spatial_gradient_scale"] = self._get_spatial_gradient_scale(biome_name, layer_name)
+
+        return mask_data
+
     def _get_asset_path(self, biome_name, layer_name, asset_name):
         assets_group_path = self._get_assets_group_path(biome_name, layer_name)
         return "|".join((assets_group_path, asset_name))
@@ -1544,6 +1622,30 @@ class MayaController(object):
         y = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_y", "max")
         z = bifrost_utils.get_port_value(graph_path, "/randomize_point_scale_z", "max")
         return x, y, z
+
+    def _get_spatial_gradient(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/spatial_gradient_on_off",
+            "value")
+        )
+
+    def _get_spatial_gradient_cull(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/spatial_gradient/spatial_gradient_cull_on_off",
+            "condition")
+        )
+
+    def _get_spatial_gradient_scale(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/spatial_gradient/spatial_gradient_scale_on_off",
+            "condition")
+        )
 
     def _get_scatter_mode(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -1838,6 +1940,8 @@ class MayaController(object):
         layer_data["visible"] = self._get_layer_visibility(biome_name, layer_name)
         layer_data["scattering"] = self._get_layer_scattering_data(biome_name, layer_name)
         layer_data["transforms"] = self._get_layer_transforms_data(biome_name, layer_name)
+        layer_data["mask"] = self._get_layer_mask_data(biome_name, layer_name)
+
         return layer_data
 
     def _get_next_available_message_name(self, node):
