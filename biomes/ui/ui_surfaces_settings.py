@@ -1,11 +1,54 @@
 from qtpy import QtWidgets
 
 from biomes.ui.biomes_widgets import SettingsWidget
-from biomes.ui.ui_table import TableWithButtons
+from biomes.ui.ui_table import TableWithButtons, BaseButton, NameItem
 from biomes.utils import utils
 
 
-class LayerSurfaces(TableWithButtons):
+class SurfaceStateCheckbox(QtWidgets.QCheckBox):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+
+        self.setObjectName("SurfaceStateCheckbox")
+        self.toggled.connect(self._surface_state_changed)
+
+    def _surface_state_changed(self):
+        raise NotImplementedError
+
+
+class LayerSurfaceStateCheckBox(SurfaceStateCheckbox):
+
+    def _surface_state_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        surface_name = self.get_surface_name_from_state_check_box()
+
+
+class SurfacesTable(TableWithButtons):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, parent)
+        self.table.setColumnWidth(1, 20)
+
+    def remove_icon(self):
+        return utils.get_icon("remove_surface.png")
+
+    def add_icon(self):
+        return utils.get_icon("add_surface.png")
+
+    def add_tooltip(self):
+        return "Add Surface"
+
+    def remove_tooltip(self):
+        return "Remove Surface"
+
+    def row_items(self):
+        return [NameItem, SurfaceStateCheckbox]
+
+
+class LayerSurfaces(SurfacesTable):
 
     def _get_data(self):
         biome_name = self.main_window.get_current_biome()
@@ -21,18 +64,6 @@ class LayerSurfaces(TableWithButtons):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         self.controller.remove_layer_surfaces(biome_name, layer_name, names)
-
-    def remove_icon(self):
-        return utils.get_icon("remove_surface.png")
-
-    def add_icon(self):
-        return utils.get_icon("add_surface.png")
-
-    def add_tooltip(self):
-        return "Add Surface"
-
-    def remove_tooltip(self):
-        return "Remove Surface"
 
 
 class SurfacesSettings(SettingsWidget):

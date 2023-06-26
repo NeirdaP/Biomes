@@ -32,6 +32,29 @@ QCheckBox[objectName^="VisibilityCheckBox"]::indicator:Checked
         background-position: center;
     }
 
+QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator 
+    {
+        width: auto;
+        height: auto;
+    }
+    
+QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Unchecked
+    {
+        background-image: url(""" + utils.get_icon_path("minus.png") + """);
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        
+    }
+    
+QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Checked
+    {
+        background-image: url(""" + utils.get_icon_path("plus.png") + """);
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+    
 QSlider{
     margin: 2px;
 }

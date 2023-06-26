@@ -14,9 +14,13 @@ class TableWithButtons(QtWidgets.QWidget):
 
         self.layout().addWidget(self.table)
         self.layout().addWidget(self.buttons)
+        self.table.horizontalHeader().setSectionResizeMode(self.stretch_column_index(), QtWidgets.QHeaderView.Stretch)
 
     def get_selected_items(self):
         return self.table.get_selected_items()
+
+    def stretch_column_index(self):
+        return 0
 
     def remove(self):
         """
