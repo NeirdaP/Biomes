@@ -20,20 +20,20 @@ class LayerSettings(QtWidgets.QTabWidget):
         scattering_tab.setWidgetResizable(True)
         scattering_tab.setWidget(self.scattering_settings)
 
+        self.mask_settings = MaskSettings(self.controller, self.main_window)
+
         self.transforms_settings = TransformsSettings(self.controller, self.main_window)
         transforms_tab = QtWidgets.QScrollArea()
         transforms_tab.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         transforms_tab.setWidgetResizable(True)
         transforms_tab.setWidget(self.transforms_settings)
 
-        self.mask_settings = MaskSettings(self.controller, self.main_window)
-
         self.surfaces_settings = SurfacesSettings(self.controller, self.main_window)
 
         self.addTab(self.assets_settings, "Assets")
         self.addTab(scattering_tab, "Scattering")
-        self.addTab(transforms_tab, "Transforms")
         self.addTab(self.mask_settings, "Mask")
+        self.addTab(transforms_tab, "Transforms")
         self.addTab(self.surfaces_settings, "Surfaces")
 
     def update_view(self):

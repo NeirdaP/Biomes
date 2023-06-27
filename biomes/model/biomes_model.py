@@ -544,6 +544,46 @@ class BiomesModel(object):
         mask_data = self.get_mask_data(biome_name, layer_name)
         mask_data["spatial_gradient_scale"] = value
 
+    def set_noise_enabled(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["noise_enabled"] = value
+
+    def set_noise_display(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["noise_display"] = value
+
+    def set_magnitude(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["magnitude"] = value
+
+    def set_num_frequencies(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["num_frequencies"] = value
+
+    def set_frequency(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["frequency"] = value
+
+    def set_ratio(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["ratio"] = value
+
+    def set_frequency_ratio(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["frequency_ratio"] = value
+
+    def set_time(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["time"] = value
+
+    def set_time_ratio(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["time_ratio"] = value
+
+    def set_noise_seed(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["noise_seed"] = value
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -652,6 +692,36 @@ class BiomesModel(object):
 
     def get_spatial_gradient_scale(self, biome_name, layer_name):
         return self.get_mask_data(biome_name, layer_name)["spatial_gradient_scale"]
+
+    def get_noise_enabled(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["noise_enabled"]
+
+    def get_noise_display(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["noise_display"]
+
+    def get_magnitude(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["magnitude"]
+
+    def get_num_frequencies(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["num_frequencies"]
+
+    def get_frequency(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["frequency"]
+
+    def get_ratio(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["ratio"]
+
+    def get_frequency_ratio(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["frequency_ratio"]
+
+    def get_time(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["time"]
+
+    def get_time_ratio(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["time_ratio"]
+
+    def get_noise_seed(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["noise_seed"]
 
     @staticmethod
     def make_name_unique(name, data):
@@ -826,6 +896,16 @@ class BiomesModel(object):
             "spatial_gradient": False,
             "spatial_gradient_cull": True,
             "spatial_gradient_scale": True,
+            "noise_enabled": False,
+            "noise_display": False,
+            "magnitude": 1,
+            "num_frequencies": 3,
+            "frequency": 0.5,
+            "ratio": 0.5,
+            "frequency_ratio": 0.5,
+            "time": 0,
+            "time_ratio": 1.5,
+            "noise_seed": 0
         }
 
     def get_default_surfaces_data(self):

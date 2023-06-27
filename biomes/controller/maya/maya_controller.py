@@ -451,6 +451,36 @@ class MayaController(object):
     def get_spatial_gradient_scale(self, biome_name, layer_name):
         return self.model.get_spatial_gradient_scale(biome_name, layer_name)
 
+    def get_noise_enabled(self, biome_name, layer_name):
+        return self.model.get_noise_enabled(biome_name, layer_name)
+
+    def get_noise_display(self, biome_name, layer_name):
+        return self.model.get_noise_display(biome_name, layer_name)
+
+    def get_magnitude(self, biome_name, layer_name):
+        return self.model.get_magnitude(biome_name, layer_name)
+
+    def get_num_frequencies(self, biome_name, layer_name):
+        return self.model.get_num_frequencies(biome_name, layer_name)
+
+    def get_frequency(self, biome_name, layer_name):
+        return self.model.get_frequency(biome_name, layer_name)
+
+    def get_ratio(self, biome_name, layer_name):
+        return self.model.get_ratio(biome_name, layer_name)
+
+    def get_frequency_ratio(self, biome_name, layer_name):
+        return self.model.get_frequency_ratio(biome_name, layer_name)
+
+    def get_time(self, biome_name, layer_name):
+        return self.model.get_time(biome_name, layer_name)
+
+    def get_time_ratio(self, biome_name, layer_name):
+        return self.model.get_time_ratio(biome_name, layer_name)
+
+    def get_noise_seed(self, biome_name, layer_name):
+        return self.model.get_noise_seed(biome_name, layer_name)
+
     def set_spatial_gradient(self, biome_name, layer_name, value):
         self.model.set_spatial_gradient(biome_name, layer_name, value)
         self._set_spatial_gradient(biome_name, layer_name, value)
@@ -462,6 +492,46 @@ class MayaController(object):
     def set_spatial_gradient_scale(self, biome_name, layer_name, value):
         self.model.set_spatial_gradient_scale(biome_name, layer_name, value)
         self._set_spatial_gradient_scale(biome_name, layer_name, value)
+
+    def set_noise_enabled(self, biome_name, layer_name, value):
+        self.model.set_noise_enabled(biome_name, layer_name, value)
+        self._set_noise_enabled(biome_name, layer_name, value)
+
+    def set_noise_display(self, biome_name, layer_name, value):
+        self.model.set_noise_display(biome_name, layer_name, value)
+        self._set_noise_display(biome_name, layer_name, value)
+
+    def set_magnitude(self, biome_name, layer_name, value):
+        self.model.set_magnitude(biome_name, layer_name, value)
+        self._set_magnitude(biome_name, layer_name, value)
+
+    def set_num_frequencies(self, biome_name, layer_name, value):
+        self.model.set_num_frequencies(biome_name, layer_name, value)
+        self._set_num_frequencies(biome_name, layer_name, value)
+
+    def set_frequency(self, biome_name, layer_name, value):
+        self.model.set_frequency(biome_name, layer_name, value)
+        self._set_frequency(biome_name, layer_name, value)
+
+    def set_ratio(self, biome_name, layer_name, value):
+        self.model.set_ratio(biome_name, layer_name, value)
+        self._set_ratio(biome_name, layer_name, value)
+
+    def set_frequency_ratio(self, biome_name, layer_name, value):
+        self.model.set_frequency_ratio(biome_name, layer_name, value)
+        self._set_frequency_ratio(biome_name, layer_name, value)
+
+    def set_time(self, biome_name, layer_name, value):
+        self.model.set_time(biome_name, layer_name, value)
+        self._set_time(biome_name, layer_name, value)
+
+    def set_time_ratio(self, biome_name, layer_name, value):
+        self.model.set_time_ratio(biome_name, layer_name, value)
+        self._set_time_ratio(biome_name, layer_name, value)
+
+    def set_noise_seed(self, biome_name, layer_name, value):
+        self.model.set_noise_seed(biome_name, layer_name, value)
+        self._set_noise_seed(biome_name, layer_name, value)
 
     # ASSET SETTINGS
 
@@ -1230,6 +1300,96 @@ class MayaController(object):
             self._bool_to_string(value)
         )
 
+    def _set_noise_enabled(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise_on_off",
+            "condition",
+            self._bool_to_string(value)
+        )
+
+    def _set_noise_display(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise_display_on_off",
+            "condition",
+            self._bool_to_string(value)
+        )
+
+    def _set_magnitude(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "magnitude",
+            value
+        )
+
+    def _set_num_frequencies(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "num_frequencies",
+            value
+        )
+
+    def _set_frequency(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "frequency",
+            value
+        )
+
+    def _set_ratio(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "ratio",
+            value
+        )
+
+    def _set_frequency_ratio(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "frequency_ratio",
+            value
+        )
+
+    def _set_time(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "time",
+            value
+        )
+
+    def _set_time_ratio(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "time_ratio",
+            value
+        )
+
+    def _set_noise_seed(self, biome_name, layer_name, value):
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_utils.set_port_value(
+            graph_path,
+            "/noise/fractal_noise",
+            "seed",
+            value
+        )
+
     def _toggle_spatial_gradient_visibility(self, biome_name, layer_name, visible):
         spatial_gradient_group_path = self._get_spatial_gradient_group_path(biome_name, layer_name)
         cmds.setAttr("{}.v".format(spatial_gradient_group_path), visible)
@@ -1602,6 +1762,16 @@ class MayaController(object):
         mask_data["spatial_gradient"] = self._get_spatial_gradient(biome_name, layer_name)
         mask_data["spatial_gradient_cull"] = self._get_spatial_gradient_cull(biome_name, layer_name)
         mask_data["spatial_gradient_scale"] = self._get_spatial_gradient_scale(biome_name, layer_name)
+        mask_data["noise_enabled"] = self._get_noise_enabled(biome_name, layer_name)
+        mask_data["noise_display"] = self._get_noise_display(biome_name, layer_name)
+        mask_data["magnitude"] = self._get_magnitude(biome_name, layer_name)
+        mask_data["num_frequencies"] = self._get_num_frequencies(biome_name, layer_name)
+        mask_data["frequency"] = self._get_frequency(biome_name, layer_name)
+        mask_data["ratio"] = self._get_ratio(biome_name, layer_name)
+        mask_data["frequency_ratio"] = self._get_frequency_ratio(biome_name, layer_name)
+        mask_data["time"] = self._get_time(biome_name, layer_name)
+        mask_data["time_ratio"] = self._get_time_ratio(biome_name, layer_name)
+        mask_data["noise_seed"] = self._get_noise_seed(biome_name, layer_name)
 
         return mask_data
 
@@ -1740,6 +1910,86 @@ class MayaController(object):
             layer_graph_path,
             "/spatial_gradient/spatial_gradient_scale_on_off",
             "condition")
+        )
+
+    def _get_noise_enabled(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise_on_off",
+            "condition")
+        )
+
+    def _get_noise_display(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return self._string_to_bool(bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise_display_on_off",
+            "condition"
+        ))
+
+    def _get_magnitude(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "magnitude"
+        )
+
+    def _get_num_frequencies(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "num_frequencies"
+        )
+
+    def _get_frequency(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "frequency"
+        )
+
+    def _get_ratio(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "ratio"
+        )
+
+    def _get_frequency_ratio(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "frequency_ratio"
+        )
+
+    def _get_time(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "time"
+        )
+
+    def _get_time_ratio(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "time_ratio"
+        )
+
+    def _get_noise_seed(self, biome_name, layer_name):
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        return bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/noise/fractal_noise",
+            "seed"
         )
 
     def _get_scatter_mode(self, biome_name, layer_name):
