@@ -1,6 +1,11 @@
 from qtpy import QtWidgets
 
 from biomes.ui.biomes_widgets import SettingsWidget
+from biomes.ui.ui_table import TableWithButtons
+
+
+class TexturesTable(TableWithButtons):
+    pass
 
 
 class MaskSettings(SettingsWidget):
@@ -9,11 +14,11 @@ class MaskSettings(SettingsWidget):
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        self.spatial_gradient_group = self.add_group("Spatial Gradient", checkable=True)
+        self.spatial_gradient_check_box, self.spatial_gradient_group = self.add_collapsible_group("Spatial Gradient", checkable=True)
         self.spatial_gradient_cull = self.spatial_gradient_group.add_check_box("Cull")
         self.spatial_gradient_scale = self.spatial_gradient_group.add_check_box("Scale")
 
-        self.noise_group = self.add_group("Noise", checkable=True)
+        self.noise_check_box, self.noise_group = self.add_collapsible_group("Noise", checkable=True)
         self.noise_display = self.noise_group.add_check_box("Noise Display")
         self.magnitude = self.noise_group.add_float("Magnitude")
         self.num_frequencies = self.noise_group.add_float("Num Frequencies")
@@ -24,7 +29,11 @@ class MaskSettings(SettingsWidget):
         self.time_ratio = self.noise_group.add_float("Time Ratio")
         self.seed = self.noise_group.add_float("Seed")
 
-        self.noise_group.toggled.connect(self._noise_changed)
+        self.textures_check_box, self.textures_group = self.add_collapsible_group("Textures", checkable=True)
+        self.textures_table = TexturesTable(self.controller, self.main_window)
+        self.textures_group.layout().addWidget(self.textures_table)
+
+        self.noise_check_box.toggled.connect(self._noise_changed)
         self.noise_display.toggled.connect(self._noise_display_changed)
         self.magnitude.editingFinished.connect(self._magnitude_changed)
         self.num_frequencies.editingFinished.connect(self._num_frequencies_changed)
@@ -35,15 +44,15 @@ class MaskSettings(SettingsWidget):
         self.time_ratio.editingFinished.connect(self._time_ratio_changed)
         self.seed.editingFinished.connect(self._seed_changed)
 
-        self.spatial_gradient_group.toggled.connect(self._spatial_gradient_changed)
+        self.spatial_gradient_check_box.toggled.connect(self._spatial_gradient_changed)
         self.spatial_gradient_cull.toggled.connect(self._spatial_gradient_cull_changed)
         self.spatial_gradient_scale.toggled.connect(self._spatial_gradient_scale_changed)
 
     def set_data(self, mask_data):
-        self.spatial_gradient_group.setChecked(mask_data["spatial_gradient"])
+        self.spatial_gradient_check_box.setChecked(mask_data["spatial_gradient"])
         self.spatial_gradient_cull.setChecked(mask_data["spatial_gradient_cull"])
         self.spatial_gradient_scale.setChecked(mask_data["spatial_gradient_scale"])
-        self.noise_group.setChecked(mask_data["noise_enabled"])
+        self.noise_check_box.setChecked(mask_data["noise_enabled"])
         self.noise_display.setChecked(mask_data["noise_display"])
         self.magnitude.setText(mask_data["magnitude"])
         self.num_frequencies.setText(mask_data["num_frequencies"])
@@ -63,7 +72,7 @@ class MaskSettings(SettingsWidget):
     def _spatial_gradient_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
-        value = self.spatial_gradient_group.isChecked()
+        value = self.spatial_gradient_check_box.isChecked()
 
         if value == self.controller.get_spatial_gradient(biome_name, layer_name):
             return
@@ -95,7 +104,7 @@ class MaskSettings(SettingsWidget):
     def _noise_changed(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
-        value = self.noise_group.isChecked()
+        value = self.noise_check_box.isChecked()
         if value == self.controller.get_noise_enabled(biome_name, layer_name):
             return
 

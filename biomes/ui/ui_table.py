@@ -1,5 +1,6 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
+from biomes.utils import utils
 from biomes.ui.biomes_widgets import BaseConfirmDialog, BaseButton, TableWidget, NameItem
 
 
@@ -49,7 +50,7 @@ class TableWithButtons(QtWidgets.QWidget):
         :rtype: QtGui.QIcon
         :return: icon
         """
-        return QtGui.QIcon()
+        return utils.get_icon("minus.png")
 
     def remove_dialogue_title(self):
         return "Remove"
@@ -60,7 +61,7 @@ class TableWithButtons(QtWidgets.QWidget):
         :rtype: QtGui.QIcon
         :return: icon
         """
-        return QtGui.QIcon()
+        return utils.get_icon("plus.png")
 
     def add_tooltip(self):
         return "Add"

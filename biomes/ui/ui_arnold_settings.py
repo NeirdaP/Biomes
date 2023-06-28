@@ -8,7 +8,7 @@ class ArnoldSettings(SettingsWidget):
     """
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
-        subdivision_group = self.add_group("Subdivision")
+        check_box, subdivision_group = self.add_collapsible_group("Subdivision")
         subdivision_group.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.type = subdivision_group.add_combo_box("Type")
         self.iterations = subdivision_group.add_float("Iterations", multiplier=1, decimals=0)
@@ -19,7 +19,7 @@ class ArnoldSettings(SettingsWidget):
         self.uv_smoothing = subdivision_group.add_combo_box("Uv Smoothing")
         self.smooth_derivs = subdivision_group.add_check_box("Smooth Derivs")
 
-        displacement_group = self.add_group("Displacement")
+        check_box, displacement_group = self.add_collapsible_group("Displacement")
         self.padding = displacement_group.add_float("Padding")
         self.height = displacement_group.add_float("Height")
         self.zero_value = displacement_group.add_float("Zero Value")
@@ -32,7 +32,7 @@ class ArnoldSettings(SettingsWidget):
             decimals=0
         )
 
-        normals_group = self.add_group("Normals")
+        check_box, normals_group = self.add_collapsible_group("Normals")
         normals_group.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.smoothing = normals_group.add_check_box("Smoothing")
 

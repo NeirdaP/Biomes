@@ -650,6 +650,16 @@ class WidgetToolsMixin(object):
 
         return group
 
+    def add_collapsible_group(self, name, checkable=False):
+        collapsible_group = CollapsibleWidget(name, checkable)
+        content_widget = collapsible_group.content_widget
+        check_box = None
+        if checkable:
+            check_box = collapsible_group.header_widget.check_box
+        self.layout().addWidget(collapsible_group)
+
+        return check_box, content_widget
+
     def make_field_label(self, label):
         label = QtWidgets.QLabel(label)
         label.setAlignment(QtCore.Qt.AlignCenter | QtCore.Qt.AlignRight)
@@ -759,10 +769,125 @@ class WidgetToolsMixin(object):
                 label.hide()
 
 
+class Header(QtWidgets.QWidget):
+    """
+    Header class for collapsible group
+    """
+
+    def __init__(self, name, content_widget, checkable=False):
+        """
+        :param str name: name of header
+        :param QtWidgets.QWidget content_widget: widget that will be collapsed
+        :param bool checkable: If true, adds a checkbox to the header
+        """
+        super(Header, self).__init__()
+        self.content = content_widget
+        self.expand_ico = QtGui.QPixmap(":teDownArrow.png")
+        self.collapse_ico = QtGui.QPixmap(":teRightArrow.png")
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        self._check_box = None
+        if checkable:
+            self._check_box = QtWidgets.QCheckBox()
+        stacked = QtWidgets.QStackedLayout(self)
+        stacked.setStackingMode(QtWidgets.QStackedLayout.StackAll)
+        background = QtWidgets.QLabel()
+        background.setStyleSheet("QLabel{ background-color: rgb(93, 93, 93); border-radius:2px}")
+
+        widget = QtWidgets.QWidget()
+        layout = QtWidgets.QHBoxLayout(widget)
+
+        self.icon = QtWidgets.QLabel()
+        self.icon.setPixmap(self.expand_ico)
+        if checkable:
+            layout.addWidget(self._check_box)
+        layout.addWidget(self.icon)
+        layout.setContentsMargins(11, 0, 11, 0)
+
+        font = QtGui.QFont()
+        font.setBold(True)
+        label = QtWidgets.QLabel(name)
+        label.setFont(font)
+
+        layout.addWidget(label)
+        layout.addItem(QtWidgets.QSpacerItem(0, 0, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding))
+
+        stacked.addWidget(widget)
+        stacked.addWidget(background)
+        background.setMinimumHeight(layout.sizeHint().height() * 1.5)
+
+    @property
+    def check_box(self):
+        return self._check_box
+
+    def mousePressEvent(self, *args):
+        """
+        Handle mouse events, call the function to toggle groups
+        """
+        self.expand() if not self.content.isVisible() else self.collapse()
+
+    def expand(self):
+        self.content.setVisible(True)
+        self.icon.setPixmap(self.expand_ico)
+
+    def collapse(self):
+        self.content.setVisible(False)
+        self.icon.setPixmap(self.collapse_ico)
+
+    def is_expanded(self):
+        return self.content.isVisible()
+
+
+class CollapsibleWidget(QtWidgets.QWidget):
+    """
+    Class for creating a collapsible group similar to how it is implemented in Maya
+    """
+    def __init__(self, name, checkable, color_background=False):
+        """
+        Container Class Constructor to initialize the object
+        :param str name: Name for the header
+        :param bool color_background: if true, colors the background lighter like in maya
+        """
+        super(CollapsibleWidget, self).__init__()
+        self.setObjectName(name)
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self._content_widget = CollapsibleContent()
+        self._content_widget.setLayout(QtWidgets.QFormLayout())
+        if color_background:
+            self._content_widget.setStyleSheet(".QWidget{background-color: rgb(73, 73, 73); "
+                                               "margin-left: 2px; margin-right: 2px}")
+        self._header_widget = Header(name, self._content_widget, checkable)
+        layout.addWidget(self._header_widget)
+        layout.addWidget(self._content_widget)
+        self.setLayout(layout)
+
+        # assign header methods to instance attributes so they can be called outside of this class
+        self.collapse = self._header_widget.collapse
+        self.expand = self._header_widget.expand
+        self.toggle = self._header_widget.mousePressEvent
+        self.is_expanded = self._header_widget.is_expanded
+
+        settings = QtCore.QSettings("Supamonks", "Biomes")
+        expanded = settings.value("Biomes/{}/expanded".format(self.objectName()))
+        if expanded:
+            self.expand()
+        else:
+            self.collapse()
+
+    @property
+    def content_widget(self):
+        return self._content_widget
+
+    @property
+    def header_widget(self):
+        return self._header_widget
+
 class SettingsGroup(QtWidgets.QGroupBox, WidgetToolsMixin):
-    def __init__(self, name, parent=None):
-        super().__init__(name, parent)
-        self.setLayout(QtWidgets.QFormLayout())
+    pass
+
+
+class CollapsibleContent(QtWidgets.QWidget, WidgetToolsMixin):
+    pass
 
 
 class SettingsWidget(QtWidgets.QWidget, WidgetToolsMixin):

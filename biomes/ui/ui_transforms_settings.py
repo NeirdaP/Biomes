@@ -6,13 +6,13 @@ class TransformsSettings(SettingsWidget):
 
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
-        self.translate_group = self.add_group("Translate", checkable=True)
+        self.translate_check_box, self.translate_group = self.add_collapsible_group("Translate", checkable=True)
         self.translate_min = self.translate_group.add_vector_3("Min")
         self.translate_max = self.translate_group.add_vector_3("Max")
-        self.rotate_group = self.add_group("Rotate", checkable=True)
+        self.rotate_check_box, self.rotate_group = self.add_collapsible_group("Rotate", checkable=True)
         self.rotate_min = self.rotate_group.add_vector_3("Min")
         self.rotate_max = self.rotate_group.add_vector_3("Max")
-        self.scale_group = self.add_group("Scale", checkable=True)
+        self.scale_check_box, self.scale_group = self.add_collapsible_group("Scale", checkable=True)
         self.scale_uniform = self.scale_group.add_check_box("Uniform")
         self.scale_min_uniform = self.scale_group.add_float("Min")
         self.scale_max_uniform = self.scale_group.add_float("Max")
@@ -21,15 +21,15 @@ class TransformsSettings(SettingsWidget):
         self.set_widget_row_visibility(self.scale_min_uniform, False, parent=self.scale_group)
         self.set_widget_row_visibility(self.scale_max_uniform, False, parent=self.scale_group)
 
-        self.translate_group.toggled.connect(self._translate_enabled_changed)
+        self.translate_check_box.toggled.connect(self._translate_enabled_changed)
         self.translate_min.value_changed.connect(self._translate_min_changed)
         self.translate_max.value_changed.connect(self._translate_max_changed)
 
-        self.rotate_group.toggled.connect(self._rotate_enabled_changed)
+        self.rotate_check_box.toggled.connect(self._rotate_enabled_changed)
         self.rotate_min.value_changed.connect(self._rotate_min_changed)
         self.rotate_max.value_changed.connect(self._rotate_max_changed)
 
-        self.scale_group.toggled.connect(self._scale_enabled_changed)
+        self.scale_check_box.toggled.connect(self._scale_enabled_changed)
         self.scale_uniform.toggled.connect(self._scale_uniformed_changed)
         self.scale_min_uniform.editingFinished.connect(self._scale_min_uniform_changed)
         self.scale_max_uniform.editingFinished.connect(self._scale_max_uniform_changed)
@@ -55,15 +55,15 @@ class TransformsSettings(SettingsWidget):
         rotate_data = transforms_data["rotate"]
         scale_data = transforms_data["scale"]
 
-        self.translate_group.setChecked(translate_data["enabled"])
+        self.translate_check_box.setChecked(translate_data["enabled"])
         self.translate_min.set_vector(translate_data["min"])
         self.translate_max.set_vector(translate_data["max"])
 
-        self.rotate_group.setChecked(rotate_data["enabled"])
+        self.rotate_check_box.setChecked(rotate_data["enabled"])
         self.rotate_min.set_vector(rotate_data["min"])
         self.rotate_max.set_vector(rotate_data["max"])
 
-        self.scale_group.setChecked(scale_data["enabled"])
+        self.scale_check_box.setChecked(scale_data["enabled"])
         self.scale_uniform.setChecked(scale_data["uniform"])
         self.scale_min.set_vector(scale_data["min"])
         self.scale_max.set_vector(scale_data["max"])
@@ -74,12 +74,12 @@ class TransformsSettings(SettingsWidget):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         data = self.controller.get_layer_translate_enabled(biome_name, layer_name)
-        if self.translate_group.isChecked() == data:
+        if self.translate_check_box.isChecked() == data:
             return
         self.controller.set_layer_translate_enabled(
             biome_name,
             layer_name,
-            self.translate_group.isChecked()
+            self.translate_check_box.isChecked()
         )
 
     def _translate_min_changed(self):
@@ -112,13 +112,13 @@ class TransformsSettings(SettingsWidget):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         data = self.controller.get_layer_rotate_enabled(biome_name, layer_name)
-        if self.rotate_group.isChecked() == data:
+        if self.rotate_check_box.isChecked() == data:
             return
 
         self.controller.set_layer_rotate_enabled(
             biome_name,
             layer_name,
-            self.rotate_group.isChecked()
+            self.rotate_check_box.isChecked()
         )
 
     def _rotate_min_changed(self):
@@ -151,13 +151,13 @@ class TransformsSettings(SettingsWidget):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         data = self.controller.get_layer_scale_enabled(biome_name, layer_name)
-        if self.scale_group.isChecked() == data:
+        if self.scale_check_box.isChecked() == data:
             return
 
         self.controller.set_layer_scale_enabled(
             biome_name,
             layer_name,
-            self.scale_group.isChecked()
+            self.scale_check_box.isChecked()
         )
 
     def _scale_uniformed_changed(self):

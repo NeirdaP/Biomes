@@ -10,31 +10,28 @@ from biomes.ui.ui_surfaces_settings import SurfacesSettings
 class LayerSettings(QtWidgets.QTabWidget):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(parent)
+
         self.controller = controller
         self.main_window = main_window
+
         self.assets_settings = AssetsSettings(self.controller, self.main_window)
-
         self.scattering_settings = ScatteringSettings(self.controller, self.main_window)
-        scattering_tab = QtWidgets.QScrollArea()
-        scattering_tab.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        scattering_tab.setWidgetResizable(True)
-        scattering_tab.setWidget(self.scattering_settings)
-
         self.mask_settings = MaskSettings(self.controller, self.main_window)
-
         self.transforms_settings = TransformsSettings(self.controller, self.main_window)
-        transforms_tab = QtWidgets.QScrollArea()
-        transforms_tab.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        transforms_tab.setWidgetResizable(True)
-        transforms_tab.setWidget(self.transforms_settings)
-
         self.surfaces_settings = SurfacesSettings(self.controller, self.main_window)
 
-        self.addTab(self.assets_settings, "Assets")
-        self.addTab(scattering_tab, "Scattering")
-        self.addTab(self.mask_settings, "Mask")
-        self.addTab(transforms_tab, "Transforms")
-        self.addTab(self.surfaces_settings, "Surfaces")
+        self.addTab(self.make_scroll_widget(self.assets_settings), "Assets")
+        self.addTab(self.make_scroll_widget(self.scattering_settings), "Scattering")
+        self.addTab(self.make_scroll_widget(self.mask_settings), "Mask")
+        self.addTab(self.make_scroll_widget(self.transforms_settings), "Transforms")
+        self.addTab(self.make_scroll_widget(self.surfaces_settings), "Surfaces")
+
+    def make_scroll_widget(self, widget):
+        scroll_widget = QtWidgets.QScrollArea()
+        scroll_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        scroll_widget.setWidgetResizable(True)
+        scroll_widget.setWidget(widget)
+        return scroll_widget
 
     def update_view(self):
         current_biome = self.main_window.get_current_biome()
