@@ -829,10 +829,14 @@ class Header(QtWidgets.QWidget):
         self.expand() if not self.content.isVisible() else self.collapse()
 
     def expand(self):
+        settings = QtCore.QSettings("Supamonks", "Biomes")
+        settings.setValue("Biomes/{}/expanded".format(self.label.text()), 1)
         self.content.setVisible(True)
         self.icon.setPixmap(self.expand_ico)
 
     def collapse(self):
+        settings = QtCore.QSettings("Supamonks", "Biomes")
+        settings.setValue("Biomes/{}/expanded".format(self.label.text()), 0)
         self.content.setVisible(False)
         self.icon.setPixmap(self.collapse_ico)
 
@@ -855,7 +859,6 @@ class CollapsibleWidget(QtWidgets.QWidget):
         :param bool color_background: if true, colors the background lighter like in maya
         """
         super(CollapsibleWidget, self).__init__()
-        self.setObjectName(name)
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         self._content_widget = CollapsibleContent()
@@ -876,7 +879,7 @@ class CollapsibleWidget(QtWidgets.QWidget):
         self.is_expanded = self._header_widget.is_expanded
 
         settings = QtCore.QSettings("Supamonks", "Biomes")
-        expanded = settings.value("Biomes/{}/expanded".format(self.objectName()))
+        expanded = settings.value("Biomes/{}/expanded".format(name))
         if expanded:
             self.expand()
         else:
@@ -889,6 +892,7 @@ class CollapsibleWidget(QtWidgets.QWidget):
     @property
     def header_widget(self):
         return self._header_widget
+
 
 class SettingsGroup(QtWidgets.QGroupBox, WidgetToolsMixin):
     pass
