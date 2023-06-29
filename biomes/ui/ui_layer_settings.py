@@ -5,6 +5,7 @@ from biomes.ui.ui_scattering_settings import ScatteringSettings
 from biomes.ui.ui_transforms_settings import TransformsSettings
 from biomes.ui.ui_mask_settings import MaskSettings
 from biomes.ui.ui_surfaces_settings import SurfacesSettings
+from biomes.utils import utils
 
 
 class LayerSettings(QtWidgets.QTabWidget):
@@ -20,11 +21,28 @@ class LayerSettings(QtWidgets.QTabWidget):
         self.transforms_settings = TransformsSettings(self.controller, self.main_window)
         self.surfaces_settings = SurfacesSettings(self.controller, self.main_window)
 
-        self.addTab(self.make_scroll_widget(self.assets_settings), "Assets")
-        self.addTab(self.make_scroll_widget(self.scattering_settings), "Scattering")
-        self.addTab(self.make_scroll_widget(self.mask_settings), "Mask")
-        self.addTab(self.make_scroll_widget(self.transforms_settings), "Transforms")
-        self.addTab(self.make_scroll_widget(self.surfaces_settings), "Surfaces")
+        assets_tab_index = self.addTab(
+            self.make_scroll_widget(self.assets_settings), utils.get_icon("asset.png"), ""
+        )
+        scattering_tab_index = self.addTab(
+            self.make_scroll_widget(self.scattering_settings), utils.get_icon("scattering.png"), ""
+        )
+        mask_tab_index = self.addTab(
+            self.make_scroll_widget(self.mask_settings), utils.get_icon("mask.png"), ""
+        )
+        transforms_tab_index = self.addTab(
+            self.make_scroll_widget(self.transforms_settings), utils.get_icon("transforms.png"), ""
+        )
+        surface_tab_index = self.addTab(
+            self.make_scroll_widget(self.surfaces_settings), utils.get_icon("surface.png"), ""
+        )
+
+        self.setTabToolTip(assets_tab_index, "Assets")
+        self.setTabToolTip(scattering_tab_index, "Scattering")
+        self.setTabToolTip(mask_tab_index, "Mask")
+        self.setTabToolTip(transforms_tab_index, "Transforms")
+        self.setTabToolTip(surface_tab_index, "Surfaces")
+
 
     def make_scroll_widget(self, widget):
         scroll_widget = QtWidgets.QScrollArea()

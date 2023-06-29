@@ -9,6 +9,22 @@ DARK_COLOR = PALETTE.dark().color().name()
 SLIDER_COLOR = "#237482"
 BIOMES_CSS = """
 
+QTabBar::tab:selected{
+    background-color: #444444;
+}
+
+QTabBar::tab
+    {
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+        padding: 2px;
+        background-color: #373737;
+        width: 50px;
+        padding-left: 17px;
+        padding-right: -15px;
+        border: 2px solid #313131;
+        border-bottom-color: #444444;
+    }
 QCheckBox[objectName^="VisibilityCheckBox"]::indicator 
     {
         width: auto;

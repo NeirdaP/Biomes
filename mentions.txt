@@ -5,3 +5,7 @@
 	- toempong
 	- Trinh Ho
 	- kmg design
+	- Smashicons
+	- Xinh Studio
+
+- pngfind
