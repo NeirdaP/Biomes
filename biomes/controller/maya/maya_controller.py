@@ -1200,7 +1200,7 @@ class MayaController(object):
 
     def _set_cull_overlapping(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        bifrost_utils.set_port_value(graph_path, "/scatter_points", "max_number", self._string_to_bool(value))
+        bifrost_utils.set_port_value(graph_path, "/scatter_points", "cull_overlapping", self._bool_to_string(value))
 
     def _set_overlapping_radius(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
