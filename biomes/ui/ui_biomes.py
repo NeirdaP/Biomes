@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import BaseInputDialog, BaseButton
-from biomes.ui.ui_table import TableWithButtons
+from biomes.ui.ui_surfaces_settings import BiomeSurfaces
 from biomes.utils import utils
 
 
@@ -157,33 +157,6 @@ class BiomesComboBox(QtWidgets.QComboBox):
         self.main_window.update_biome_settings_view()
         self.main_window.set_add_layer_button_enabled(True)
         self.main_window.set_biome_settings_button_enabled(True)
-
-
-class BiomeSurfaces(TableWithButtons):
-
-    def _get_data(self):
-        biome_name = self.main_window.get_current_biome()
-        return self.controller.get_biome_surfaces_data(biome_name)
-
-    def _add(self):
-        biome_name = self.main_window.get_current_biome()
-        self.controller.add_biome_surfaces(biome_name)
-
-    def _remove(self, names):
-        biome_name = self.main_window.get_current_biome()
-        self.controller.remove_biome_surfaces(biome_name, names)
-
-    def remove_icon(self):
-        return utils.get_icon("remove_surface.png")
-
-    def add_icon(self):
-        return utils.get_icon("add_surface.png")
-
-    def add_tooltip(self):
-        return "Add Surface"
-
-    def remove_tooltip(self):
-        return "Remove Surface"
 
 
 class BiomeSettings(QtWidgets.QDialog):

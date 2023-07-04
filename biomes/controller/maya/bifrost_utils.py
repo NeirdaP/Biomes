@@ -313,7 +313,7 @@ def connect_ports(graph_path, source_port, destination_port, create=True):
         port_name = ".".join(destination_port.split(".")[1:])
         destination_node = destination_port.split(".")[0]
         if is_compound(graph_path, destination_node):
-            add_compound_input_port(graph_path, destination_node, port_name)
+            add_input_port(graph_path, destination_node, port_name)
         else:
             add_input_port(graph_path, destination_node, port_name)
         try:

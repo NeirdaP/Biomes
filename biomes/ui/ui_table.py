@@ -179,13 +179,14 @@ class Table(TableWidget):
         self.horizontalHeader().hide()
 
     def set_data(self, data):
-        for name in data:
-            self._add(name)
+        self.clear()
+        for row_data in data:
+            self._add(row_data)
 
     def get_selected_items(self):
         return [item.text() for item in self.selectedItems()]
 
-    def _add(self, name):
+    def _add(self, row_data):
         """
         Adds a row with given name
         Only affects view
@@ -197,7 +198,7 @@ class Table(TableWidget):
         self.insertRow(row)
         for column, item in enumerate(self.widget.row_items()):
             if issubclass(item, QtWidgets.QTableWidgetItem):
-                name_item = item(self.widget.controller, self.widget.main_window, name)
+                name_item = item(self.widget.controller, self.widget.main_window, row_data[column])
                 try:
                     name_item.setFlags(self.widget.items_flags()[column])
                 except IndexError:
@@ -206,7 +207,10 @@ class Table(TableWidget):
                 self.setItem(row, column, name_item)
 
             elif issubclass(item, QtWidgets.QWidget):
-                self.setCellWidget(row, column, item(self.widget.controller, self.widget.main_window))
+                self.setCellWidget(
+                    row,
+                    column,
+                    item(self.widget.controller, self.widget.main_window, row_data[column], parent=self))
 
         return row
 

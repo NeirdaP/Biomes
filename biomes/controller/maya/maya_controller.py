@@ -49,25 +49,30 @@ class MayaController(object):
         biome_data = self.model.get_default_biome_data()
         surfaces_shapes = self.get_selected_meshes()
         surfaces_transforms = [cmds.listRelatives(shape, p=True, f=True)[0] for shape in surfaces_shapes]
-        biome_data["surfaces"] = surfaces_transforms
+        for transform in surfaces_transforms:
+            surface_data = self.model.get_default_surface_data()
+            surface_data["type"] = "additive"
+            biome_data["surfaces"][transform] = surface_data
         self.model.add_biome(biome_name, biome_data)
         self._add_biome(biome_name)
         self.add_layer(biome_name, default_layer_name)
 
-    def add_biome_surfaces(self, biome_name):
+    def add_biome_additive_surfaces(self, biome_name):
         meshes = self.get_selected_meshes()
         transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
 
         for transform_path in transforms:
-            self.model.add_biome_surface(biome_name, transform_path)
-        self._add_biome_surfaces(biome_name, meshes)
+            surface_data = self.model.get_default_surface_data()
+            self.model.add_biome_surface(biome_name, transform_path, surface_data)
+        self._add_biome_additive_surfaces(biome_name, meshes)
 
-    def add_layer_surfaces(self, biome_name, layer_name):
+    def add_layer_additive_surfaces(self, biome_name, layer_name):
         meshes = self.get_selected_meshes()
         transforms = [cmds.listRelatives(mesh, p=True, f=True)[0] for mesh in meshes]
         for transform_path in transforms:
-            self.model.add_layer_surface(biome_name, layer_name, transform_path)
-        self._add_layer_surfaces(biome_name, layer_name, meshes)
+            surface_data = self.model.get_default_surface_data()
+            self.model.add_layer_surface(biome_name, layer_name, transform_path, surface_data)
+        self._add_layer_additive_surfaces(biome_name, layer_name, meshes)
 
     def add_asset_meshes(self, biome_name, layer_name, asset_name):
         meshes = self.get_selected_meshes()
@@ -392,6 +397,22 @@ class MayaController(object):
     def get_layer_scale_max(self, biome_name, layer_name):
         return self.model.get_layer_scale_max(biome_name, layer_name)
 
+    def set_biome_surface_additive(self, biome_name, surface_name):
+        self.model.set_biome_surface_additive(biome_name, surface_name)
+        self._set_biome_surface_additive(biome_name, surface_name)
+
+    def set_biome_surface_subtractive(self, biome_name, surface_name):
+        self.model.set_biome_surface_subtractive(biome_name, surface_name)
+        self._set_biome_surface_subtractive(biome_name, surface_name)
+
+    def set_layer_surface_additive(self, biome_name, layer_name, surface_name):
+        self.model.set_layer_surface_additive(biome_name, layer_name, surface_name)
+        self._set_layer_surface_additive(biome_name, layer_name, surface_name)
+
+    def set_layer_surface_subtractive(self, biome_name, layer_name, surface_name):
+        self.model.set_layer_surface_subtractive(biome_name, layer_name, surface_name)
+        self._set_layer_surface_subtractive(biome_name, layer_name, surface_name)
+
     def set_scatter_mode(self, biome_name, layer_name, index):
         self.model.set_scatter_mode(biome_name, layer_name, index)
         self._set_scatter_mode(biome_name, layer_name, index)
@@ -679,7 +700,7 @@ class MayaController(object):
             layers_transforms_path = self._get_layers_transforms_paths_for_biome(biome_transform_path)
 
             biome_data = self.model.get_default_biome_data()
-            biome_data["surfaces"] = self._get_biome_surfaces(biome_name)
+            biome_data["surfaces"] = self._get_biome_surfaces_data(biome_name)
             for layer_transform_path in layers_transforms_path:
                 layer_name = self._get_object_name_from_path(layer_transform_path)
                 layer_data = self._get_layer_data(biome_name, layer_name)
@@ -723,35 +744,95 @@ class MayaController(object):
             name="{}_{}".format(biome_name, biomes_node.BiomesNode.TYPE_NAME),
             parent=biome_transform_dag_path
         )
-        self._add_biome_surfaces(biome_name, selected_meshes)
+        # Add surfaces groups
+        cmds.group(name=self._get_additive_surfaces_group_name(), em=True, parent=biome_transform_dag_path)
+        cmds.group(name=self._get_subtractive_surfaces_group_name(), em=True, parent=biome_transform_dag_path)
+
+        # Add Layers group
         cmds.group(name=self._get_layers_group_name(biome_name), parent=biome_transform_dag_path, em=True)
 
-    def _add_biome_surfaces(self, biome_name, surfaces_paths):
-        biome_node = self._get_biome_node_path(biome_name)
-        for surface_path in surfaces_paths:
-            message_attribute_name = self._get_next_available_message_name(biome_node)
-            cmds.addAttr(
-                biome_node,
-                ln=message_attribute_name,
-                at="message")
-            cmds.connectAttr("{}.message".format(surface_path), "{}.{}".format(biome_node, message_attribute_name))
-        biome_surfaces = self._get_biome_surfaces(biome_name)
-        self._set_biome_surfaces(biome_name, biome_surfaces)
+        # Add surfaces to biome
+        self._add_biome_additive_surfaces(biome_name, selected_meshes)
 
-    def _add_layer_surfaces(self, biome_name, layer_name, surfaces_paths):
-        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+    def _add_biome_additive_surfaces(self, biome_name, surfaces_paths):
+        biome_additive_surfaces_group_path = self._get_biome_additive_surfaces_group_path(biome_name)
         for surface_path in surfaces_paths:
-            message_attribute_name = self._get_next_available_message_name(layer_transform_path)
+            message_attribute_name = self._get_next_available_message_name(biome_additive_surfaces_group_path)
             cmds.addAttr(
-                layer_transform_path,
+                biome_additive_surfaces_group_path,
                 ln=message_attribute_name,
                 at="message")
             cmds.connectAttr(
                 "{}.message".format(surface_path),
-                "{}.{}".format(layer_transform_path, message_attribute_name)
+                "{}.{}".format(biome_additive_surfaces_group_path, message_attribute_name)
             )
-        layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
-        self._set_layer_surfaces(biome_name, layer_name, layer_surfaces)
+
+        biome_additive_surfaces = self._get_biome_additive_surfaces(biome_name)
+        self._set_biome_additive_surfaces(biome_name, biome_additive_surfaces)
+
+    def _add_biome_subtractive_surfaces(self, biome_name, surfaces_paths):
+        biome_subtractive_surfaces_group_path = self._get_biome_subtractive_surfaces_group_path(biome_name)
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_next_available_message_name(biome_subtractive_surfaces_group_path)
+            cmds.addAttr(
+                biome_subtractive_surfaces_group_path,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr(
+                "{}.message".format(surface_path),
+                "{}.{}".format(biome_subtractive_surfaces_group_path, message_attribute_name)
+            )
+
+        biome_subtractive_surfaces = self._get_biome_subtractive_surfaces(biome_name)
+        self._set_biome_subtractive_surfaces(biome_name, biome_subtractive_surfaces)
+
+    def _add_layer_additive_surfaces(self, biome_name, layer_name, surfaces_paths):
+        layer_additive_surfaces_path = self._get_layer_additive_surfaces_group_path(biome_name, layer_name)
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_next_available_message_name(layer_additive_surfaces_path)
+            cmds.addAttr(
+                layer_additive_surfaces_path,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr(
+                "{}.message".format(surface_path),
+                "{}.{}".format(layer_additive_surfaces_path, message_attribute_name)
+            )
+
+        additive_layer_surfaces = self._get_layer_additive_surfaces(biome_name, layer_name)
+        self._set_layer_additive_surfaces(biome_name, layer_name, additive_layer_surfaces)
+
+    def _add_layer_subtractive_surfaces(self, biome_name, layer_name, surfaces_paths):
+        layer_subtractive_surfaces_path = self._get_layer_subtractive_surfaces_group_path(biome_name, layer_name)
+        for surface_path in surfaces_paths:
+            message_attribute_name = self._get_next_available_message_name(layer_subtractive_surfaces_path)
+            cmds.addAttr(
+                layer_subtractive_surfaces_path,
+                ln=message_attribute_name,
+                at="message")
+            cmds.connectAttr(
+                "{}.message".format(surface_path),
+                "{}.{}".format(layer_subtractive_surfaces_path, message_attribute_name)
+            )
+
+        subtractive_layer_surfaces = self._get_layer_subtractive_surfaces(biome_name, layer_name)
+        self._set_layer_subtractive_surfaces(biome_name, layer_name, subtractive_layer_surfaces)
+
+    def _set_biome_surface_additive(self, biome_name, surface_name):
+        self._remove_biome_surfaces(biome_name, [surface_name])
+        self._add_biome_additive_surfaces(biome_name, [surface_name])
+
+    def _set_biome_surface_subtractive(self, biome_name, surface_name):
+        self._remove_biome_surfaces(biome_name, [surface_name])
+        self._add_biome_subtractive_surfaces(biome_name, [surface_name])
+
+    def _set_layer_surface_additive(self, biome_name, layer_name, surface_name):
+        self._remove_layer_surfaces(biome_name, layer_name, [surface_name])
+        self._add_layer_additive_surfaces(biome_name, layer_name, [surface_name])
+
+    def _set_layer_surface_subtractive(self, biome_name, layer_name, surface_name):
+        self._remove_layer_surfaces(biome_name, layer_name, [surface_name])
+        self._add_layer_subtractive_surfaces(biome_name, layer_name, [surface_name])
 
     def _add_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
         asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
@@ -769,24 +850,53 @@ class MayaController(object):
         self._set_asset_meshes(biome_name, layer_name, asset_name, asset_meshes)
 
     def _remove_biome_surfaces(self, biome_name, surfaces_paths):
-        biome_node = self._get_biome_node_path(biome_name)
+        additive_surfaces_path = self._get_biome_additive_surfaces_group_path(biome_name)
+        subtractive_surfaces_path = self._get_biome_subtractive_surfaces_group_path(biome_name)
+        surfaces_groups = []
+        for surface in surfaces_paths:
+            for group in (additive_surfaces_path, subtractive_surfaces_path):
+                value = self._get_message_attribute_from_value(group, surface)
+                if value:
+                    surfaces_groups.append(group)
 
-        for surface_path in surfaces_paths:
-            message_attribute_name = self._get_message_attribute_from_value(biome_node, surface_path)
+        for surface_path, surfaces_group_path in zip(surfaces_paths, surfaces_groups):
+
+            message_attribute_name = self._get_message_attribute_from_value(surfaces_group_path, surface_path)
             if message_attribute_name:
-                cmds.deleteAttr("{}.{}".format(biome_node, message_attribute_name))
-        remaining_biome_surfaces = self._get_biome_surfaces(biome_name)
-        self._set_biome_surfaces(biome_name, remaining_biome_surfaces)
+                cmds.deleteAttr("{}.{}".format(surfaces_group_path, message_attribute_name))
+
+        if additive_surfaces_path in surfaces_groups:
+            remaining_additive_biome_surfaces = self._get_biome_additive_surfaces(biome_name)
+            self._set_biome_additive_surfaces(biome_name, remaining_additive_biome_surfaces)
+
+        if subtractive_surfaces_path in surfaces_groups:
+            print("SET SUBTRACT")
+            remaining_subtractive_biome_surfaces = self._get_biome_subtractive_surfaces(biome_name)
+            self._set_biome_subtractive_surfaces(biome_name, remaining_subtractive_biome_surfaces)
 
     def _remove_layer_surfaces(self, biome_name, layer_name, surfaces_paths):
-        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        additive_surfaces_path = self._get_layer_additive_surfaces_group_path(biome_name, layer_name)
+        subtractive_surfaces_path = self._get_layer_subtractive_surfaces_group_path(biome_name, layer_name)
+        surfaces_groups = []
+        for surface in surfaces_paths:
+            for group in (additive_surfaces_path, subtractive_surfaces_path):
+                value = self._get_message_attribute_from_value(group, surface)
+                if value:
+                    surfaces_groups.append(group)
 
-        for surface_path in surfaces_paths:
-            message_attribute_name = self._get_message_attribute_from_value(layer_transform_path, surface_path)
+        for surface_path, surfaces_group_path in zip(surfaces_paths, surfaces_groups):
+
+            message_attribute_name = self._get_message_attribute_from_value(surfaces_group_path, surface_path)
             if message_attribute_name:
-                cmds.deleteAttr("{}.{}".format(layer_transform_path, message_attribute_name))
-        remaining_layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
-        self._set_layer_surfaces(biome_name, layer_name, remaining_layer_surfaces)
+                cmds.deleteAttr("{}.{}".format(surfaces_group_path, message_attribute_name))
+
+        if additive_surfaces_path in surfaces_groups:
+            remaining_additive_layer_surfaces = self._get_layer_additive_surfaces(biome_name, layer_name)
+            self._set_layer_additive_surfaces(biome_name, layer_name, remaining_additive_layer_surfaces)
+
+        if subtractive_surfaces_path in surfaces_groups:
+            remaining_subtractive_layer_surfaces = self._get_layer_subtractive_surfaces(biome_name, layer_name)
+            self._set_layer_subtractive_surfaces(biome_name, layer_name, remaining_subtractive_layer_surfaces)
 
     def _remove_asset_meshes(self, biome_name, layer_name, asset_name, meshes_paths):
         asset_node = self._get_asset_path(biome_name, layer_name, asset_name)
@@ -797,59 +907,144 @@ class MayaController(object):
         remaining_asset_meshes = self._get_asset_meshes(biome_name, layer_name, asset_name)
         self._set_asset_meshes(biome_name, layer_name, asset_name, remaining_asset_meshes)
 
-    def _set_biome_surfaces(self, biome_name, surfaces):
+    def _set_biome_surfaces(
+            self,
+            biome_name,
+            surfaces,
+            surfaces_inputs_node_name,
+            surfaces_array_node_name,
+            surfaces_port_name
+    ):
         for layer_graph_path in self._get_layers_graphs_paths_for_biome(biome_name):
+            print("SET BIOME SURFACES")
+            print(surfaces)
+            print(surfaces_inputs_node_name)
+            print(surfaces_array_node_name)
+            print(surfaces_port_name)
             surfaces_str = " ".join(surfaces)
+            print(surfaces_str + 'end')
             try:
-                bifrost_utils.remove_compound_port(layer_graph_path, self._get_biome_surfaces_port_name())
+                bifrost_utils.remove_compound_port(layer_graph_path, surfaces_port_name)
             except RuntimeError:
                 # Port does not exist (the case when the biome has no surfaces)
                 pass
-            bifrost_utils.add_output_port(
-                layer_graph_path,
-                "/" + self._get_surfaces_inputs_node_name(),
-                self._get_biome_surfaces_port_name(),
-                default_value=surfaces_str
-            )
             if not surfaces:
                 return
 
-            source_port = "/{}.{}".format(
-                self._get_surfaces_inputs_node_name(),
-                self._get_biome_surfaces_port_name()
+            bifrost_utils.add_output_port(
+                layer_graph_path,
+                surfaces_inputs_node_name,
+                surfaces_port_name,
+                default_value=surfaces_str
             )
-            destination_port = "/{}.{}".format(
-                self._get_surfaces_array_node_name(),
-                self._get_biome_surfaces_port_name()
+
+            source_port = "{}.{}".format(
+                surfaces_inputs_node_name,
+                surfaces_port_name
+            )
+            destination_port = "{}.{}".format(
+                surfaces_array_node_name,
+                surfaces_port_name
             )
             bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
 
-    def _set_layer_surfaces(self, biome_name, layer_name, surfaces):
+    def _set_biome_additive_surfaces(self, biome_name, surfaces):
+        import traceback
+        print("SET ADD")
+        print(traceback.print_stack())
+        self._set_biome_surfaces(
+            biome_name,
+            surfaces,
+            "/" + self._get_additive_surfaces_inputs_node_name(),
+            "/" + self._get_additive_surfaces_array_node_name(),
+            self._get_biome_additive_surfaces_port_name()
+        )
+
+    def _set_biome_subtractive_surfaces(self, biome_name, surfaces):
+        print("SET SUB")
+        self._set_biome_surfaces(
+            biome_name,
+            surfaces,
+            "/" + self._get_subtractive_surfaces_inputs_node_name(),
+            "/" + self._get_subtractive_surfaces_array_node_name(),
+            self._get_biome_subtractive_surfaces_port_name()
+        )
+
+    def _set_biome_additive_surfaces_for_layer(self, biome_name, layer_name, surfaces):
+        self._set_layer_surfaces(
+            biome_name,
+            layer_name,
+            surfaces,
+            "/" + self._get_additive_surfaces_inputs_node_name(),
+            "/" + self._get_additive_surfaces_array_node_name(),
+            self._get_biome_additive_surfaces_port_name()
+        )
+
+    def _set_biome_subtractive_surfaces_for_layer(self, biome_name, layer_name, surfaces):
+        self._set_layer_surfaces(
+            biome_name,
+            layer_name,
+            surfaces,
+            "/" + self._get_subtractive_surfaces_inputs_node_name(),
+            "/" + self._get_subtractive_surfaces_array_node_name(),
+            self._get_biome_subtractive_surfaces_port_name()
+        )
+
+    def _set_layer_surfaces(
+            self,
+            biome_name,
+            layer_name,
+            surfaces,
+            surfaces_inputs_node_name,
+            surfaces_array_node_name,
+            surfaces_port_name
+    ):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         surfaces_str = " ".join(surfaces)
         try:
-            bifrost_utils.remove_compound_port(layer_graph_path, self._get_layer_surfaces_port_name())
+            bifrost_utils.remove_compound_port(layer_graph_path, surfaces_port_name)
         except RuntimeError:
             # Port does not exist (the case when the layer has no surfaces)
             pass
         bifrost_utils.add_output_port(
             layer_graph_path,
-            "/" + self._get_surfaces_inputs_node_name(),
-            self._get_layer_surfaces_port_name(),
+            surfaces_inputs_node_name,
+            surfaces_port_name,
             default_value=surfaces_str
         )
         if not surfaces:
             return
 
-        source_port = "/{}.{}".format(
-            self._get_surfaces_inputs_node_name(),
-            self._get_layer_surfaces_port_name()
+        source_port = "{}.{}".format(
+            surfaces_inputs_node_name,
+            surfaces_port_name
         )
-        destination_port = "/{}.{}".format(
-            self._get_surfaces_array_node_name(),
-            self._get_layer_surfaces_port_name()
+        destination_port = "{}.{}".format(
+            surfaces_array_node_name,
+            surfaces_port_name
         )
         bifrost_utils.connect_ports(layer_graph_path, source_port, destination_port)
+
+    def _set_layer_additive_surfaces(self, biome_name, layer_name, surfaces):
+        self._set_layer_surfaces(
+            biome_name,
+            layer_name,
+            surfaces,
+            "/" + self._get_additive_surfaces_inputs_node_name(),
+            "/" + self._get_additive_surfaces_array_node_name(),
+            self._get_layer_additive_surfaces_port_name()
+        )
+
+    def _set_layer_subtractive_surfaces(self, biome_name, layer_name, surfaces):
+        self._set_layer_surfaces(
+            biome_name,
+            layer_name,
+            surfaces,
+            "/" + self._get_subtractive_surfaces_inputs_node_name(),
+            "/" + self._get_subtractive_surfaces_array_node_name(),
+            self._get_layer_subtractive_surfaces_port_name()
+        )
+
     def _set_asset_meshes(self, biome_name, layer_name, asset_name, meshes):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         asset_compound_name = self._get_asset_compound_name(asset_name)
@@ -877,17 +1072,29 @@ class MayaController(object):
                 "{}.input".format("/" + asset_compound_name), create=False
             )
 
-    def _get_surfaces_inputs_node_name(self):
-        return "surfaces_inputs"
+    def _get_additive_surfaces_inputs_node_name(self):
+        return "additive_surfaces_inputs"
 
-    def _get_biome_surfaces_port_name(self):
-        return "biome_surfaces"
+    def _get_subtractive_surfaces_inputs_node_name(self):
+        return "subtractive_surfaces_inputs"
 
-    def _get_layer_surfaces_port_name(self):
-        return "layer_surfaces"
+    def _get_biome_additive_surfaces_port_name(self):
+        return "biome_additive_surfaces"
 
-    def _get_surfaces_array_node_name(self):
-        return "surfaces_array"
+    def _get_biome_subtractive_surfaces_port_name(self):
+        return "biome_subtractive_surfaces"
+
+    def _get_layer_additive_surfaces_port_name(self):
+        return "layer_additive_surfaces"
+
+    def _get_layer_subtractive_surfaces_port_name(self):
+        return "layer_subtractive_surfaces"
+
+    def _get_additive_surfaces_array_node_name(self):
+        return "additive_surfaces_array"
+
+    def _get_subtractive_surfaces_array_node_name(self):
+        return "subtractive_surfaces_array"
 
     def _add_layer(self, biome_name, layer_data):
         """
@@ -908,48 +1115,130 @@ class MayaController(object):
 
         # Add assets group
         assets_group_path = self._get_assets_group_path(biome_name, layer_name)
-        parent = "|".join(assets_group_path.split("|")[:-1])
-        group_name = self._get_assets_group_name()
-        cmds.group(name=group_name, parent=parent, em=True)
+        asset_group_parent = "|".join(assets_group_path.split("|")[:-1])
+        asset_group_name = self._get_assets_group_name()
+        cmds.group(name=asset_group_name, parent=asset_group_parent, em=True)
+
+        # Add surfaces groups
+        add_surfaces_group_path = self._get_layer_additive_surfaces_group_path(biome_name, layer_name)
+        subtract_surfaces_group_path = self._get_layer_subtractive_surfaces_group_path(biome_name, layer_name)
+        add_parent = "|".join(add_surfaces_group_path.split("|")[:-1])
+        subtract_parent = "|".join(subtract_surfaces_group_path.split("|")[:-1])
+        add_surface_group_name = self._get_additive_surfaces_group_name()
+        subtract_surface_group_name = self._get_subtractive_surfaces_group_name()
+        cmds.group(name=add_surface_group_name, parent=add_parent, em=True)
+        cmds.group(name=subtract_surface_group_name, parent=subtract_parent, em=True)
 
         # Add bifrost nodes
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
-        biome_surfaces = self._get_biome_surfaces(biome_name)
-        layer_surfaces = self._get_layer_surfaces(biome_name, layer_name)
-        biome_surfaces_path_value = ""
-        layer_surfaces_path_value = ""
-        for biome_surface in biome_surfaces:
-            biome_surfaces_path_value += biome_surface + " "
+        biome_additive_surfaces = self._get_biome_additive_surfaces(biome_name)
+        biome_subtractive_surfaces = self._get_biome_subtractive_surfaces(biome_name)
+        layer_additive_surfaces = self._get_layer_additive_surfaces(biome_name, layer_name)
+        layer_subtractive_surfaces = self._get_layer_subtractive_surfaces(biome_name, layer_name)
+        all_surfaces = [
+            [
+                biome_additive_surfaces,
+                biome_subtractive_surfaces
+            ],
+            [
+                layer_additive_surfaces,
+                layer_subtractive_surfaces
+            ]
+        ]
+        all_surfaces_input_nodes = [
+            [
+                self._get_additive_surfaces_inputs_node_name(),
+                self._get_subtractive_surfaces_inputs_node_name()
+            ],
+            [
+                self._get_additive_surfaces_inputs_node_name(),
+                self._get_subtractive_surfaces_inputs_node_name()
+            ]
+        ]
+        all_surfaces_port_names = [
+            [
+                self._get_biome_additive_surfaces_port_name(),
+                self._get_biome_subtractive_surfaces_port_name(),
+            ],
+            [
+                self._get_layer_additive_surfaces_port_name(),
+                self._get_layer_subtractive_surfaces_port_name()
+            ]
+        ]
+        for surfaces_lists, surfaces_input_nodes, surfaces_port_names in zip(
+            all_surfaces,
+            all_surfaces_input_nodes,
+            all_surfaces_port_names
+        ):
+            for surfaces, surfaces_input_node, surfaces_port_name in zip(
+                surfaces_lists,
+                surfaces_input_nodes,
+                surfaces_port_names
+            ):
+                surfaces_path_value = ""
+                for surface in surfaces:
+                    surfaces_path_value += surface + " "
 
-        for layer_surface in layer_surfaces:
-            layer_surfaces_path_value += layer_surface + " "
+                surfaces_options = "pathinfo={path=" + surfaces_path_value + ";setOperation=+;active=true}"
 
-        biome_surfaces_options = "pathinfo={path=" + biome_surfaces_path_value + ";setOperation=+;active=true}"
-        layer_surfaces_options = "pathinfo={path=" + layer_surfaces_path_value + ";setOperation=+;active=true}"
+                bifrost_utils.add_output_port(
+                    layer_graph_path,
+                    "/" + surfaces_input_node,
+                    port_name=surfaces_port_name,
+                    output_type="array<Amino::Object>",
+                    port_options=surfaces_options
+                )
+        # biome_additive_surfaces_path_value = ""
+        # biome_subtractive_surfaces_path_value = ""
+        # layer_additive_surfaces_path_value = ""
+        # layer_subtractive_surfaces_path_value = ""
+        #
+        # for biome_surface in biome_additive_surfaces:
+        #     biome_additive_surfaces_path_value += biome_surface + " "
+        #
+        # for layer_surface in layer_additive_surfaces:
+        #     layer_additive_surfaces_path_value += layer_surface + " "
+        #
+        # biome_surfaces_options = "pathinfo={path=" + biome_additive_surfaces_path_value + ";setOperation=+;active=true}"
+        # layer_surfaces_options = "pathinfo={path=" + layer_additive_surfaces_path_value + ";setOperation=+;active=true}"
+        #
+        # # Add biome surfaces inputs
+        # bifrost_utils.add_output_port(
+        #     layer_graph_path,
+        #     "/" + self._get_additive_surfaces_inputs_node_name(),
+        #     port_name=self._get_biome_additive_surfaces_port_name(),
+        #     output_type="array<Amino::Object>",
+        #     port_options=biome_surfaces_options
+        # )
+        # bifrost_utils.add_output_port(
+        #     layer_graph_path,
+        #     "/" + self._get_subtractive_surfaces_inputs_node_name(),
+        #     port_name=self._get_biome_subtractive_surfaces_port_name(),
+        #     output_type="array<Amino::Object>",
+        #     port_options=biome_surfaces_options
+        # )
+        #
+        # # Add layer surfaces inputs
+        # bifrost_utils.add_output_port(
+        #     layer_graph_path,
+        #     "/" + self._get_additive_surfaces_inputs_node_name(),
+        #     port_name=self._get_layer_additive_surfaces_port_name(),
+        #     output_type="array<Amino::Object>",
+        #     port_options=layer_surfaces_options
+        # )
 
-        # Add biome surfaces inputs
-        bifrost_utils.add_output_port(
-            layer_graph_path,
-            "/" + self._get_surfaces_inputs_node_name(),
-            port_name=self._get_biome_surfaces_port_name(),
-            output_type="array<Amino::Object>",
-            port_options=biome_surfaces_options
-        )
-        # Add layer surfaces inputs
+        # bifrost_utils.connect_nodes(
+        #     layer_graph_path,
+        #     self._get_additive_surfaces_inputs_node_name(),
+        #     self._get_additive_surfaces_array_node_name()
+        # )
+        #
+        # bifrost_utils.connect_nodes(
+        #     layer_graph_path,
+        #     self._get_subtractive_surfaces_inputs_node_name(),
+        #     self._get_subtractive_surfaces_array_node_name()
+        # )
 
-        bifrost_utils.add_output_port(
-            layer_graph_path,
-            "/" + self._get_surfaces_inputs_node_name(),
-            port_name=self._get_layer_surfaces_port_name(),
-            output_type="array<Amino::Object>",
-            port_options=layer_surfaces_options
-        )
-
-        bifrost_utils.connect_nodes(
-            layer_graph_path,
-            self._get_surfaces_inputs_node_name(),
-            self._get_surfaces_array_node_name()
-        )
         cmds.delete(temp_group_unique_path)
         self._set_layer_data(biome_name, layer_data.copy())
 
@@ -957,10 +1246,43 @@ class MayaController(object):
 
     def _set_layer_data(self, biome_name, layer_data):
         layer_name = layer_data["name"]
+        biome_data = self.model.get_biome_data(biome_name)
+        self._set_layer_biome_surfaces_data(biome_name, layer_name, biome_data["surfaces"])
+        self._set_layer_surfaces_data(biome_name, layer_name, layer_data["surfaces"])
         self._set_layer_assets_data(biome_name, layer_name, layer_data["assets"].copy())
         self._set_layer_scattering_data(biome_name, layer_name, layer_data["scattering"])
         self._set_layer_transforms_data(biome_name, layer_name, layer_data["transforms"])
         self._set_layer_mask_data(biome_name, layer_name, layer_data["mask"])
+
+    def _set_layer_surfaces_data(self, biome_name, layer_name, surfaces_data):
+        additive_surfaces = []
+        subtractive_surfaces = []
+        for surface_name, surface_data in surfaces_data.items():
+            surface_type = surfaces_data["type"]
+            if surface_type == "additive":
+                additive_surfaces.append(surface_name)
+            else:
+                subtractive_surfaces.append(surface_name)
+
+        if additive_surfaces:
+            self._set_layer_additive_surfaces(biome_name, layer_name, additive_surfaces)
+        if subtractive_surfaces:
+            self._set_layer_subtractive_surfaces(biome_name, layer_name, subtractive_surfaces)
+
+    def _set_layer_biome_surfaces_data(self, biome_name, layer_name, surfaces_data):
+        additive_surfaces = []
+        subtractive_surfaces = []
+        for surface_name, surface_data in surfaces_data.items():
+            surface_type = surface_data["type"]
+            if surface_type == "additive":
+                additive_surfaces.append(surface_name)
+            else:
+                subtractive_surfaces.append(surface_name)
+
+        if additive_surfaces:
+            self._set_biome_additive_surfaces_for_layer(biome_name, layer_name, additive_surfaces)
+        if subtractive_surfaces:
+            self._set_biome_subtractive_surfaces_for_layer(biome_name, layer_name, subtractive_surfaces)
 
     def _set_layer_assets_data(self, biome_name, layer_name, assets_data):
         for asset_name, asset_data in assets_data.items():
@@ -1002,8 +1324,30 @@ class MayaController(object):
         layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
         return "|".join((layer_transform_path, self._get_assets_group_name()))
 
+    def _get_layer_additive_surfaces_group_path(self, biome_name, layer_name):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        return "|".join((layer_transform_path, self._get_additive_surfaces_group_name()))
+
+    def _get_layer_subtractive_surfaces_group_path(self, biome_name, layer_name):
+        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
+        return "|".join((layer_transform_path, self._get_subtractive_surfaces_group_name()))
+
+    def _get_biome_additive_surfaces_group_path(self, biome_name):
+        biome_transform_path = self._get_biome_transform_path(biome_name)
+        return "|".join((biome_transform_path, self._get_additive_surfaces_group_name()))
+
+    def _get_biome_subtractive_surfaces_group_path(self, biome_name):
+        biome_transform_path = self._get_biome_transform_path(biome_name)
+        return "|".join((biome_transform_path, self._get_subtractive_surfaces_group_name()))
+
     def _get_assets_group_name(self):
         return "assets"
+
+    def _get_additive_surfaces_group_name(self):
+        return "additive_surfaces"
+
+    def _get_subtractive_surfaces_group_name(self):
+        return "subtractive_surfaces"
 
     def _add_asset(self, biome_name, layer_name, asset_data):
         asset_name = asset_data["name"]
@@ -1572,12 +1916,27 @@ class MayaController(object):
         return cmds.vnnNode(graph_path, asset_compound, listConnectedNodes=True, connectedTo=asset_compound_port)[0]
 
     def _get_biome_surfaces(self, biome_name):
-        biome_path = self._get_biome_node_path(biome_name)
-        return self._get_message_values_from_node(biome_path)
+        return self._get_biome_additive_surfaces(biome_name) + self._get_biome_subtractive_surfaces(biome_name)
+
+    def _get_biome_additive_surfaces(self, biome_name):
+        additive_surfaces_transform_path = self._get_biome_additive_surfaces_group_path(biome_name)
+        return self._get_message_values_from_node(additive_surfaces_transform_path)
+
+    def _get_biome_subtractive_surfaces(self, biome_name):
+        subtractive_surfaces_transform_path = self._get_biome_subtractive_surfaces_group_path(biome_name)
+        return self._get_message_values_from_node(subtractive_surfaces_transform_path)
 
     def _get_layer_surfaces(self, biome_name, layer_name):
-        layer_transform_path = self._get_layer_transform_path(biome_name, layer_name)
-        return self._get_message_values_from_node(layer_transform_path)
+        return self._get_layer_additive_surfaces(biome_name, layer_name) + \
+            self._get_layer_subtractive_surfaces(biome_name, layer_name)
+
+    def _get_layer_additive_surfaces(self, biome_name, layer_name):
+        additive_transform_path = self._get_layer_additive_surfaces_group_path(biome_name, layer_name)
+        return self._get_message_values_from_node(additive_transform_path)
+
+    def _get_layer_subtractive_surfaces(self, biome_name, layer_name):
+        subtractive_transform_path = self._get_layer_subtractive_surfaces_group_path(biome_name, layer_name)
+        return self._get_message_values_from_node(subtractive_transform_path)
 
     def _get_asset_meshes(self, biome_name, layer_name, asset_name):
         asset_path = self._get_asset_path(biome_name, layer_name, asset_name)
@@ -2259,6 +2618,53 @@ class MayaController(object):
                 value
             )
 
+    def _get_biome_surfaces_data(self, biome_name):
+        """
+        Gets the surfaces data of given biome
+        :param str biome_name: name of biome
+        :return: surfaces data
+        :rtype: dict
+        """
+        additive_surfaces = self._get_biome_additive_surfaces(biome_name)
+        subtractive_surfaces = self._get_biome_subtractive_surfaces(biome_name)
+
+        surfaces_data = self.model.get_default_surfaces_data()
+        for additive_surface in additive_surfaces:
+            surface_data = self.model.get_default_surface_data()
+            surface_data["type"] = "additive"
+            surfaces_data[additive_surface] = surface_data
+
+        for subtractive_surface in subtractive_surfaces:
+            surface_data = self.model.get_default_surface_data()
+            surface_data["type"] = "subtractive"
+            surfaces_data[subtractive_surface] = surface_data
+
+        return surfaces_data
+
+    def _get_layer_surfaces_data(self, biome_name, layer_name):
+        """
+        Gets the surfaces data of given layer
+        :param str biome_name: name of biome
+        :param str layer_name: name of layer
+        :return: surfaces data
+        :rtype: dict
+        """
+        additive_surfaces = self._get_layer_additive_surfaces(biome_name, layer_name)
+        subtractive_surfaces = self._get_layer_subtractive_surfaces(biome_name, layer_name)
+
+        surfaces_data = self.model.get_default_surfaces_data()
+        for additive_surface in additive_surfaces:
+            surface_data = self.model.get_default_surface_data()
+            surface_data["type"] = "additive"
+            surfaces_data[additive_surface] = surface_data
+
+        for subtractive_surface in subtractive_surfaces:
+            surface_data = self.model.get_default_surface_data()
+            surface_data["type"] = "subtractive"
+            surfaces_data[subtractive_surface] = surface_data
+
+        return surfaces_data
+
     def _get_assets_data(self, biome_name, layer_name):
         """
         Gets the assets data from the given layer
@@ -2286,7 +2692,7 @@ class MayaController(object):
         layer_data["scattering"] = self._get_layer_scattering_data(biome_name, layer_name)
         layer_data["transforms"] = self._get_layer_transforms_data(biome_name, layer_name)
         layer_data["mask"] = self._get_layer_mask_data(biome_name, layer_name)
-        layer_data["surfaces"] = self._get_layer_surfaces(biome_name, layer_name)
+        layer_data["surfaces"] = self._get_layer_surfaces_data(biome_name, layer_name)
 
         return layer_data
 
@@ -2306,6 +2712,9 @@ class MayaController(object):
 
     def _get_message_attribute_from_value(self, node_path, value):
         attributes = cmds.listAttr(node_path, userDefined=True)
+        if not attributes:
+            return
+
         for attribute in attributes:
             if self._get_connected_object_from_message(node_path, attribute) == value:
                 return attribute

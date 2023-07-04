@@ -141,12 +141,4 @@ class MainWindow(QtWidgets.QWidget):
         self.update_biomes_view()
         self.update_enabled_buttons()
 
-    def closeEvent(self, event):
-        print("PROUT !")
-
-        settings = QtCore.QSettings("Supamonks", "Biomes")
-        for widget in self.children():
-            print(widget)
-        #settings.setValue("Biomes/{}/expanded".format(self.objectName()), self.is_expanded())
-        super().closeEvent(event)
 

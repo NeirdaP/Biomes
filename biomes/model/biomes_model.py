@@ -749,8 +749,14 @@ class BiomesModel(object):
     def get_biome_surfaces_data(self, biome_name):
         return self.get_biome_data(biome_name)["surfaces"]
 
+    def get_biome_surface_data(self, biome_name, surface_name):
+        return self.get_biome_surfaces_data(biome_name)[surface_name]
+
     def get_layer_surfaces_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["surfaces"]
+
+    def get_layer_surface_data(self, biome_name, layer_name, surface_name):
+        return self.get_layer_surfaces_data(biome_name, layer_name)[surface_name]
 
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["meshes"]
@@ -758,20 +764,41 @@ class BiomesModel(object):
     def get_asset_display(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["display"]
 
-    def add_biome_surface(self, biome_name, surface_name):
-        self.get_biome_surfaces_data(biome_name).append(surface_name)
+    def add_biome_surface(self, biome_name, surface_name, surface_data=None):
+        if not surface_data:
+            surface_data = self.get_default_surface_data()
 
-    def add_layer_surface(self, biome_name, layer_name, surface_name):
-        self.get_layer_surfaces_data(biome_name, layer_name).append(surface_name)
+        self.get_biome_surfaces_data(biome_name)[surface_name] = surface_data
+
+    def add_layer_surface(self, biome_name, layer_name, surface_name, surface_data):
+        if not surface_data:
+            surface_data = self.get_default_surface_data()
+        self.get_layer_surfaces_data(biome_name, layer_name)[surface_name] = surface_data
+
+    def set_biome_surface_additive(self, biome_name, surface_name):
+        surface_data = self.get_biome_surface_data(biome_name, surface_name)
+        surface_data["type"] = "additive"
+
+    def set_biome_surface_subtractive(self, biome_name, surface_name):
+        surface_data = self.get_biome_surface_data(biome_name, surface_name)
+        surface_data["type"] = "subtractive"
+
+    def set_layer_surface_additive(self, biome_name, layer_name, surface_name):
+        surface_data = self.get_layer_surface_data(biome_name, layer_name, surface_name)
+        surface_data["type"] = "additive"
+
+    def set_layer_surface_subtractive(self, biome_name, layer_name, surface_name):
+        surface_data = self.get_layer_surface_data(biome_name, layer_name, surface_name)
+        surface_data["type"] = "subtractive"
 
     def add_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
         self.get_asset_data(biome_name, layer_name, asset_name)["meshes"].append(mesh_name)
 
     def remove_biome_surface(self, biome_name, surface_name):
-        self.get_biome_surfaces_data(biome_name).remove(surface_name)
+        self.get_biome_surfaces_data(biome_name).pop(surface_name)
 
     def remove_layer_surface(self, biome_name, layer_name, surface_name):
-        self.get_layer_surfaces_data(biome_name, layer_name).remove(surface_name)
+        self.get_layer_surfaces_data(biome_name, layer_name).pop(surface_name)
 
     def remove_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
         self.get_asset_meshes(biome_name, layer_name, asset_name).remove(mesh_name)
@@ -843,7 +870,7 @@ class BiomesModel(object):
         :return: default layer's data
         :rtype: dict
         """
-        return {"layers": {}, "surfaces": []}
+        return {"layers": {}, "surfaces": {}}
 
     def get_default_layer_data(self, layer_name):
         return {
@@ -866,6 +893,10 @@ class BiomesModel(object):
             "arnold": self.get_default_asset_arnold_data()
         }
 
+    def get_default_surface_data(self):
+        return {
+            "type": "additive"
+        }
     def get_default_scattering_data(self):
         scattering_settings = {
             "scatter_mode": 0,
@@ -909,7 +940,7 @@ class BiomesModel(object):
         }
 
     def get_default_surfaces_data(self):
-        return []
+        return {}
 
     def get_default_asset_arnold_data(self):
         return {
