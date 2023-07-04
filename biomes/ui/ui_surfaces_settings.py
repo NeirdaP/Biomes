@@ -101,8 +101,11 @@ class LayerSurfaces(LayerSurfacesTable):
     def _get_data(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
-        layer_surfaces_data = self.controller.get_layer_surfaces_data(biome_name, layer_name)
         rows_data = []
+        if not biome_name or not layer_name:
+            return rows_data
+        layer_surfaces_data = self.controller.get_layer_surfaces_data(biome_name, layer_name)
+
         for surface_name, surface_data in layer_surfaces_data.items():
             checked = True
             if surface_data["type"] == "subtractive":
@@ -126,8 +129,10 @@ class BiomeSurfaces(BiomeSurfacesTable):
 
     def _get_data(self):
         biome_name = self.main_window.get_current_biome()
-        biome_surfaces_data = self.controller.get_biome_surfaces_data(biome_name)
         rows_data = []
+        if not biome_name:
+            return rows_data
+        biome_surfaces_data = self.controller.get_biome_surfaces_data(biome_name)
 
         for surface_name, surface_data in biome_surfaces_data.items():
             checked = True
