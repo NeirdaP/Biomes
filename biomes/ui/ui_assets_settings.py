@@ -279,9 +279,13 @@ class AssetsTable(TableWidget):
 
     def update_view(self):
         self.setRowCount(0)
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        if not biome_name or not layer_name:
+            return
         assets_data = self.controller.get_assets_data(
-            self.main_window.get_current_biome(),
-            self.main_window.get_current_layer()
+            biome_name,
+            layer_name
         )
         self.set_data(assets_data)
 
@@ -525,7 +529,12 @@ class AssetMeshes(TableWithButtons):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
         asset_name = self.main_window.get_current_asset()
-        return self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+        rows_data = []
+        if not biome_name or not layer_name or not asset_name:
+            return rows_data
+
+        rows_data = self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+        return rows_data
 
     def update_view(self):
         if len(self.main_window.get_selected_assets()) > 1:

@@ -43,7 +43,6 @@ class LayerSettings(QtWidgets.QTabWidget):
         self.setTabToolTip(transforms_tab_index, "Transforms")
         self.setTabToolTip(surface_tab_index, "Surfaces")
 
-
     def make_scroll_widget(self, widget):
         scroll_widget = QtWidgets.QScrollArea()
         scroll_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -58,8 +57,8 @@ class LayerSettings(QtWidgets.QTabWidget):
         if not current_biome or not current_layer:
             self.setEnabled(False)
             self.assets_settings.layer_assets.assets_table.setRowCount(0)
-            return
-        self.setEnabled(True)
+        else:
+            self.setEnabled(True)
         for widget in [
             self.assets_settings,
             self.scattering_settings,

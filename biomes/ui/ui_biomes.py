@@ -136,6 +136,8 @@ class BiomesComboBox(QtWidgets.QComboBox):
         self.setToolTip("Current biome")
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         self.currentTextChanged.connect(self._on_biome_selection_changed)
+        if not self.count():
+            self.setEnabled(False)
 
     def update_view(self):
         self.clear()
@@ -153,6 +155,10 @@ class BiomesComboBox(QtWidgets.QComboBox):
         return self.currentText()
 
     def _on_biome_selection_changed(self):
+        if not self.count():
+            self.setEnabled(False)
+        else:
+            self.setEnabled(True)
         self.main_window.update_layers_view()
         self.main_window.update_biome_settings_view()
         self.main_window.set_add_layer_button_enabled(True)

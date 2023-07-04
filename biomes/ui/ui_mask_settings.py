@@ -66,6 +66,8 @@ class MaskSettings(SettingsWidget):
     def update_view(self):
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
+        if not biome_name or not layer_name:
+            return
         mask_data = self.controller.get_mask_data(biome_name, layer_name)
         self.set_data(mask_data)
 
