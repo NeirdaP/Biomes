@@ -870,7 +870,6 @@ class MayaController(object):
             self._set_biome_additive_surfaces(biome_name, remaining_additive_biome_surfaces)
 
         if subtractive_surfaces_path in surfaces_groups:
-            print("SET SUBTRACT")
             remaining_subtractive_biome_surfaces = self._get_biome_subtractive_surfaces(biome_name)
             self._set_biome_subtractive_surfaces(biome_name, remaining_subtractive_biome_surfaces)
 
@@ -916,13 +915,7 @@ class MayaController(object):
             surfaces_port_name
     ):
         for layer_graph_path in self._get_layers_graphs_paths_for_biome(biome_name):
-            print("SET BIOME SURFACES")
-            print(surfaces)
-            print(surfaces_inputs_node_name)
-            print(surfaces_array_node_name)
-            print(surfaces_port_name)
             surfaces_str = " ".join(surfaces)
-            print(surfaces_str + 'end')
             try:
                 bifrost_utils.remove_compound_port(layer_graph_path, surfaces_port_name)
             except RuntimeError:
@@ -950,8 +943,6 @@ class MayaController(object):
 
     def _set_biome_additive_surfaces(self, biome_name, surfaces):
         import traceback
-        print("SET ADD")
-        print(traceback.print_stack())
         self._set_biome_surfaces(
             biome_name,
             surfaces,
@@ -961,7 +952,6 @@ class MayaController(object):
         )
 
     def _set_biome_subtractive_surfaces(self, biome_name, surfaces):
-        print("SET SUB")
         self._set_biome_surfaces(
             biome_name,
             surfaces,
