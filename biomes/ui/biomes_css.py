@@ -5,6 +5,7 @@ PALETTE = QtGui.QPalette()
 HIGHLIGHT_COLOR = PALETTE.highlight().color().name()
 LINK_COLOR = PALETTE.link().color().name()
 MID_COLOR = PALETTE.mid().color().name()
+MID_LIGHT_COLOR = PALETTE.midlight().color().name()
 DARK_COLOR = PALETTE.dark().color().name()
 SLIDER_COLOR = "#237482"
 BIOMES_CSS = """
@@ -53,7 +54,7 @@ QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator
         width: auto;
         height: auto;
     }
-    
+
 QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Unchecked
     {
         background-image: url(""" + utils.get_icon_path("minus.png") + """);
@@ -62,7 +63,12 @@ QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Unchecked
         background-position: center;
         
     }
-    
+
+QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:hover 
+    {
+        background-color: """ + MID_LIGHT_COLOR + """;
+    }
+
 QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Checked
     {
         background-image: url(""" + utils.get_icon_path("plus.png") + """);
