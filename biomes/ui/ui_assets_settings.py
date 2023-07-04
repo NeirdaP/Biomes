@@ -434,9 +434,9 @@ class AssetSettings(QtWidgets.QDialog):
         arnold_scroll.setWidgetResizable(True)
         arnold_scroll.setWidget(self.arnold_settings)
 
-        self.tab_widget.addTab(self.general_settings, "General")
-        self.tab_widget.addTab(self.asset_meshes, "Meshes")
-        self.tab_widget.addTab(arnold_scroll, "Arnold")
+        self.tab_widget.addTab(self.general_settings, utils.get_icon("settings.png"), "")
+        self.tab_widget.addTab(self.asset_meshes, utils.get_icon("cube.png"), "")
+        self.tab_widget.addTab(arnold_scroll, utils.get_icon("arnold.png"), "")
 
         self.layout().addWidget(self.assets_label)
         self.layout().addWidget(self.tab_widget)

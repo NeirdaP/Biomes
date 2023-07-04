@@ -175,7 +175,7 @@ class BiomeSettings(QtWidgets.QDialog):
 
         self.surfaces = BiomeSurfaces(self.controller, self.main_window)
 
-        self.tab_widget.addTab(self.surfaces, "Surfaces")
+        self.tab_widget.addTab(self.surfaces, utils.get_icon("surface.png"), "")
 
         self.layout().addWidget(self.label)
         self.layout().addWidget(self.tab_widget)
