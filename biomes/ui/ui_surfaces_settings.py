@@ -14,7 +14,19 @@ class SurfaceStateCheckbox(QtWidgets.QCheckBox):
         self.main_window = main_window
 
         self.setObjectName("SurfaceStateCheckbox")
-        self.toggled.connect(self._surface_state_changed)
+        self.toggled.connect(self.surface_state_changed)
+
+        self.handle_tooltip()
+
+    def handle_tooltip(self):
+        if self.isChecked():
+            self.setToolTip(self.checked_tooltip())
+        else:
+            self.setToolTip(self.unchecked_tooltip())
+
+    def surface_state_changed(self):
+        self.handle_tooltip()
+        self._surface_state_changed()
 
     def _surface_state_changed(self):
         raise NotImplementedError
@@ -23,6 +35,14 @@ class SurfaceStateCheckbox(QtWidgets.QCheckBox):
         for row in range(self.parent.rowCount()):
             if self.parent.cellWidget(row, 1) is self:
                 return self.parent.item(row, 0).text()
+
+    def checked_tooltip(self):
+        return "Set Additive/Subtractive<br>" \
+               "Current: <font color='green'>Additive</font>"
+
+    def unchecked_tooltip(self):
+        return "Set Additive/Subtractive<br>" \
+               "Current: <font color='red'>Subtractive</font>"
 
 
 class LayerSurfaceStateCheckbox(SurfaceStateCheckbox):
