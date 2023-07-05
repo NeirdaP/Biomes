@@ -4,7 +4,7 @@ from biomes.ui.ui_assets_settings import AssetsSettings
 from biomes.ui.ui_scattering_settings import ScatteringSettings
 from biomes.ui.ui_transforms_settings import TransformsSettings
 from biomes.ui.ui_mask_settings import MaskSettings
-from biomes.ui.ui_surfaces_settings import SurfacesSettings
+from biomes.ui.ui_surfaces_settings import LayerSurfacesSettings
 from biomes.utils import utils
 
 
@@ -19,7 +19,7 @@ class LayerSettings(QtWidgets.QTabWidget):
         self.scattering_settings = ScatteringSettings(self.controller, self.main_window)
         self.mask_settings = MaskSettings(self.controller, self.main_window)
         self.transforms_settings = TransformsSettings(self.controller, self.main_window)
-        self.surfaces_settings = SurfacesSettings(self.controller, self.main_window)
+        self.surfaces_settings = LayerSurfacesSettings(self.controller, self.main_window)
 
         assets_tab_index = self.addTab(
             self.make_scroll_widget(self.assets_settings), utils.get_icon("asset.png"), ""

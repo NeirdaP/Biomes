@@ -92,6 +92,16 @@ class MainWindow(QtWidgets.QWidget):
             self.layer_settings.assets_settings.asset_settings.close()
         self.layer_settings.assets_settings.asset_settings.show()
 
+    def show_layer_surface_settings(self):
+        if self.layer_settings.surfaces_settings.layer_surfaces_table.surface_settings.isVisible():
+            self.layer_settings.surfaces_settings.surface_settings.close()
+        self.layer_settings.surfaces_settings.surface_settings.show()
+
+    def show_biome_surface_settings(self):
+        if self.biome_section.biome_settings.surfaces.biome_surfaces_table.surface_settings.isVisible():
+            self.biome_section.biome_settings.surfaces.biome_surfaces_table.surface_settings.close()
+        self.biome_section.biome_settings.surfaces.biome_surfaces_table.surface_settings.show()
+
     def update_assets_enabled_buttons(self):
         if self.get_current_asset():
             self.set_remove_asset_button_enabled(True)

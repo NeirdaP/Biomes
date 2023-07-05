@@ -407,7 +407,7 @@ class AssetSettingsButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("settings.png"))
+        self.setIcon(utils.get_icon("asset_settings.png"))
         self.setToolTip("Asset settings")
         self.clicked.connect(self._show_asset_settings)
 
@@ -438,9 +438,13 @@ class AssetSettings(QtWidgets.QDialog):
         arnold_scroll.setWidgetResizable(True)
         arnold_scroll.setWidget(self.arnold_settings)
 
-        self.tab_widget.addTab(self.general_settings, utils.get_icon("settings.png"), "")
-        self.tab_widget.addTab(self.asset_meshes, utils.get_icon("cube.png"), "")
-        self.tab_widget.addTab(arnold_scroll, utils.get_icon("arnold.png"), "")
+        general_settings_tab_index = self.tab_widget.addTab(self.general_settings, utils.get_icon("settings.png"), "")
+        asset_meshes_tab_index = self.tab_widget.addTab(self.asset_meshes, utils.get_icon("cube.png"), "")
+        arnold_tab_index = self.tab_widget.addTab(arnold_scroll, utils.get_icon("arnold.png"), "")
+
+        self.tab_widget.setTabToolTip(general_settings_tab_index, "General")
+        self.tab_widget.setTabToolTip(asset_meshes_tab_index, "Meshes")
+        self.tab_widget.setTabToolTip(arnold_tab_index, "Arnold")
 
         self.layout().addWidget(self.assets_label)
         self.layout().addWidget(self.tab_widget)

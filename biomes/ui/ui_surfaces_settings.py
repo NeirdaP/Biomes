@@ -72,6 +72,7 @@ class SurfacesTable(TableWithButtons):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
         self.table.setColumnWidth(1, 20)
+        self.layout().insertItem(1, QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
 
     def remove_icon(self):
         return utils.get_icon("remove_surface.png")
@@ -87,16 +88,14 @@ class SurfacesTable(TableWithButtons):
 
 
 class LayerSurfacesTable(SurfacesTable):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, parent)
+        self.surface_settings = LayerSurfaceSettingsDialog(controller, main_window, parent=self)
+        self.surface_settings_button = LayerSurfaceSettingsButton(self.controller, self.main_window)
+        self.buttons.layout().insertWidget(0, self.surface_settings_button)
+
     def row_items(self):
         return [NameItem, LayerSurfaceStateCheckbox]
-
-
-class BiomeSurfacesTable(SurfacesTable):
-    def row_items(self):
-        return [NameItem, BiomeSurfaceStateCheckbox]
-
-
-class LayerSurfaces(LayerSurfacesTable):
 
     def _get_data(self):
         biome_name = self.main_window.get_current_biome()
@@ -125,7 +124,16 @@ class LayerSurfaces(LayerSurfacesTable):
         self.controller.remove_layer_surfaces(biome_name, layer_name, names)
 
 
-class BiomeSurfaces(BiomeSurfacesTable):
+class BiomeSurfacesTable(SurfacesTable):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(controller, main_window, parent)
+        self.surface_settings = BiomeSurfaceSettingsDialog(controller, main_window)
+        self.surface_settings_button = BiomeSurfaceSettingsButton(self.controller, self.main_window)
+        self.buttons.layout().insertWidget(0, self.surface_settings_button)
+
+    def row_items(self):
+        return [NameItem, BiomeSurfaceStateCheckbox]
 
     def _get_data(self):
         biome_name = self.main_window.get_current_biome()
@@ -151,13 +159,89 @@ class BiomeSurfaces(BiomeSurfacesTable):
         self.controller.remove_biome_surfaces(biome_name, names)
 
 
-class SurfacesSettings(SettingsWidget):
+class LayerSurfaceSettingsDialog(QtWidgets.QDialog):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setWindowTitle("Layer Surface Settings")
+        self.setWindowIcon(utils.get_icon("settings.png"))
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.surface_settings = SurfaceSettings(self.controller, self.main_window, parent=self)
+
+        self.layout().addWidget(self.surface_settings)
+
+
+class BiomeSurfaceSettingsDialog(QtWidgets.QDialog):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setWindowTitle("Biome Surface Settings")
+        self.setWindowIcon(utils.get_icon("settings.png"))
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.surface_settings = SurfaceSettings(self.controller, self.main_window, parent=self)
+
+        self.layout().addWidget(self.surface_settings)
+
+
+class LayerSurfacesSettings(QtWidgets.QWidget):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.layer_surfaces_table = LayerSurfacesTable(controller, main_window)
+        self.layout().addWidget(self.layer_surfaces_table)
+
+    def update_view(self):
+        self.layer_surfaces_table.update_view()
+
+
+class BiomeSurfacesSettings(QtWidgets.QWidget):
+
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.biome_surfaces_table = BiomeSurfacesTable(controller, main_window)
+        self.layout().addWidget(self.biome_surfaces_table)
+
+    def update_view(self):
+        self.biome_surfaces_table.update_view()
+
+
+class SurfaceSettings(SettingsWidget):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
 
-        self.surfaces = LayerSurfaces(controller, main_window)
-        self.layout().addWidget(self.surfaces)
+        self.add_collapsible_group("Falloff", checkable=True)
 
-    def update_view(self):
-        self.surfaces.update_view()
+
+class LayerSurfaceSettingsButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("surface_settings.png"))
+        self.setToolTip("Surface settings")
+        self.clicked.connect(self._show_layer_surface_settings)
+
+    def _show_layer_surface_settings(self):
+        self.main_window.show_layer_surface_settings()
+
+
+class BiomeSurfaceSettingsButton(BaseButton):
+    def __init__(self, controller, main_window, parent=None):
+        super().__init__(parent)
+        self.controller = controller
+        self.main_window = main_window
+        self.setIcon(utils.get_icon("surface_settings.png"))
+        self.setToolTip("Surface settings")
+        self.clicked.connect(self._show_biome_surface_settings)
+
+    def _show_biome_surface_settings(self):
+        self.main_window.show_biome_surface_settings()
+
 

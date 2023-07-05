@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import BaseInputDialog, BaseButton
-from biomes.ui.ui_surfaces_settings import BiomeSurfaces
+from biomes.ui.ui_surfaces_settings import BiomeSurfacesSettings
 from biomes.utils import utils
 
 
@@ -179,9 +179,10 @@ class BiomeSettings(QtWidgets.QDialog):
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.tab_widget = QtWidgets.QTabWidget()
 
-        self.surfaces = BiomeSurfaces(self.controller, self.main_window)
+        self.surfaces = BiomeSurfacesSettings(self.controller, self.main_window)
 
-        self.tab_widget.addTab(self.surfaces, utils.get_icon("surface.png"), "")
+        surfaces_tab_index = self.tab_widget.addTab(self.surfaces, utils.get_icon("surface.png"), "")
+        self.tab_widget.setTabToolTip(surfaces_tab_index, "Surfaces")
 
         self.layout().addWidget(self.label)
         self.layout().addWidget(self.tab_widget)
