@@ -38,6 +38,18 @@ class MainWindow(QtWidgets.QWidget):
     def get_current_asset(self):
         return self.layer_settings.assets_settings.get_current_asset()
 
+    def get_current_layer_surface(self):
+        return self.layer_settings.surfaces_settings.layer_surfaces_table.get_current_surface()
+
+    def get_current_biome_surface(self):
+        return self.biome_section.biome_settings.surfaces.biome_surfaces_table.get_current_surface()
+
+    def get_selected_layer_surfaces(self):
+        return self.layer_settings.surfaces_settings.layer_surfaces_table.get_selected_surfaces()
+
+    def get_selected_biome_surfaces(self):
+        return self.biome_section.biome_settings.surfaces.biome_surfaces_table.get_selected_surfaces()
+
     def get_selected_assets(self):
         return self.layer_settings.assets_settings.get_selected_assets()
 
@@ -94,8 +106,8 @@ class MainWindow(QtWidgets.QWidget):
 
     def show_layer_surface_settings(self):
         if self.layer_settings.surfaces_settings.layer_surfaces_table.surface_settings.isVisible():
-            self.layer_settings.surfaces_settings.surface_settings.close()
-        self.layer_settings.surfaces_settings.surface_settings.show()
+            self.layer_settings.surfaces_settings.layer_surfaces_table.surface_settings.close()
+        self.layer_settings.surfaces_settings.layer_surfaces_table.surface_settings.show()
 
     def show_biome_surface_settings(self):
         if self.biome_section.biome_settings.surfaces.biome_surfaces_table.surface_settings.isVisible():

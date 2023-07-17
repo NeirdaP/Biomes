@@ -1,6 +1,6 @@
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 
-from biomes.ui.biomes_widgets import SettingsWidget
+from biomes.ui.biomes_widgets import SettingsWidget, LabelList
 from biomes.ui.ui_table import TableWithButtons, BaseButton, NameItem
 from biomes.utils import utils
 
@@ -86,6 +86,14 @@ class SurfacesTable(TableWithButtons):
     def remove_tooltip(self):
         return "Remove Surface"
 
+    def get_selected_surfaces(self):
+        return [item.text() for item in self.table.selectedItems()]
+
+    def get_current_surface(self):
+        selected_surfaces = self.get_selected_surfaces()
+        if selected_surfaces:
+            return selected_surfaces[0]
+
 
 class LayerSurfacesTable(SurfacesTable):
     def __init__(self, controller, main_window, parent=None):
@@ -93,6 +101,8 @@ class LayerSurfacesTable(SurfacesTable):
         self.surface_settings = LayerSurfaceSettingsDialog(controller, main_window, parent=self)
         self.surface_settings_button = LayerSurfaceSettingsButton(self.controller, self.main_window)
         self.buttons.layout().insertWidget(0, self.surface_settings_button)
+
+        self.table.itemSelectionChanged.connect(self.surface_settings.update_view)
 
     def row_items(self):
         return [NameItem, LayerSurfaceStateCheckbox]
@@ -123,14 +133,20 @@ class LayerSurfacesTable(SurfacesTable):
         layer_name = self.main_window.get_current_layer()
         self.controller.remove_layer_surfaces(biome_name, layer_name, names)
 
+    def update_view(self):
+        super().update_view()
+        self.surface_settings.update_view()
+
 
 class BiomeSurfacesTable(SurfacesTable):
 
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
-        self.surface_settings = BiomeSurfaceSettingsDialog(controller, main_window)
+        self.surface_settings = BiomeSurfaceSettingsDialog(controller, main_window, parent=self)
         self.surface_settings_button = BiomeSurfaceSettingsButton(self.controller, self.main_window)
         self.buttons.layout().insertWidget(0, self.surface_settings_button)
+
+        self.table.itemSelectionChanged.connect(self.surface_settings.update_view)
 
     def row_items(self):
         return [NameItem, BiomeSurfaceStateCheckbox]
@@ -152,11 +168,16 @@ class BiomeSurfacesTable(SurfacesTable):
 
     def _add(self):
         biome_name = self.main_window.get_current_biome()
-        self.controller.add_biome_additive_surfaces(biome_name)
+        meshes = self.controller.get_selected_meshes()
+        self.controller.add_biome_additive_surfaces(biome_name, meshes)
 
     def _remove(self, names):
         biome_name = self.main_window.get_current_biome()
         self.controller.remove_biome_surfaces(biome_name, names)
+
+    def update_view(self):
+        super().update_view()
+        self.surface_settings.update_view()
 
 
 class LayerSurfaceSettingsDialog(QtWidgets.QDialog):
@@ -168,9 +189,31 @@ class LayerSurfaceSettingsDialog(QtWidgets.QDialog):
         self.setWindowIcon(utils.get_icon("settings.png"))
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.surface_settings = SurfaceSettings(self.controller, self.main_window, parent=self)
+        self.surfaces_label = LabelList()
+        self.surfaces_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.surfaces_label.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Maximum)
+        self.surface_settings = LayerSurfaceSettings(self.controller, self.main_window, parent=self)
 
+        self.layout().addWidget(self.surfaces_label)
         self.layout().addWidget(self.surface_settings)
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        surfaces_names = self.main_window.get_selected_layer_surfaces()
+        if not biome_name or not layer_name or not surfaces_names:
+            self.setEnabled(False)
+        else:
+            self.setEnabled(True)
+        surfaces_str = ", ".join(surfaces_names)
+        style_sheet = self.styleSheet()
+
+        if not surfaces_str:
+            surfaces_str = "No surface selected"
+            style_sheet = "color: orange"
+        self.surfaces_label.setText(surfaces_str)
+        self.surfaces_label.setStyleSheet(style_sheet)
+        self.surface_settings.update_view()
 
 
 class BiomeSurfaceSettingsDialog(QtWidgets.QDialog):
@@ -182,9 +225,29 @@ class BiomeSurfaceSettingsDialog(QtWidgets.QDialog):
         self.setWindowIcon(utils.get_icon("settings.png"))
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.surface_settings = SurfaceSettings(self.controller, self.main_window, parent=self)
+        self.surfaces_label = LabelList()
+        self.surfaces_label.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Maximum)
+        self.surface_settings = BiomeSurfaceSettings(self.controller, self.main_window, parent=self)
 
+        self.layout().addWidget(self.surfaces_label)
         self.layout().addWidget(self.surface_settings)
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        surfaces_names = self.main_window.get_selected_biome_surfaces()
+        if not biome_name or not surfaces_names:
+            self.setEnabled(False)
+        else:
+            self.setEnabled(True)
+        style_sheet = self.styleSheet()
+        surfaces_str = ", ".join(surfaces_names)
+        if not surfaces_str:
+            surfaces_str = "No surface selected"
+            style_sheet = "color: orange"
+        self.surfaces_label.setText(surfaces_str)
+        self.surfaces_label.setStyleSheet(style_sheet)
+
+        self.surface_settings.update_view()
 
 
 class LayerSurfacesSettings(QtWidgets.QWidget):
@@ -216,7 +279,84 @@ class SurfaceSettings(SettingsWidget):
     def __init__(self, controller, main_window, parent=None):
         super().__init__(controller, main_window, parent)
 
-        self.add_collapsible_group("Falloff", checkable=True)
+        self.falloff_checkbox, content_widget = self.add_collapsible_group(
+            "Falloff <font color='grey' size='2'> (Subtractive surface only) </font>",
+            checkable=True
+        )
+        self.falloff_radius = content_widget.add_float("Radius", 10)
+        self.falloff_checkbox.stateChanged.connect(self._falloff_changed)
+        self.falloff_radius.editingFinished.connect(self._falloff_radius_changed)
+
+    def _falloff_changed(self):
+        return
+
+    def update_view(self):
+        return
+
+    def _falloff_radius_changed(self):
+        return
+
+    def set_data(self, surface_data):
+        self.falloff_checkbox.setChecked(surface_data["falloff"])
+        self.falloff_radius.setText(surface_data["falloff_radius"])
+
+
+class LayerSurfaceSettings(SurfaceSettings):
+    def _falloff_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        surfaces_names = self.main_window.get_selected_layer_surfaces()
+        value = self.falloff_checkbox.isChecked()
+
+        self.controller.set_layer_surfaces_falloff(biome_name, layer_name, surfaces_names, value)
+
+    def _falloff_radius_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        surfaces_names = self.main_window.get_selected_layer_surfaces()
+        value = self.falloff_radius.text()
+
+        self.controller.set_layer_surfaces_falloff_radius(biome_name, layer_name, surfaces_names, value)
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        surface_name = self.main_window.get_current_layer_surface()
+
+        if not biome_name or not layer_name or not surface_name:
+            self.setEnabled(False)
+            return
+        self.setEnabled(True)
+        surface_data = self.controller.get_layer_surface_data(biome_name, layer_name, surface_name)
+
+        self.set_data(surface_data)
+
+
+class BiomeSurfaceSettings(SurfaceSettings):
+    def _falloff_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        surfaces_names = self.main_window.get_selected_biome_surfaces()
+        value = self.falloff_checkbox.isChecked()
+
+        self.controller.set_biome_surfaces_falloff(biome_name, surfaces_names, value)
+
+    def _falloff_radius_changed(self):
+
+        biome_name = self.main_window.get_current_biome()
+        surfaces_names = self.main_window.get_selected_biome_surfaces()
+        value = self.falloff_radius.text()
+
+        self.controller.set_biome_surfaces_falloff_radius(biome_name, surfaces_names, value)
+
+    def update_view(self):
+        biome_name = self.main_window.get_current_biome()
+        surface_name = self.main_window.get_current_biome_surface()
+        if not biome_name or not surface_name:
+            self.setEnabled(False)
+            return
+        self.setEnabled(True)
+        surface_data = self.controller.get_biome_surface_data(biome_name, surface_name)
+        self.set_data(surface_data)
 
 
 class LayerSurfaceSettingsButton(BaseButton):

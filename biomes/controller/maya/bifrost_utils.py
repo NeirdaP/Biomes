@@ -175,6 +175,29 @@ def connect_node_to_port(graph_path, source_node, destination_port, parent="/"):
         connect_ports(graph_path, source_port, destination_port)
 
 
+def disconnect_port(graph_path, node, port_name, parent="/"):
+    """
+    Disconnect port from all of its connections
+    :param graph_path: dag path of graph
+    :param str node: node name
+    :param str port_name: port name
+    :param str parent: root of node
+    """
+    connected_ports = cmds.vnnNode(
+        graph_path,
+        parent + node,
+        connected=True,
+        listConnectedNodes=True,
+        connectedTo=port_name
+    )
+    for connected in connected_ports or []:
+        cmds.vnnConnect(
+            graph_path,
+            parent + node + "." + port_name,
+            parent + connected,
+            disconnect=True
+        )
+
 def add_input_port(graph_path, node, port_name="port", input_type="auto", default_value=None, port_options=None):
     """
     Adds an input port to given node
@@ -187,7 +210,7 @@ def add_input_port(graph_path, node, port_name="port", input_type="auto", defaul
     cmds.vnnNode(graph_path, node, createInputPort=(port_name, input_type), portOptions=port_options)
 
 
-def add_output_port(graph_path, node, port_name="port", output_type="auto", default_value=None, port_options=None):
+def add_output_port(graph_path, node, port_name="port", output_type="Amino::Object", default_value=None, port_options=None):
     """
     Adds an output port to given node
     :param str graph_path: dag path of the bifrost graph
@@ -228,6 +251,25 @@ def add_asset(graph_path, name="biomes_asset", parent="/"):
     name = add_node(
         graph_path=graph_path,
         node_type="BifrostGraph,Biomes::Asset,biomes_asset",
+        name=name,
+        parent=parent
+    )
+    cmds.vnnCompound(graph_path, "/" + name, setIsReferenced=False)
+    return name
+
+
+def add_subtract_surface(graph_path, name="subtractive_surface", parent="/"):
+    """
+    Adds a subtract surface compound
+    :param str graph_path: dag path of the bifrost graph to add the compound
+    :param str name: name of node
+    :param str parent: parent compound (root of graph by default)
+    :return: path of compound from the given graph
+    :rtype: str
+    """
+    name = add_node(
+        graph_path=graph_path,
+        node_type="BifrostGraph,Biomes::Surface,subtract_surface",
         name=name,
         parent=parent
     )

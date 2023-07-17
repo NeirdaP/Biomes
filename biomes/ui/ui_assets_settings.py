@@ -1,7 +1,8 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.ui.biomes_widgets import VisibilityCheckBox, \
-    BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog, SettingsWidget
+    BaseButton, TableWidget, PercentSlider, NameDelegate, MessageBox, NameItem, BaseConfirmDialog, SettingsWidget, \
+    LabelList
 
 from biomes.ui.ui_arnold_settings import ArnoldSettings
 from biomes.ui.ui_table import TableWithButtons
@@ -452,9 +453,12 @@ class AssetSettings(QtWidgets.QDialog):
     def update_view(self):
         assets_names = self.main_window.get_selected_assets()
         assets_names_str = ", ".join(assets_names)
+        style_sheet = self.styleSheet()
         if not assets_names_str:
             assets_names_str = "No asset selected"
+            style_sheet = "color: orange"
         self.assets_label.setText(assets_names_str)
+        self.assets_label.setStyleSheet(style_sheet)
 
         biome_name = self.main_window.get_current_biome()
         layer_name = self.main_window.get_current_layer()
@@ -550,41 +554,4 @@ class AssetMeshes(TableWithButtons):
             self._label.hide()
             super().update_view()
 
-
-class LabelList(QtWidgets.QLabel):
-
-    def __init__(self, text="", limit=5, separator=", ", parent=None):
-        super().__init__(text, parent)
-        self.limit = limit
-        self.separator = separator
-        self.full_text = text
-
-    def setText(self, text):
-        self.full_text = text
-        text_list = text.split(self.separator)
-        if len(text_list) > self.limit:
-            text = self.separator.join(text_list[:self.limit])
-        super().setText(text)
-
-    def paintEvent(self, event):
-        full_text = self.full_text
-        painter = QtGui.QPainter(self)
-        font_metrics = painter.fontMetrics()
-        full_text_list = full_text.split(self.separator)
-        text_list = full_text_list[:5]
-
-        text_str = self.separator.join(text_list)
-        if len(full_text_list) > self.limit:
-            text_str += "..."
-            self.setToolTip(full_text)
-        else:
-            self.setToolTip(None)
-        text_rect = self.style().itemTextRect(
-            font_metrics,
-            self.rect(),
-            QtCore.Qt.AlignCenter,
-            self.isEnabled(),
-            text_str
-        )
-        painter.drawText(text_rect, text_str)
 

@@ -37,6 +37,7 @@ class BiomesModel(object):
         if not biome_data:
             biome_data = self.get_default_biome_data()
         self.biomes[biome_name] = biome_data
+        return biome_data
 
     def add_layer(self, biome_name, layer_name, layer_data=None):
         """
@@ -758,6 +759,30 @@ class BiomesModel(object):
     def get_layer_surface_data(self, biome_name, layer_name, surface_name):
         return self.get_layer_surfaces_data(biome_name, layer_name)[surface_name]
 
+    def get_biome_surface_falloff(self, biome_name, surface_name):
+        return self.get_biome_surface_data(biome_name, surface_name)["falloff"]
+
+    def get_biome_surface_falloff_radius(self, biome_name, surface_name):
+        return self.get_biome_surface_data(biome_name, surface_name)["falloff_radius"]
+
+    def get_layer_surface_falloff(self, biome_name, layer_name, surface_name):
+        return self.get_layer_surface_data(biome_name, layer_name, surface_name)["falloff"]
+
+    def get_layer_surface_falloff_radius(self, biome_name, layer_name, surface_name):
+        return self.get_layer_surface_data(biome_name, layer_name, surface_name)["falloff_radius"]
+
+    def set_biome_surface_falloff(self, biome_name, surface_name, value):
+        self.get_biome_surface_data(biome_name, surface_name)["falloff"] = value
+
+    def set_biome_surface_falloff_radius(self, biome_name, surface_name, value):
+        self.get_biome_surface_data(biome_name, surface_name)["falloff_radius"] = value
+
+    def set_layer_surface_falloff(self, biome_name, layer_name, surface_name, value):
+        self.get_layer_surface_data(biome_name, layer_name, surface_name)["falloff"] = value
+
+    def set_layer_surface_falloff_radius(self, biome_name, layer_name, surface_name, value):
+        self.get_layer_surface_data(biome_name, layer_name, surface_name)["falloff_radius"] = value
+
     def get_asset_meshes(self, biome_name, layer_name, asset_name):
         return self.get_asset_data(biome_name, layer_name, asset_name)["meshes"]
 
@@ -766,14 +791,27 @@ class BiomesModel(object):
 
     def add_biome_surface(self, biome_name, surface_name, surface_data=None):
         if not surface_data:
-            surface_data = self.get_default_surface_data()
+            surface_data = self.get_default_biome_surface_data(surface_name)
 
-        self.get_biome_surfaces_data(biome_name)[surface_name] = surface_data
+        biome_surfaces_data = self.get_biome_surfaces_data(biome_name)
+        surface_unique_name = self.make_name_unique(surface_name, biome_surfaces_data)
+        surface_data["name"] = surface_unique_name
+        biome_surfaces_data[surface_unique_name] = surface_data
+
+        biome_surfaces_data[surface_name] = surface_data
+
+        return surface_data
 
     def add_layer_surface(self, biome_name, layer_name, surface_name, surface_data):
         if not surface_data:
-            surface_data = self.get_default_surface_data()
-        self.get_layer_surfaces_data(biome_name, layer_name)[surface_name] = surface_data
+            surface_data = self.get_default_layer_surface_data(surface_name)
+
+        layer_surfaces_data = self.get_layer_surfaces_data(biome_name, layer_name)
+        surface_unique_name = self.make_name_unique(surface_name, layer_surfaces_data)
+        surface_data["name"] = surface_unique_name
+        layer_surfaces_data[surface_unique_name] = surface_data
+
+        return surface_data
 
     def set_biome_surface_additive(self, biome_name, surface_name):
         surface_data = self.get_biome_surface_data(biome_name, surface_name)
@@ -795,10 +833,15 @@ class BiomesModel(object):
         self.get_asset_data(biome_name, layer_name, asset_name)["meshes"].append(mesh_name)
 
     def remove_biome_surface(self, biome_name, surface_name):
+        surface_data = self.get_biome_surface_data(biome_name, surface_name).copy()
         self.get_biome_surfaces_data(biome_name).pop(surface_name)
 
+        return surface_data
+
     def remove_layer_surface(self, biome_name, layer_name, surface_name):
+        removed_surface_data = self.get_layer_surfaces_data(biome_name, layer_name)[surface_name].copy()
         self.get_layer_surfaces_data(biome_name, layer_name).pop(surface_name)
+        return removed_surface_data
 
     def remove_asset_mesh(self, biome_name, layer_name, asset_name, mesh_name):
         self.get_asset_meshes(biome_name, layer_name, asset_name).remove(mesh_name)
@@ -893,10 +936,26 @@ class BiomesModel(object):
             "arnold": self.get_default_asset_arnold_data()
         }
 
-    def get_default_surface_data(self):
+    def get_default_surface_data(self, surface_name):
         return {
-            "type": "additive"
+            "parent": "biome",
+            "name": surface_name,
+            "type": "additive",
+            "path": "",
+            "falloff": True,
+            "falloff_radius": 10
         }
+
+    def get_default_biome_surface_data(self, surface_name):
+        surface_data = self.get_default_surface_data(surface_name)
+        surface_data["parent"] = "biome"
+        return surface_data
+
+    def get_default_layer_surface_data(self, surface_name):
+        surface_data = self.get_default_surface_data(surface_name)
+        surface_data["parent"] = "layer"
+        return surface_data
+
     def get_default_scattering_data(self):
         scattering_settings = {
             "scatter_mode": 0,

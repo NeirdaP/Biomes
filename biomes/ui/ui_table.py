@@ -15,6 +15,7 @@ class TableWithButtons(QtWidgets.QWidget):
 
         self.layout().addWidget(self.table)
         self.layout().addWidget(self.buttons)
+
         self.table.horizontalHeader().setSectionResizeMode(self.stretch_column_index(), QtWidgets.QHeaderView.Stretch)
 
     def get_selected_items(self):
@@ -177,6 +178,7 @@ class Table(TableWidget):
         self.widget = widget
         self.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().hide()
+        self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectItems)
 
     def set_data(self, data):
         self.clear()
