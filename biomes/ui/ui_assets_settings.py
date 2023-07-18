@@ -541,7 +541,10 @@ class AssetMeshes(TableWithButtons):
         if not biome_name or not layer_name or not asset_name:
             return rows_data
 
-        rows_data = self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+        assets_data = self.controller.get_asset_meshes(biome_name, layer_name, asset_name)
+        for asset_data in assets_data:
+            rows_data.append([asset_data])
+
         return rows_data
 
     def update_view(self):
