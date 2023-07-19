@@ -467,7 +467,7 @@ def get_amino_object_type_from_version():
 
 
 def get_supported_bifrost_version():
-    version = cmds.pluginInfo("bifrostGraph.py", version=True)
+    version = cmds.pluginInfo("bifrostGraph.py", q=True, version=True)[:5]
     version = "".join(version.split("."))
     version = int(version)
 
