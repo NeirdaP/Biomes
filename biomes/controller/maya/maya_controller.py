@@ -3050,8 +3050,7 @@ class MayaController(object):
         return True
 
     def get_supported_version(self, version):
-
-        version = filter(lambda a: a != ".", version)
+        version = "".join(version.split("."))
         version = int(version)
 
         if 0 <= version <= 231:
