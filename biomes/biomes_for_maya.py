@@ -22,7 +22,8 @@ def show_biomes_for_maya():
     from biomes.ui.biomes_widgets import MessageBox
     from biomes.controller.maya.maya_controller import MayaController
 
-    success = MayaController.initialize_plugin()
+    maya_controller = MayaController()
+    success = maya_controller.initialize_plugin()
     if not success:
         maya_window = maya_utils.get_main_window()
         message_box = MessageBox(title="Biomes Install",
@@ -30,7 +31,7 @@ def show_biomes_for_maya():
                                  parent=maya_window)
         message_box.show()
         return
-    maya_controller = MayaController()
+
     biomes_window = MainWindow(maya_controller)
     maya_controller.set_view(biomes_window)
     dock(biomes_window)
