@@ -289,10 +289,9 @@ class MayaController(object):
         self._rename_asset(biome_name, layer_name, asset_name, new_asset_name)
         return new_asset_name
 
-    @staticmethod
-    def get_file_path(name):
+    def get_new_layer_path(self):
         maya_files_folder_path = os.path.dirname(maya_files.__file__)
-        return os.path.join(maya_files_folder_path, name)
+        return os.path.join(maya_files_folder_path, self.bifrost_version, "new_layer.ma")
 
     def get_available_cameras(self):
         cameras = cmds.ls(type="camera")
@@ -1398,12 +1397,12 @@ class MayaController(object):
         :param biome_name: name of biome to add the layer to
         :param layer_name: name of layer
         """
-        new_biome_path = self.get_file_path("new_layer.ma")
+        new_layer_path = self.get_new_layer_path()
         # Import the layer in a temp group to avoid clashing names in root scene
         temp_group = "biomes_layer_temp_group"
         temp_group_unique_path = maya_utils.make_object_path_unique("|" + temp_group)
         temp_group_unique_name = temp_group_unique_path.split("|")[-1]
-        maya_utils.import_file(new_biome_path, temp_group_unique_name)
+        maya_utils.import_file(new_layer_path, temp_group_unique_name)
         layer_node = cmds.listRelatives(temp_group_unique_path, c=True, type="transform")[0]
         layer_name = layer_data["name"]
         cmds.rename("{}|{}".format(temp_group_unique_path, layer_node), layer_name)
