@@ -3025,7 +3025,7 @@ class MayaController(object):
         # Copy biomes compounds and graphs to bifrost user compounds location
         user_path = global_utils.get_user_folder()
         bifrost_user_compound_path = "{}/Autodesk/Bifrost/Compounds/".format(user_path)
-        biomes_compounds_folder = os.path.dirname(bifrost_files.__file__ + "/" + self.bifrost_version)
+        biomes_compounds_folder = os.path.dirname(bifrost_files.__file__) + "/" + self.bifrost_version
         files_installed = []
         for file in os.scandir(biomes_compounds_folder):
             file_path, extension = os.path.splitext(file)
