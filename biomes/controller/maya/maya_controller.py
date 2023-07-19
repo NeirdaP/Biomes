@@ -2999,7 +2999,7 @@ class MayaController(object):
         return tuple(degrees_list)
 
     def initialize_plugin(self):
-
+        from biomes.controller.maya import bifrost_utils
         # Copy plugin and icons to maya plugins path
         app_dir_path = os.environ["MAYA_APP_DIR"]
         biomes_icon_name = "biomes.png"
@@ -3019,8 +3019,7 @@ class MayaController(object):
         # Get bifrost version
         bifrost_plugin = "bifrostGraph.py"
         maya_utils.load_plugin(bifrost_plugin)
-        version = cmds.pluginInfo(bifrost_plugin, q=True, version=True)[:5]
-        self.bifrost_version = self.get_supported_version(version)
+        self.bifrost_version = bifrost_utils.get_supported_bifrost_version()
 
         # Copy biomes compounds and graphs to bifrost user compounds location
         user_path = global_utils.get_user_folder()
@@ -3049,12 +3048,4 @@ class MayaController(object):
 
         return True
 
-    def get_supported_version(self, version):
-        version = "".join(version.split("."))
-        version = int(version)
-
-        if 0 <= version <= 231:
-            return "2.3.1"
-        else:
-            return "2.7.1"
 

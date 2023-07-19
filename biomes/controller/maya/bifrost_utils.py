@@ -118,12 +118,14 @@ def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"
 
     if not parent.endswith("/"):
         parent += "/"
+
+    port_type = get_amino_object_type_from_version()
     parent += node_name
 
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
                    ";setOperation=+;active=true;channels=*;normalsPerFaceVertex=true;" \
                    "normalsPerPoint=true;normalsPerFace=false}"
-    node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<Amino::Object>"),
+    node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<{}>".format(port_type)),
                         portOptions=port_options)
     return node
 
@@ -220,6 +222,8 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
     :param str default_value: default value to set
     :param str port_options: port options, if this is given, will prevail on default_value
     """
+    if "Object" in output_type:
+        output_type = get_amino_object_type_from_version()
     if not port_options and default_value:
         port_options = "pathinfo={path=" + default_value.replace("|", "/") + "}"
     cmds.vnnNode(graph_path, node, createOutputPort=(port_name, output_type), portOptions=port_options)
@@ -453,4 +457,22 @@ def list_ports(graph_path, node):
     """
     return cmds.vnnNode(graph_path, node, listPorts=True)
 
+
+def get_amino_object_type_from_version():
+    version = get_supported_bifrost_version()
+    if version == "2.3.1":
+        return "Amino::Object"
+    else:
+        return "Object"
+
+
+def get_supported_bifrost_version():
+    version = cmds.pluginInfo("bifrostGraph.py", version=True)
+    version = "".join(version.split("."))
+    version = int(version)
+
+    if 0 <= version <= 231:
+        return "2.3.1"
+    else:
+        return "2.7.1"
 
