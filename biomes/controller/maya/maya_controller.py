@@ -38,6 +38,7 @@ class MayaController(object):
         self.view = view
         self.model = BiomesModel()
         self.init_model_from_scene()
+        self.bifrost_version = "2.3.1"
         self.copied_layers = []  # List of copied layers data
         self.copied_assets = []  # List of copied assets data
 
@@ -2997,8 +2998,7 @@ class MayaController(object):
             degrees_list.append(round(math.degrees(float(radian)), decimals))
         return tuple(degrees_list)
 
-    @staticmethod
-    def initialize_plugin():
+    def initialize_plugin(self):
 
         # Copy plugin and icons to maya plugins path
         app_dir_path = os.environ["MAYA_APP_DIR"]
@@ -3016,11 +3016,16 @@ class MayaController(object):
         global_utils.copy_file(maya_biomes_plugin_path, maya_plugins_path)
         global_utils.copy_file(biomes_icon, "{}/out_{}.png".format(maya_icons_path, biomes_node.BiomesNode.TYPE_NAME))
 
-        # Copy biomes compounds and graphs to bifrost user compounds location
+        # Get bifrost version
         bifrost_plugin = "bifrostGraph.py"
+        maya_utils.load_plugin(bifrost_plugin)
+        version = cmds.pluginInfo(bifrost_plugin, q=True, version=True)[:5]
+        self.bifrost_version = self.get_supported_version(version)
+
+        # Copy biomes compounds and graphs to bifrost user compounds location
         user_path = global_utils.get_user_folder()
         bifrost_user_compound_path = "{}/Autodesk/Bifrost/Compounds/".format(user_path)
-        biomes_compounds_folder = os.path.dirname(bifrost_files.__file__)
+        biomes_compounds_folder = os.path.dirname(bifrost_files.__file__ + "/" + self.bifrost_version)
         files_installed = []
         for file in os.scandir(biomes_compounds_folder):
             file_path, extension = os.path.splitext(file)
@@ -3041,8 +3046,16 @@ class MayaController(object):
                     return False
 
         maya_utils.load_plugin("biomes_node.py")
-        maya_utils.load_plugin(bifrost_plugin)
 
         return True
 
+    def get_supported_version(self, version):
+
+        version = filter(lambda a: a != ".", version)
+        version = int(version)
+
+        if 0 <= version <= 231:
+            return "2.3.1"
+        else:
+            return "2.7.1"
 
