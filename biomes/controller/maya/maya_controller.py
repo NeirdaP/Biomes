@@ -1907,7 +1907,6 @@ class MayaController(object):
     def _get_spatial_gradient_group_name(self):
         return "spatial_gradient"
 
-
     # ------------------------------
     # ASSET SETTINGS
     # ------------------------------

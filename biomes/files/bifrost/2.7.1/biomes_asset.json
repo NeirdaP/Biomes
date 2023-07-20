@@ -29,17 +29,22 @@
                                             "metaValue": "2"
                                         },
                                         {
-                                            "metaName": "LayoutPos",
-                                            "metaType": "string",
-                                            "metaValue": "-1849.14 13.3261"
-                                        },
-                                        {
                                             "metaName": "io_ports",
                                             "metadata": [
                                                 {
                                                     "metaName": "input"
                                                 }
                                             ]
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-1849.14 5.48397"
+                                        },
+                                        {
+                                            "metaName": "zValue",
+                                            "metaType": "string",
+                                            "metaValue": "48.000000"
                                         }
                                     ]
                                 }
@@ -71,6 +76,11 @@
                                                     "metaName": "probability"
                                                 }
                                             ]
+                                        },
+                                        {
+                                            "metaName": "zValue",
+                                            "metaType": "string",
+                                            "metaValue": "42.000000"
                                         }
                                     ]
                                 }
@@ -87,14 +97,19 @@
                             "metaValue": "backdrop"
                         },
                         {
-                            "metaName": "text",
+                            "metaName": "color",
                             "metaType": "string",
-                            "metaValue": "Arnold"
+                            "metaValue": "#2853bc88"
                         },
                         {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-819.523 -89.0634 299.59 291.079"
+                            "metaValue": "-819.523 -163.063 299.59 365.079"
+                        },
+                        {
+                            "metaName": "title",
+                            "metaType": "string",
+                            "metaValue": "Arnold"
                         }
                     ]
                 },
@@ -107,14 +122,19 @@
                             "metaValue": "backdrop"
                         },
                         {
-                            "metaName": "text",
+                            "metaName": "title",
                             "metaType": "string",
-                            "metaValue": "Probability\n"
+                            "metaValue": ""
                         },
                         {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-388.97 67.8526 245 195"
+                            "metaValue": "-388.97 -6.1474 245 269"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#2853bc88"
                         }
                     ]
                 },
@@ -127,14 +147,19 @@
                             "metaValue": "backdrop"
                         },
                         {
-                            "metaName": "text",
+                            "metaName": "title",
                             "metaType": "string",
-                            "metaValue": "Visibiltiy\n"
+                            "metaValue": ""
                         },
                         {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-248.815 -187.552 706.674 240.442"
+                            "metaValue": "-248.815 -261.552 706.674 314.442"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#2853bc88"
                         }
                     ]
                 },
@@ -147,14 +172,19 @@
                             "metaValue": "backdrop"
                         },
                         {
-                            "metaName": "text",
+                            "metaName": "title",
                             "metaType": "string",
-                            "metaValue": "Bounding Box\n"
+                            "metaValue": ""
                         },
                         {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-1040.83 299.465 563.12 249.449"
+                            "metaValue": "-1040.83 225.465 563.12 323.449"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#2853bc88"
                         }
                     ]
                 },
@@ -192,14 +222,19 @@
                             "metaValue": "backdrop"
                         },
                         {
-                            "metaName": "text",
+                            "metaName": "title",
                             "metaType": "string",
-                            "metaValue": "Diagnostic Sphere\n"
+                            "metaValue": ""
                         },
                         {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-813.144 623.788 358.698 280.048"
+                            "metaValue": "-813.144 549.788 358.698 354.048"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#2853bc88"
                         }
                     ]
                 },
@@ -212,21 +247,226 @@
                             "metaValue": "backdrop"
                         },
                         {
+                            "metaName": "title",
+                            "metaType": "string",
+                            "metaValue": ""
+                        },
+                        {
                             "metaName": "coords",
                             "metaType": "string",
-                            "metaValue": "-293.805 303.657 547.82 275.818"
+                            "metaValue": "-293.805 229.657 547.82 349.818"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#2853bc88"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "sticky_note_backdrop1",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "sticky_note"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Probability\n"
+                        },
+                        {
+                            "metaName": "format",
+                            "metaType": "string",
+                            "metaValue": "txt"
+                        },
+                        {
+                            "metaName": "fontSize",
+                            "metaType": "string",
+                            "metaValue": "6"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#ff53bc88"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-380.97 67.8526 229 40"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "43.000000"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "sticky_note_backdrop2",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "sticky_note"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Visibiltiy\n"
+                        },
+                        {
+                            "metaName": "format",
+                            "metaType": "string",
+                            "metaValue": "txt"
+                        },
+                        {
+                            "metaName": "fontSize",
+                            "metaType": "string",
+                            "metaValue": "6"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#ff53bc88"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-240.815 -187.552 690.674 40"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "44.000000"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "sticky_note_backdrop3",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "sticky_note"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Bounding Box\n"
+                        },
+                        {
+                            "metaName": "format",
+                            "metaType": "string",
+                            "metaValue": "txt"
+                        },
+                        {
+                            "metaName": "fontSize",
+                            "metaType": "string",
+                            "metaValue": "6"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#ff53bc88"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-1032.83 299.465 547.12 40"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "45.000000"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "sticky_note_backdrop4",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "sticky_note"
+                        },
+                        {
+                            "metaName": "text",
+                            "metaType": "string",
+                            "metaValue": "Diagnostic Sphere\n"
+                        },
+                        {
+                            "metaName": "format",
+                            "metaType": "string",
+                            "metaValue": "txt"
+                        },
+                        {
+                            "metaName": "fontSize",
+                            "metaType": "string",
+                            "metaValue": "6"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#ff53bc88"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-805.144 623.788 342.698 40"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "46.000000"
+                        }
+                    ]
+                },
+                {
+                    "metaName": "sticky_note_backdrop5",
+                    "metadata": [
+                        {
+                            "metaName": "type",
+                            "metaType": "string",
+                            "metaValue": "sticky_note"
                         },
                         {
                             "metaName": "text",
                             "metaType": "string",
                             "metaValue": "Display\n"
+                        },
+                        {
+                            "metaName": "format",
+                            "metaType": "string",
+                            "metaValue": "txt"
+                        },
+                        {
+                            "metaName": "fontSize",
+                            "metaType": "string",
+                            "metaValue": "6"
+                        },
+                        {
+                            "metaName": "color",
+                            "metaType": "string",
+                            "metaValue": "#ff53bc88"
+                        },
+                        {
+                            "metaName": "coords",
+                            "metaType": "string",
+                            "metaValue": "-285.805 303.657 531.82 40"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "47.000000"
                         }
                     ]
                 },
                 {
                     "metaName": "ViewportRect",
                     "metaType": "string",
-                    "metaValue": "-1471.28 -17.204 2287.28 1419.76"
+                    "metaValue": "-620.668 -103.893 683.241 465.759"
                 },
                 {
                     "metaName": "DisplayMode",
@@ -234,15 +474,22 @@
                     "metaValue": "2"
                 },
                 {
+                    "metaName": "zValue",
+                    "metaType": "string",
+                    "metaValue": "111.000000"
+                },
+                {
                     "metaName": "LayoutPos",
                     "metaType": "string",
-                    "metaValue": "1169.9 42.8599"
+                    "metaValue": "1474.22 62.5194"
                 }
             ],
             "ports": [
                 {
                     "portName": "input",
-                    "portDirection": "input"
+                    "portDirection": "input",
+                    "portType": "Object",
+                    "portDefault": {}
                 },
                 {
                     "portName": "geometry",
@@ -329,7 +576,7 @@
                         {
                             "portName": "geometry",
                             "portDirection": "input",
-                            "portType": "Amino::Object"
+                            "portType": "Object"
                         },
                         {
                             "portName": "wireframe",
@@ -792,7 +1039,7 @@
                         },
                         {
                             "valueName": "set_strands_shape.strands",
-                            "valueType": "Amino::Object",
+                            "valueType": "Object",
                             "value": {}
                         },
                         {
@@ -955,12 +1202,12 @@
                         {
                             "portName": "mesh",
                             "portDirection": "input",
-                            "portType": "Amino::Object"
+                            "portType": "Object"
                         },
                         {
                             "portName": "bounding_box",
                             "portDirection": "output",
-                            "portType": "Amino::Object"
+                            "portType": "Object"
                         }
                     ],
                     "compoundNodes": [
@@ -1693,12 +1940,12 @@
                         {
                             "portName": "diagnostic_sphere",
                             "portDirection": "output",
-                            "portType": "Amino::Object"
+                            "portType": "Object"
                         },
                         {
                             "portName": "geometry",
                             "portDirection": "input",
-                            "portType": "Amino::Object"
+                            "portType": "Object"
                         }
                     ],
                     "compounds": [
@@ -1835,7 +2082,7 @@
                                 {
                                     "portName": "geometry",
                                     "portDirection": "input",
-                                    "portType": "Amino::Object"
+                                    "portType": "Object"
                                 },
                                 {
                                     "portName": "diffuse_color",
@@ -1990,7 +2237,7 @@
                                 },
                                 {
                                     "valueName": "assign_material.geometry",
-                                    "valueType": "Amino::Object",
+                                    "valueType": "Object",
                                     "value": {}
                                 },
                                 {
@@ -2010,7 +2257,7 @@
                                 },
                                 {
                                     "valueName": "set_geo_property_reference.material_definition",
-                                    "valueType": "Amino::Object",
+                                    "valueType": "Object",
                                     "value": {}
                                 },
                                 {
@@ -3039,6 +3286,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-1228.42 -39.8157"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "31.000000"
                         }
                     ]
                 },
@@ -3058,6 +3310,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-1536.76 -13.3899"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "32.000000"
                         }
                     ]
                 },
@@ -3074,6 +3331,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-786.739 -60.4673"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "33.000000"
                         }
                     ]
                 },
@@ -3090,6 +3352,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-238.815 -168.518"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "34.000000"
                         }
                     ]
                 },
@@ -3106,6 +3373,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "201.338 -159.576"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "35.000000"
                         }
                     ]
                 },
@@ -3122,6 +3394,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-745.84 320.506"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "36.000000"
                         }
                     ]
                 },
@@ -3138,6 +3415,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-986.36 329.583"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "37.000000"
                         }
                     ]
                 },
@@ -3159,6 +3441,11 @@
                             "metaName": "valuenode_defaultvalue",
                             "metaType": "string",
                             "metaValue": "10000"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "52.000000"
                         }
                     ]
                 },
@@ -3172,9 +3459,14 @@
                             "metaValue": "2"
                         },
                         {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "51.000000"
+                        },
+                        {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "-738.586 665.528"
+                            "metaValue": "-740.644 664.499"
                         }
                     ]
                 },
@@ -3196,6 +3488,11 @@
                             "metaName": "LayoutPos",
                             "metaType": "string",
                             "metaValue": "-265.55 316.77"
+                        },
+                        {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "49.000000"
                         }
                     ]
                 },
@@ -3209,18 +3506,19 @@
                             "metaValue": "2"
                         },
                         {
+                            "metaName": "zValue",
+                            "metaType": "string",
+                            "metaValue": "50.000000"
+                        },
+                        {
                             "metaName": "LayoutPos",
                             "metaType": "string",
-                            "metaValue": "10.0381 328.849"
+                            "metaValue": "10.0381 327.817"
                         }
                     ]
                 }
             ],
             "connections": [
-                {
-                    "source": ".input",
-                    "target": "build_array.first.input"
-                },
                 {
                     "source": "build_array.array",
                     "target": "merge_geometry.geometry"
@@ -3272,6 +3570,10 @@
                 {
                     "source": "diagnostic_sphere.diagnostic_sphere",
                     "target": "display_types.first.diagnostic_sphere"
+                },
+                {
+                    "source": ".input",
+                    "target": "build_array.first.input"
                 }
             ],
             "values": [
@@ -3347,12 +3649,12 @@
                 },
                 {
                     "valueName": "wireframe_from_cube.geometry",
-                    "valueType": "Amino::Object",
+                    "valueType": "Object",
                     "value": {}
                 },
                 {
                     "valueName": "make_bouding_box.mesh",
-                    "valueType": "Amino::Object",
+                    "valueType": "Object",
                     "value": {}
                 },
                 {
@@ -3362,7 +3664,7 @@
                 },
                 {
                     "valueName": "diagnostic_sphere.geometry",
-                    "valueType": "Amino::Object",
+                    "valueType": "Object",
                     "value": {}
                 },
                 {
