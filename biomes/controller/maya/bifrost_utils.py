@@ -121,10 +121,10 @@ def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"
 
     port_type = get_amino_object_type_from_version()
     parent += node_name
-
+    print(port_type)
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
-                   ";setOperation=+;active=true;channels=*;normalsPerFaceVertex=true;" \
-                   "normalsPerPoint=true;normalsPerFace=false}"
+                   ";setOperation=+;active=true}"
+    print(port_options)
     node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<{}>".format(port_type)),
                         portOptions=port_options)
     return node
@@ -224,6 +224,9 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
     """
     if "Object" in output_type:
         output_type = get_amino_object_type_from_version()
+
+    if " " in default_value:
+        output_type = "array<{}>".format(output_type)
     if not port_options and default_value:
         port_options = "pathinfo={path=" + default_value.replace("|", "/") + "}"
     cmds.vnnNode(graph_path, node, createOutputPort=(port_name, output_type), portOptions=port_options)
