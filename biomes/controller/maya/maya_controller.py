@@ -267,9 +267,9 @@ class MayaController(object):
 
         """
         new_layer_data = self.model.rename_layer(biome_name, layer_name, new_layer_name)
-        new_layer_name = new_layer_data["name"]
+        new_layer_transform_name = self._get_layer_transform_name(biome_name, new_layer_data["name"])
         layer_path = self._get_layer_transform_path(biome_name, layer_name)
-        cmds.rename(layer_path, new_layer_name)
+        cmds.rename(layer_path, new_layer_transform_name)
         return new_layer_name
 
     def rename_asset(self, biome_name, layer_name, asset_name, new_asset_name):
@@ -767,6 +767,8 @@ class MayaController(object):
             biome_data["surfaces"] = self._get_biome_surfaces_data(biome_name)
             for layer_transform_path in layers_transforms_path:
                 layer_name = self._get_object_name_from_path(layer_transform_path)
+                if biome_name in layer_name:
+                    layer_name = layer_name[len(biome_name) + 1:]
                 layer_data = self._get_layer_data(biome_name, layer_name)
                 biome_data["layers"][layer_data["name"]] = layer_data
             self.model.add_biome(biome_name, biome_data)
@@ -873,10 +875,12 @@ class MayaController(object):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         # Add bifrost surface subtractive node
         subtract_surface_node_name = self._get_biome_subtractive_surface_node_name(surface_name)
+
         bifrost_utils.add_subtract_surface(
             layer_graph_path,
             subtract_surface_node_name
         )
+
         self._add_biome_surface_bifrost_input_node(biome_name, layer_name, surface_data)
         if surface_type == "additive":
             self._set_biome_bifrost_surface_additive(biome_name, layer_name, surface_name)
@@ -1210,7 +1214,6 @@ class MayaController(object):
         subtract_surface_node = self._get_layer_subtractive_surface_node_name(surface_name)
         bifrost_utils.remove_node(layer_graph_path, subtract_surface_node)
 
-
     def _disconnect_bifrost_subtractive_surface_node(self, biome_name, layer_name, surface_data):
         surface_name = surface_data["name"]
         surface_parent = surface_data["parent"]
@@ -1350,7 +1353,7 @@ class MayaController(object):
             try:
                 bifrost_utils.remove_compound_port(layer_graph_path, input_ports[0].split(".")[-1])
             except RuntimeError:
-                # Port does not exist (the case when the biome has no surfaces)
+                # Port does not exist (the case when the asset has no mesh)
                 pass
 
         bifrost_utils.add_output_port(
@@ -1405,8 +1408,11 @@ class MayaController(object):
         maya_utils.import_file(new_layer_path, temp_group_unique_name)
         layer_node = cmds.listRelatives(temp_group_unique_path, c=True, type="transform")[0]
         layer_name = layer_data["name"]
-        cmds.rename("{}|{}".format(temp_group_unique_path, layer_node), layer_name)
-        cmds.parent("{}|{}".format(temp_group_unique_path, layer_name), self._get_layers_group_path(biome_name))
+
+        layer_transform_name = self._get_layer_transform_name(biome_name, layer_name)
+
+        cmds.rename("{}|{}".format(temp_group_unique_path, layer_node), layer_transform_name)
+        cmds.parent("{}|{}".format(temp_group_unique_path, layer_transform_name), self._get_layers_group_path(biome_name))
 
         # Add assets group
         assets_group_path = self._get_assets_group_path(biome_name, layer_name)
@@ -2262,10 +2268,13 @@ class MayaController(object):
     def _get_layer_transform_path(self, biome_name, layer_name):
         return cmds.listRelatives(self._get_layer_graph_path(biome_name, layer_name), p=True, f=True)[0]
 
+    def _get_layer_transform_name(self, biome_name, layer_name):
+        return "{}_{}".format(biome_name, layer_name)
+
     def _get_layer_graph_path(self, biome_name, layer_name):
         biome_path = self._get_biome_transform_path(biome_name)
         for graph in self._get_layers_graphs_paths_for_biome(biome_path):
-            if graph.split("|")[-1].startswith(layer_name):
+            if graph.split("|")[-1] == "{}_{}_graph".format(biome_name, layer_name):
                 return graph
 
     def _get_layer_visibility(self, biome_name, layer_name):
@@ -3018,7 +3027,6 @@ class MayaController(object):
         bifrost_plugin = "bifrostGraph.py"
         maya_utils.load_plugin(bifrost_plugin)
         self.bifrost_version = bifrost_utils.get_supported_bifrost_version()
-
         # Copy biomes compounds and graphs to bifrost user compounds location
         user_path = global_utils.get_user_folder()
         bifrost_user_compound_path = "{}/Autodesk/Bifrost/Compounds/".format(user_path)

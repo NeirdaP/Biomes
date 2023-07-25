@@ -121,10 +121,8 @@ def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"
 
     port_type = get_amino_object_type_from_version()
     parent += node_name
-    print(port_type)
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
                    ";setOperation=+;active=true}"
-    print(port_options)
     node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<{}>".format(port_type)),
                         portOptions=port_options)
     return node
