@@ -272,10 +272,6 @@ def add_subtract_surface(graph_path, name="subtractive_surface", parent="/"):
     :return: path of compound from the given graph
     :rtype: str
     """
-    print("AAAAAAAAAAA")
-    print(graph_path)
-    print(name)
-    print(parent)
     name = add_node(
         graph_path=graph_path,
         node_type="BifrostGraph,Biomes::Surface,subtract_surface",
