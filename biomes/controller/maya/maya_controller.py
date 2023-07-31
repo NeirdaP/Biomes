@@ -858,7 +858,7 @@ class MayaController(object):
 
     def _add_biome_surfaces(self, biome_name, surfaces_data):
         for layer_path in self._get_layers_transforms_paths_for_biome(biome_name):
-            layer_name = self._get_object_name_from_path(layer_path)
+            layer_name = self._get_layer_name_from_transform_path(biome_name, layer_path)
             for surface_data in surfaces_data.values():
                 self._add_biome_surface(biome_name, surface_data)
                 self._add_biome_surface_for_layer(biome_name, layer_name, surface_data)
@@ -1090,7 +1090,7 @@ class MayaController(object):
         self._set_surface_type_attribute(surface_path, "additive")
 
         for layer_transform_path in self._get_layers_transforms_paths_for_biome(biome_name):
-            layer_name = self._get_object_name_from_path(layer_transform_path)
+            layer_name = self._get_layer_name_from_transform_path(biome_name, layer_transform_path)
             self._disconnect_bifrost_subtractive_surface_node(biome_name, layer_name, surface_data)
             self._set_biome_bifrost_surface_additive(biome_name, layer_name, surface_name)
 
@@ -1100,7 +1100,7 @@ class MayaController(object):
         self._set_surface_type_attribute(surface_path, "subtractive")
 
         for layer_transform_path in self._get_layers_transforms_paths_for_biome(biome_name):
-            layer_name = self._get_object_name_from_path(layer_transform_path)
+            layer_name = self._get_layer_name_from_transform_path(biome_name, layer_transform_path)
             self._set_biome_bifrost_surface_subtractive(biome_name, layer_name, surface_name)
 
     def _set_layer_surface_additive(self, biome_name, layer_name, surface_data):
@@ -1116,13 +1116,17 @@ class MayaController(object):
 
     def _set_biome_surface_falloff(self, biome_name, surface_name, value):
         subtract_surface_node = self._get_biome_subtractive_surface_node_name(surface_name)
+        print("FALLOFF")
         for layer_graph_path in self._get_layers_graphs_paths_for_biome(biome_name):
-
+            print("AAAAAAAAAAAAAA")
+            print(layer_graph_path)
+            print("/" + subtract_surface_node + "/scale_falloff_on_off")
+            print(value)
             bifrost_utils.set_port_value(
                 layer_graph_path,
                 "/" + subtract_surface_node + "/scale_falloff_on_off",
                 "condition",
-                value
+                self._bool_to_string(value)
             )
 
     def _set_biome_surface_falloff_radius(self, biome_name, surface_name, value):
@@ -2271,9 +2275,21 @@ class MayaController(object):
     def _get_layer_transform_name(self, biome_name, layer_name):
         return "{}_{}".format(biome_name, layer_name)
 
+    def _get_layer_name_from_transform_path(self, biome_name, transform_path):
+        transform_name = self._get_object_name_from_path(transform_path)
+        if transform_name.startswith(biome_name):
+            transform_name = transform_name[len(biome_name) + 1:]
+
+        return transform_name
+
     def _get_layer_graph_path(self, biome_name, layer_name):
+        print(biome_name, layer_name)
         biome_path = self._get_biome_transform_path(biome_name)
+        print(biome_path)
         for graph in self._get_layers_graphs_paths_for_biome(biome_path):
+            print(graph)
+            print("COMPARE")
+            print(graph.split("|")[-1], "{}_{}_graph".format(biome_name, layer_name))
             if graph.split("|")[-1] == "{}_{}_graph".format(biome_name, layer_name):
                 return graph
 
