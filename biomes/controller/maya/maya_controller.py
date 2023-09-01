@@ -2278,7 +2278,6 @@ class MayaController(object):
         return transform_name
 
     def _get_layer_graph_path(self, biome_name, layer_name):
-        print(biome_name, layer_name)
         biome_path = self._get_biome_transform_path(biome_name)
         for graph in self._get_layers_graphs_paths_for_biome(biome_path):
             if graph.split("|")[-1] == "{}_{}_graph".format(biome_name, layer_name):

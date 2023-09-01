@@ -472,6 +472,7 @@ class SliderLineEdit(QtWidgets.QLineEdit):
     """
     Used by PercentSlider to edit percentage when right clicking on the slider
     """
+
     def __init__(self, slider, parent=None):
         super().__init__(parent)
         self.slider = slider
