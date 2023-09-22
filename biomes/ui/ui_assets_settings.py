@@ -111,6 +111,7 @@ class ProbabilitySlider(PercentSlider):
         self.table = table
 
         self.valueChanged.connect(self._on_value_changed)
+        self.line_edit.editingFinished.connect(self._slider_released)
 
     def _slider_released(self):
 

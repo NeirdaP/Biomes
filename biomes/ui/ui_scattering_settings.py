@@ -40,6 +40,7 @@ class ScatteringSettings(SettingsWidget):
         self.overlapping_radius.editingFinished.connect(self._overlapping_radius_changed)
 
         self.viewport_display.sliderReleased.connect(self._viewport_display_changed)
+        self.viewport_display.line_edit.editingFinished.connect(self._viewport_display_changed)
 
         self.frustum_culling_check_box.toggled.connect(self._frustum_culling_changed)
         self.camera.currentTextChanged.connect(self._camera_changed)
