@@ -1178,7 +1178,7 @@ class MayaController(object):
         surface_path = self._get_biome_surface_path(biome_name, surface_name)
         cmds.delete([surface_path])
         for layer_transform_path in self._get_layers_transforms_paths_for_biome(biome_name):
-            layer_name = self._get_object_name_from_path(layer_transform_path)
+            layer_name = self._get_layer_name_from_transform_path(biome_name, layer_transform_path)
             self._remove_biome_surface_input_node(biome_name, layer_name, surface_name)
             self._remove_biome_surface_subtractive_node(biome_name, layer_name, surface_name)
 
@@ -2278,7 +2278,6 @@ class MayaController(object):
         return transform_name
 
     def _get_layer_graph_path(self, biome_name, layer_name):
-        print(biome_name, layer_name)
         biome_path = self._get_biome_transform_path(biome_name)
         for graph in self._get_layers_graphs_paths_for_biome(biome_path):
             if graph.split("|")[-1] == "{}_{}_graph".format(biome_name, layer_name):
