@@ -1,7 +1,9 @@
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import SettingsWidget
 from biomes.ui.ui_table import TableWithButtons
+from biomes.ui.ui_curve_editor import InterpolationCurve
+from biomes.utils import utils
 
 
 class TexturesTable(TableWithButtons):
@@ -17,6 +19,14 @@ class MaskSettings(SettingsWidget):
         self.spatial_gradient_check_box, self.spatial_gradient_group = self.add_collapsible_group("Spatial Gradient", checkable=True)
         self.spatial_gradient_cull = self.spatial_gradient_group.add_check_box("Cull")
         self.spatial_gradient_scale = self.spatial_gradient_group.add_check_box("Scale")
+
+        # Add curve editor button
+        self.curve_editor = InterpolationCurve(self)
+        self.open_curve_editor_button = QtWidgets.QPushButton()
+
+        self.open_curve_editor_button.setIcon(utils.get_icon("curve.png"))
+        self.spatial_gradient_group.layout().addRow(self.open_curve_editor_button)
+        self.open_curve_editor_button.clicked.connect(self.curve_editor.show)
 
         self.noise_check_box, self.noise_group = self.add_collapsible_group("Noise", checkable=True)
         self.noise_display = self.noise_group.add_check_box("Noise Display")
