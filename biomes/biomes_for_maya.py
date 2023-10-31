@@ -31,11 +31,14 @@ def show_biomes_for_maya():
                                  parent=maya_window)
         message_box.show()
         return
-
-    biomes_window = MainWindow(maya_controller)
-    maya_controller.set_view(biomes_window)
-    dock(biomes_window)
-
+    try:
+        biomes_window = MainWindow(maya_controller)
+        maya_controller.set_view(biomes_window)
+        dock(biomes_window)
+    except Exception as e:
+        import traceback
+        print(e)
+        traceback.print_exc()
 
 def dock(widget, width=300, height=650, title=""):
     """

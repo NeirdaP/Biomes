@@ -545,6 +545,18 @@ class BiomesModel(object):
         mask_data = self.get_mask_data(biome_name, layer_name)
         mask_data["spatial_gradient_scale"] = value
 
+    def set_spatial_gradient_curve_x_value(self, biome_name, layer_name, index, value):
+        curve_data = self.get_spatial_gradient_curve_data(biome_name, layer_name)
+        curve_data[index]["x"] = value
+
+    def set_spatial_gradient_curve_y_value(self, biome_name, layer_name, index, value):
+        curve_data = self.get_spatial_gradient_curve_data(biome_name, layer_name)
+        curve_data[index]["y"] = value
+
+    def set_spatial_gradient_curve_data(self, biome_name, layer_name, data):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["spatial_gradient_curve"] = data
+
     def set_noise_enabled(self, biome_name, layer_name, value):
         mask_data = self.get_mask_data(biome_name, layer_name)
         mask_data["noise_enabled"] = value
@@ -867,6 +879,9 @@ class BiomesModel(object):
     def get_mask_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["mask"]
 
+    def get_spatial_gradient_curve_data(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["spatial_gradient_curve"]
+
     def set_scattering_data(self, biome_name, layer_name, scattering_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["scattering"] = scattering_data
@@ -986,6 +1001,7 @@ class BiomesModel(object):
             "spatial_gradient": False,
             "spatial_gradient_cull": True,
             "spatial_gradient_scale": True,
+            "spatial_gradient_curve": self.get_default_curve_data(),
             "noise_enabled": False,
             "noise_display": False,
             "magnitude": 1,
@@ -997,6 +1013,28 @@ class BiomesModel(object):
             "time_ratio": 1.5,
             "noise_seed": 0
         }
+
+    def get_default_curve_data(self):
+        return [
+            {
+                "interpolation": "1",
+                "x": 0.0,
+                "y": 0.0,
+                "start_tangent_x": 0.0,
+                "start_tangent_y": 0.0,
+                "end_tangent_x": 0.0,
+                "end_tangent_y": 0.0
+            },
+            {
+                "interpolation": "1",
+                "x": 1.0,
+                "y": 1.0,
+                "start_tangent_x": 0.0,
+                "start_tangent_y": 0.0,
+                "end_tangent_x": 0.0,
+                "end_tangent_y": 0.0
+            }
+        ]
 
     def get_default_surfaces_data(self):
         return {}

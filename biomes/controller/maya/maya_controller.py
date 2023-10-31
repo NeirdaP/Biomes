@@ -536,6 +536,9 @@ class MayaController(object):
     def get_spatial_gradient_scale(self, biome_name, layer_name):
         return self.model.get_spatial_gradient_scale(biome_name, layer_name)
 
+    def get_spatial_gradient_curve_data(self, biome_name, layer_name):
+        return self.model.get_spatial_gradient_curve_data(biome_name, layer_name)
+
     def get_noise_enabled(self, biome_name, layer_name):
         return self.model.get_noise_enabled(biome_name, layer_name)
 
@@ -577,6 +580,20 @@ class MayaController(object):
     def set_spatial_gradient_scale(self, biome_name, layer_name, value):
         self.model.set_spatial_gradient_scale(biome_name, layer_name, value)
         self._set_spatial_gradient_scale(biome_name, layer_name, value)
+
+    def set_spatial_gradient_curve_data(self, biome_name, layer_name, data):
+        self.model.set_spatial_gradient_curve_data(biome_name, layer_name, data)
+        self._set_spatial_gradient_curve_data(biome_name, layer_name, data)
+
+    def set_spatial_gradient_curve_x_value(self, biome_name, layer_name, index, value):
+        self.model.set_spatial_gradient_curve_x_value(biome_name, layer_name, index, value)
+        data = self.model.get_spatial_gradient_curve_data(biome_name, layer_name)
+        self._set_spatial_gradient_curve_data(biome_name, layer_name, data)
+
+    def set_spatial_gradient_curve_y_value(self, biome_name, layer_name, index, value):
+        self.model.set_spatial_gradient_curve_y_value(biome_name, layer_name, index, value)
+        data = self.model.get_spatial_gradient_curve_data(biome_name, layer_name)
+        self._set_spatial_gradient_curve_data(biome_name, layer_name, data)
 
     def set_noise_enabled(self, biome_name, layer_name, value):
         self.model.set_noise_enabled(biome_name, layer_name, value)
@@ -1809,6 +1826,38 @@ class MayaController(object):
             self._bool_to_string(value)
         )
 
+    def _set_spatial_gradient_curve_data(self, biome_name, layer_name, data):
+        import json
+        graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        bifrost_curve_data = {
+            "version": "1",
+            "preExtrapolation": "0",
+            "postExtrapolation": "0",
+            "points": []
+        }
+        for point in data:
+            point_data = {
+                "point": {
+                    "locked": "1",
+                    "interpolation": str(point["interpolation"]),
+                    "pcn": {
+                        "x": str(point["x"]),
+                        "y": str(point["y"]),
+                        "xp": str(point["start_tangent_x"]),
+                        "yp": str(point["start_tangent_y"]),
+                        "xn": str(point["end_tangent_x"]),
+                        "yn": str(point["end_tangent_y"])
+                    }
+                }
+            }
+            bifrost_curve_data["points"].append(point_data)
+        bifrost_curve_data_str = json.dumps(bifrost_curve_data)
+        bifrost_curve_data_str.replace("'", '"')
+        cmds.vnnNode(
+            graph_path,
+            "/spatial_gradient/evaluate_fcurve",
+            setPortDefaultValues=("fcurve", bifrost_curve_data_str)
+        )
     def _set_noise_enabled(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
         bifrost_utils.set_port_value(
@@ -2358,6 +2407,7 @@ class MayaController(object):
         mask_data["spatial_gradient"] = self._get_spatial_gradient(biome_name, layer_name)
         mask_data["spatial_gradient_cull"] = self._get_spatial_gradient_cull(biome_name, layer_name)
         mask_data["spatial_gradient_scale"] = self._get_spatial_gradient_scale(biome_name, layer_name)
+        mask_data["spatial_gradient_curve"] = self._get_spatial_gradient_curve_data(biome_name, layer_name)
         mask_data["noise_enabled"] = self._get_noise_enabled(biome_name, layer_name)
         mask_data["noise_display"] = self._get_noise_display(biome_name, layer_name)
         mask_data["magnitude"] = self._get_magnitude(biome_name, layer_name)
@@ -2507,6 +2557,31 @@ class MayaController(object):
             "/spatial_gradient/spatial_gradient_scale_on_off",
             "condition")
         )
+
+    def _get_spatial_gradient_curve_data(self, biome_name, layer_name):
+        import json
+        curve_data = []
+        layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
+        maya_curve_data_str = bifrost_utils.get_port_value(
+            layer_graph_path,
+            "/spatial_gradient/evaluate_fcurve",
+            "fcurve"
+        )
+        maya_curve_data_dict = json.loads(maya_curve_data_str)
+        for point in maya_curve_data_dict["points"]:
+            point = point["point"]
+            pos = point["pcn"]
+            point_dict = dict()
+            point_dict["interpolation"] = int(point["interpolation"])
+            point_dict["x"] = float(pos["x"])
+            point_dict["y"] = float(pos["y"])
+            point_dict["start_tangent_x"] = float(pos["xp"])
+            point_dict["start_tangent_y"] = float(pos["yp"])
+            point_dict["end_tangent_x"] = float(pos["xn"])
+            point_dict["end_tangent_y"] = float(pos["yn"])
+            curve_data.append(point_dict)
+
+        return curve_data
 
     def _get_noise_enabled(self, biome_name, layer_name):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)

@@ -2,7 +2,7 @@ from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import SettingsWidget
 from biomes.ui.ui_table import TableWithButtons
-from biomes.ui.ui_curve_editor import InterpolationCurve
+from biomes.ui.ui_curve_editor import BaseCurveEditor
 from biomes.utils import utils
 
 
@@ -21,12 +21,16 @@ class MaskSettings(SettingsWidget):
         self.spatial_gradient_scale = self.spatial_gradient_group.add_check_box("Scale")
 
         # Add curve editor button
-        self.curve_editor = InterpolationCurve(self)
+        self.spatial_gradient_curve = SpatialGradientCurveEditor(
+            controller=self.controller,
+            main_window=self.main_window,
+            parent=self
+        )
         self.open_curve_editor_button = QtWidgets.QPushButton()
-
         self.open_curve_editor_button.setIcon(utils.get_icon("curve.png"))
+
         self.spatial_gradient_group.layout().addRow(self.open_curve_editor_button)
-        self.open_curve_editor_button.clicked.connect(self.curve_editor.show)
+        self.open_curve_editor_button.clicked.connect(self.spatial_gradient_curve.show)
 
         self.noise_check_box, self.noise_group = self.add_collapsible_group("Noise", checkable=True)
         self.noise_display = self.noise_group.add_check_box("Noise Display")
@@ -62,6 +66,7 @@ class MaskSettings(SettingsWidget):
         self.spatial_gradient_check_box.setChecked(mask_data["spatial_gradient"])
         self.spatial_gradient_cull.setChecked(mask_data["spatial_gradient_cull"])
         self.spatial_gradient_scale.setChecked(mask_data["spatial_gradient_scale"])
+        self.spatial_gradient_curve.update_view(mask_data["spatial_gradient_curve"])
         self.noise_check_box.setChecked(mask_data["noise_enabled"])
         self.noise_display.setChecked(mask_data["noise_display"])
         self.magnitude.setText(mask_data["magnitude"])
@@ -211,5 +216,36 @@ class MaskSettings(SettingsWidget):
         self.controller.set_noise_seed(biome_name, layer_name, value)
 
 
+class SpatialGradientCurveEditor(BaseCurveEditor):
 
+    def __init__(self, controller=None, main_window=None, parent=None, flags=QtCore.Qt.Dialog):
+        super().__init__(controller, main_window, parent, flags)
+        self.setWindowTitle("Spatial Gradient")
+
+    def get_curve_data(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        if not biome_name or not layer_name:
+            return
+        return self.controller.get_spatial_gradient_curve_data(biome_name, layer_name)
+
+    def set_curve_data(self, data):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_spatial_gradient_curve_data(biome_name, layer_name, data)
+
+    def on_x_value_changed(self, index, value):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_spatial_gradient_curve_x_value(biome_name, layer_name, index, value)
+
+    def on_y_value_changed(self, index, value):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_spatial_gradient_curve_y_value(biome_name, layer_name, index, value)
+
+    def on_curve_data_changed(self, data):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.set_spatial_gradient_curve_data(biome_name, layer_name, data)
 

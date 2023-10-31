@@ -7,5 +7,6 @@
 	- kmg design
 	- Smashicons
 	- Xinh Studio
+	- nawicon
 
 - pngfind
