@@ -862,7 +862,7 @@ class CurveSettings(SettingsWidget):
         self.x_value = self.add_float("X")
         self.y_value = self.add_float("Y")
         self.interpolation = self.add_combo_box("Interpolation")
-        self.interpolation.addItems(["Constant", "Linear", "Cubic"])
+        self.interpolation.addItems(["Constant", "Linear", "Bezier"])
         self.interpolation.setCurrentIndex(1)
 
         self.selected_point.textChanged.connect(self._on_selected_point_changed)
