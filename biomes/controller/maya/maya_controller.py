@@ -1855,8 +1855,8 @@ class MayaController(object):
         bifrost_curve_data_str.replace("'", '"')
         cmds.vnnNode(
             graph_path,
-            "/spatial_gradient/evaluate_fcurve",
-            setPortDefaultValues=("fcurve", bifrost_curve_data_str)
+            "/spatial_gradient/spatial_gradient_curve",
+            setPortDefaultValues=("value", bifrost_curve_data_str)
         )
     def _set_noise_enabled(self, biome_name, layer_name, value):
         graph_path = self._get_layer_graph_path(biome_name, layer_name)
@@ -2564,8 +2564,8 @@ class MayaController(object):
         layer_graph_path = self._get_layer_graph_path(biome_name, layer_name)
         maya_curve_data_str = bifrost_utils.get_port_value(
             layer_graph_path,
-            "/spatial_gradient/evaluate_fcurve",
-            "fcurve"
+            "/spatial_gradient/spatial_gradient_curve",
+            "value"
         )
         maya_curve_data_dict = json.loads(maya_curve_data_str)
         for point in maya_curve_data_dict["points"]:
