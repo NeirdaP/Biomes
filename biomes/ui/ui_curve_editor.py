@@ -63,27 +63,28 @@ class CurvePoint(QtWidgets.QGraphicsEllipseItem):
 
     def __init__(
             self,
-            x,
-            y,
-
+            x_value,
+            y_value,
             width,
             height,
             interpolation=CUBIC,
             parent=None):
         """
-        :param int x: x position
-        :param int y: y position
+        :param int x_value: x position
+        :param int y_value: y position
         :param int width: width of the rect in which the ellipse is contained
         :param int height: height of the rect in which the ellipse is contained
         :param QtGui.QPen pen: pen (optional)
         :param QtGui.QBrush brush: brush (optional)
         :param QtWidgets.QWidget or None parent: parent widget (optional)
         """
-        rect_x = int(x - width/2)
-        rect_y = int(y - height/2)
+        self.x_value = x_value
+        self.y_value = y_value
+        rect_x = int(0 - width / 2)
+        rect_y = int(0 - height / 2)
         rect = QtCore.QRect(rect_x, rect_y, width, height)
         tangent_size = int(width * 0.75)
-        tangent_pos = int(x - tangent_size/2)
+        tangent_pos = int(0 - tangent_size / 2)
         tangent_start_rect = QtCore.QRect(tangent_pos, tangent_pos, tangent_size, tangent_size)
         tangent_end_rect = QtCore.QRect(tangent_pos, tangent_pos, tangent_size, tangent_size)
 
@@ -128,6 +129,12 @@ class CurvePoint(QtWidgets.QGraphicsEllipseItem):
         self.end_tangent_line.hide()
 
         self.set_unselected()
+
+    def get_x_value(self):
+        return self.x_value
+
+    def get_y_value(self):
+        return self.y_value
 
     def set_start_tangent_visibility(self, visible):
         self.start_tangent_visible = visible
@@ -254,20 +261,20 @@ class CurveScene(QtWidgets.QGraphicsScene):
         self.selection_square = None  # type: QtWidgets.QGraphicsRectItem # Square drawn when click and drag
         self.click_position = None  # type: QtCore.QPoint # Stores the position of the click when click dragging
         self.mouse_last_pos = None
+        self.click_hold = False
         self.shift_key_pressed = False
         self.dirty = False  # True means that data has been changed and not yet sent to the controller
+        self.zoom_value = 1.0  # To handle zooming in view
+        self.offset = QtCore.QPointF(0, 0)  # To handle panning in view
         self.margin = 20
         self.interpolation = 0
+        self.zoom_value = 1
 
         self.setSceneRect(QtCore.QRect(0, 0, 200, 200))
+
+        self.points = []  # type: list[CurvePoint] # List to store the points on the curve
+        self.grid_elements = []
         self.draw_grid()
-
-        # Setup two default start and end points
-        start = self.create_point_item(QtCore.QPoint(self.margin, int(self.height()) - self.margin))
-        end = self.create_point_item(QtCore.QPoint(int(self.width()) - self.margin, self.margin))
-        self.points = [start, end]  # type: list[CurvePoint] # List to store the points on the curve
-
-        self.draw_curve()
 
     def draw_grid(self):
         """
@@ -300,6 +307,7 @@ class CurveScene(QtWidgets.QGraphicsScene):
 
         y_one_text = self.addText("1")
         y_one_text.setPos(self.margin, self.margin)
+        self.grid_elements.extend([path, zero_text, x_one_text, y_one_text])
 
     def remove_all_points(self):
         for point in self.points:
@@ -323,6 +331,8 @@ class CurveScene(QtWidgets.QGraphicsScene):
             )
 
             point = self.create_point_item(
+                point_data["x"],
+                point_data["y"],
                 pos,
                 start_tangent_pos,
                 end_tangent_pos,
@@ -357,10 +367,10 @@ class CurveScene(QtWidgets.QGraphicsScene):
         return curve_data
 
     def get_relative_x_to_real_x(self, x):
-        return x * (self.width() - self.margin * 2) + self.margin
+        return (x * (self.width() - self.margin * 2) + self.margin) * self.zoom_value + self.offset.x()
 
     def get_relative_y_to_real_y(self, y):
-        return (1 - y) * (self.height() - self.margin * 2) + self.margin
+        return ((1 - y) * (self.height() - self.margin * 2) + self.margin) * self.zoom_value + self.offset.y()
 
     def get_point_x_value(self, point):
         """
@@ -401,7 +411,8 @@ class CurveScene(QtWidgets.QGraphicsScene):
         """
         try:
             point = self.points[int(index)]
-        except IndexError:
+        except IndexError as e:
+            print(e)
             return
         point.setX(value * (self.width() - 2 * self.margin) + self.margin)
         index = self.update_point_order(point)
@@ -430,7 +441,6 @@ class CurveScene(QtWidgets.QGraphicsScene):
     def set_point_interpolation(self, interpolation):
         """
         Updates the interpolation of the given point in the view
-        :param int index: point index
         :param int interpolation: interpolation mode
         """
         if not self.selected_points:
@@ -514,6 +524,62 @@ class CurveScene(QtWidgets.QGraphicsScene):
         if event.key() == QtCore.Qt.Key_Shift:
             self.shift_key_pressed = False
 
+    def wheelEvent(self, event):
+        """
+        Handles zooming
+        :param event: :param QtCore.QEvent event: event
+        """
+        if event.delta() > 0:
+            self.zoom(1.1, event.scenePos())
+
+        elif event.delta() < 0:
+            self.zoom(0.9, event.scenePos())
+
+        #self.zoom()
+        super().wheelEvent(event)
+
+    def pan(self):
+        pass
+
+    def zoom(self, zoom_value, point_interest):
+
+        point_interest = QtCore.QPoint(point_interest.x(), point_interest.y())
+        self.zoom_value *= zoom_value
+        print(self.zoom_value)
+        for point in self.points:
+            point_pos = point.pos()
+            interest_to_pos = point_pos - point_interest
+            zoomed_vector = interest_to_pos * zoom_value
+            offset_vector = zoomed_vector - interest_to_pos
+            new_pos = point_pos + offset_vector
+            point.setPos(new_pos)
+
+        center_pos = QtCore.QPoint(self.width()/2, self.height()/2)
+        print(center_pos)
+        print(point_interest)
+        if zoom_value <= 1:
+            offset = QtCore.QPoint(
+                (center_pos.x() - point_interest.x()) * self.zoom_value,
+                (center_pos.y() - point_interest.y()) * self.zoom_value
+            )
+        else:
+            offset = QtCore.QPoint(
+                (point_interest.x() - center_pos.x()) * self.zoom_value,
+                (point_interest.y() - center_pos.y()) * self.zoom_value
+            )
+        self.offset += offset
+        print(self.offset)
+        #self.update_points_positions()
+        self.update_view()
+
+
+    def update_points_positions(self):
+        for point in self.points:
+            x_value = point.get_x_value()
+            y_value = point.get_y_value()
+            new_pos = QtCore.QPoint(self.get_relative_x_to_real_x(x_value), self.get_relative_y_to_real_y(y_value))
+            point.setPos(new_pos)
+
     def mousePressEvent(self, event):
         """
         Only affects left click for now
@@ -525,7 +591,8 @@ class CurveScene(QtWidgets.QGraphicsScene):
         """
         if event.button() == QtCore.Qt.LeftButton:
             self.click_position = event.scenePos()
-            self.mouse_last_pos = event.scenePos()
+            self.mouse_last_pos = QtCore.QPoint(event.scenePos().x(), event.scenePos().y())
+            self.click_hold = True
 
             # Check if click collides with the curve
             collision_rect = self.addRect(
@@ -561,7 +628,10 @@ class CurveScene(QtWidgets.QGraphicsScene):
 
                 if not point_item:
                     # Create a new point item at the mouse position
-                    point_item = self.create_point_item(event.scenePos())
+                    point_position = event.scenePos()
+                    x_value = self.get_relative_x_to_real_x(point_position.x())
+                    y_value = self.get_relative_y_to_real_y(point_position.y())
+                    point_item = self.create_point_item(x_value, y_value, point_position)
                     point_index = self.get_point_index_from_pos(point_item)
                     self.points.insert(point_index, point_item)
                     self.selected_points = [point_item]
@@ -601,6 +671,7 @@ class CurveScene(QtWidgets.QGraphicsScene):
         Updates the selection square when click and drag with no selection
         :param QtCore.QEvent event: event
         """
+
         if event.buttons() == QtCore.Qt.LeftButton:
             if self.get_active_point() and self.selected_tangent:
                 point = self.get_active_point()
@@ -663,11 +734,16 @@ class CurveScene(QtWidgets.QGraphicsScene):
                     new_rect.setBottomLeft(pos)
 
                 self.selection_square.setRect(new_rect)
-
             self.mouse_last_pos = event.scenePos()
+            print(event.scenePos())
 
-            # Redraw the curve
-            self.update_view()
+        if event.buttons() == QtCore.Qt.MiddleButton:
+            print(self.mouse_last_pos)
+            print(event.scenePos())
+            self.offset += (self.mouse_last_pos - event.scenePos())
+            self.mouse_last_pos = event.scenePos()
+        # Redraw the curve
+        self.update_view()
 
     def mouseReleaseEvent(self, event):
         """
@@ -697,6 +773,7 @@ class CurveScene(QtWidgets.QGraphicsScene):
                 self.controller.set_curve_data(curve_data)
                 self.dirty = False
         self.selected_tangent = None
+        self.click_hold = False
         self.draw_selected_points()
 
     def update_point_order(self, point):
@@ -734,7 +811,7 @@ class CurveScene(QtWidgets.QGraphicsScene):
             index = len(compare_list)
         return index
 
-    def create_point_item(self, position, start_tangent_pos=None, end_tangent_pos=None, interpolation=None):
+    def create_point_item(self, x_value, y_value, position, start_tangent_pos=None, end_tangent_pos=None, interpolation=None):
         """
         Creates a CurvePoint at the given position
         :param QtCore.QPoint position: position of the point
@@ -744,8 +821,8 @@ class CurveScene(QtWidgets.QGraphicsScene):
         if not interpolation:
             interpolation = self.controller.get_interpolation()
         curve_point_item = CurvePoint(
-            0,
-            0,
+            x_value,
+            y_value,
             10,
             10,
             interpolation
@@ -932,8 +1009,10 @@ class BaseCurveEditor(QtWidgets.QWidget):
         self.view.setRenderHint(QtGui.QPainter.Antialiasing)
 
         self.setLayout(QtWidgets.QVBoxLayout())
+        self.curve_presets = CurvePresets(self)
         tool_bar = QtWidgets.QToolBar()
-        tool_bar.addWidget(CurvePresets(self))
+        tool_bar.addWidget(self.curve_presets)
+        self.curve_presets.linear_triggered()
         self.layout().addWidget(tool_bar)
         self.layout().addWidget(self.view)
         self.layout().addWidget(self.curve_settings)
