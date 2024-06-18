@@ -45,6 +45,9 @@ class MayaController(object):
     def set_view(self, view):
         self.view = view
 
+    def conform_name_for_maya(self, name):
+        return name.replace(":", "_")
+
     def add_biome(self, biome_name):
         default_layer_name = self.model.DEFAULT_LAYER_NAME
         biome_data = self.model.get_default_biome_data()
@@ -2376,7 +2379,7 @@ class MayaController(object):
         return "|".join((assets_group_path, asset_name))
 
     def _get_object_name_from_path(self, path):
-        return path.split("|")[-1]
+        return path.split("|")[-1].replace(":", "_")
 
     def _get_asset_visibility(self, biome_name, layer_name, asset_name):
         """
