@@ -5,10 +5,11 @@ import math
 import maya.cmds as cmds
 from ... model.biomes_model import BiomesModel
 from . import maya_utils, bifrost_utils
-from ...plugins.maya import biomes_node
 from ...files import maya as maya_files
 from ...files import bifrost as bifrost_files
 from ... utils import utils as global_utils
+
+BIOME_NODE_TYPE_NAME = "biomesNode"
 
 
 class MayaController(object):
@@ -38,9 +39,18 @@ class MayaController(object):
         self.view = view
         self.model = BiomesModel()
         self.init_model_from_scene()
-        self.bifrost_version = "2.3.1"
+        self.bifrost_version = self.get_bifrost_version()
         self.copied_layers = []  # List of copied layers data
         self.copied_assets = []  # List of copied assets data
+
+    def get_bifrost_version(self):
+        biomes_bifrost_version = "2.3.1"
+        maya_utils.load_plugin("bifrostGraph")
+        maya_bifrost_version = cmds.pluginInfo("bifrostGraph", q=True, v=True)
+
+        if int(maya_bifrost_version[:5].replace(".", "")) > int(biomes_bifrost_version.replace(".", "")):
+            biomes_bifrost_version = "2.7.1"
+        return biomes_bifrost_version
 
     def set_view(self, view):
         self.view = view
@@ -758,7 +768,7 @@ class MayaController(object):
         Initializes model with scene data
         """
         self.model.reset_biomes_data()
-        for biome_node in cmds.ls(type=biomes_node.BiomesNode.TYPE_NAME):
+        for biome_node in cmds.ls(type=BIOME_NODE_TYPE_NAME):
             biome_transform_path = cmds.listRelatives(biome_node, p=True, f=True)[0]
             biome_name = biome_transform_path.split("|")[-1]
             layers_transforms_path = self._get_layers_transforms_paths_for_biome(biome_transform_path)
@@ -805,8 +815,8 @@ class MayaController(object):
         biome_transform_dag_path = "{}{}".format(self._get_biomes_location(), biome_name)
         cmds.group(name=biome_name, em=True, w=True)
         cmds.createNode(
-            biomes_node.BiomesNode.TYPE_NAME,
-            name="{}_{}".format(biome_name, biomes_node.BiomesNode.TYPE_NAME),
+            BIOME_NODE_TYPE_NAME,
+            name="{}_{}".format(biome_name, BIOME_NODE_TYPE_NAME),
             parent=biome_transform_dag_path
         )
         # Add surfaces groups
@@ -2208,8 +2218,8 @@ class MayaController(object):
         return cmds.ls(
             "{}_{}".format(
                 biome_name,
-                biomes_node.BiomesNode.TYPE_NAME),
-            type=biomes_node.BiomesNode.TYPE_NAME,
+                BIOME_NODE_TYPE_NAME),
+            type=BIOME_NODE_TYPE_NAME,
             l=True)[0]
 
     def _get_layers_group_path(self, biome_name):
@@ -2376,7 +2386,7 @@ class MayaController(object):
         return "|".join((assets_group_path, asset_name))
 
     def _get_object_name_from_path(self, path):
-        return path.split("|")[-1]
+        return path.split("|")[-1].replace(":", "_")
 
     def _get_asset_visibility(self, biome_name, layer_name, asset_name):
         """
@@ -2955,7 +2965,6 @@ class MayaController(object):
             if self._get_connected_object_from_message(node_path, attribute) == value:
                 return attribute
 
-
     def _get_probability_factor(self):
         return 100
 
@@ -3021,13 +3030,13 @@ class MayaController(object):
         maya_plugins_path = "{}/plug-ins/".format(maya_version_path)
         maya_icons_path = "{}/prefs/icons".format(maya_version_path)
         biome_plugins_folder = global_utils.get_plugins_folder_path()
-        maya_biomes_plugin_path = "{}/maya/biomes_node.py".format(biome_plugins_folder)
+        maya_biomes_plugin_path = "{}/maya/biomes.py".format(biome_plugins_folder)
         biomes_icons_folder = global_utils.get_icons_folder_path()
         biomes_icon = "{}/{}".format(biomes_icons_folder, biomes_icon_name)
         if not os.path.exists(maya_plugins_path):
             os.mkdir(maya_plugins_path)
         global_utils.copy_file(maya_biomes_plugin_path, maya_plugins_path)
-        global_utils.copy_file(biomes_icon, "{}/out_{}.png".format(maya_icons_path, biomes_node.BiomesNode.TYPE_NAME))
+        global_utils.copy_file(biomes_icon, "{}/out_{}.png".format(maya_icons_path, BIOME_NODE_TYPE_NAME))
 
         # Get bifrost version
         bifrost_plugin = "bifrostGraph.py"
@@ -3056,7 +3065,7 @@ class MayaController(object):
                 except RuntimeError:
                     return False
 
-        maya_utils.load_plugin("biomes_node.py")
+        maya_utils.load_plugin("biomes.py")
 
         return True
 

@@ -1,6 +1,6 @@
 import maya.api.OpenMaya as om
 import maya.api.OpenMayaUI as omui
-
+from maya import utils
 
 def maya_useNewAPI():
     """
@@ -42,6 +42,12 @@ def initializePlugin(plugin):
     except:
         om.MGlobal.displayError("Failed to register node: {}".format(BiomesNode.TYPE_NAME))
 
+    else:
+        from biomes.plugins.maya.scripts import userSetup
+        user_setup_file = userSetup.__file__.replace("\\", "/")
+        with open(user_setup_file, "r") as file:
+            utils.executeDeferred(file.read())
+
 
 def uninitializePlugin(plugin):
     plugin_fn = om.MFnPlugin(plugin)
@@ -50,3 +56,4 @@ def uninitializePlugin(plugin):
         plugin_fn.deregisterNode(BiomesNode.TYPE_ID)
     except:
         om.MGlobal.displayError("Failed to deregister node: {}".format(BiomesNode.TYPE_NAME))
+

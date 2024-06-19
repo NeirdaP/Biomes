@@ -1,0 +1,18 @@
+{
+    "AminoConfigurations": [
+      {
+        "libraryName": "Biomes",
+        "libraryVersion": "1.0.0",
+        "jsonLibs": [
+          {
+            "path": "asset",
+            "files": [ ]
+          },
+          {
+            "path": "surface",
+            "files": [ ]
+          }
+        ]
+      }
+    ]
+  }

@@ -17,21 +17,10 @@ def setup_environment():
 
 def show_biomes_for_maya():
 
-    from biomes.controller.maya import maya_utils
     from biomes.ui.ui_biomes_window import MainWindow
-    from biomes.ui.biomes_widgets import MessageBox
     from biomes.controller.maya.maya_controller import MayaController
 
     maya_controller = MayaController()
-    success = maya_controller.initialize_plugin()
-    if not success:
-        maya_window = maya_utils.get_main_window()
-        message_box = MessageBox(title="Biomes Install",
-                                 text="Bifrost already in use, please restart in order to install Biomes correctly",
-                                 parent=maya_window)
-        message_box.show()
-        return
-
     biomes_window = MainWindow(maya_controller)
     maya_controller.set_view(biomes_window)
     dock(biomes_window)
