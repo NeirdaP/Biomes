@@ -22,7 +22,7 @@ def add_node(graph_path, node_type, name="", parent="/", connect_to=None):
         node_name = cmds.vnnCompound(graph_path, parent, addNode=node_type, connectTo=connect_to)[0]
     except Exception as e:
         raise Exception("Failed to add node type '{}' in graph '{}' with parent '{}' connecting to '{}': {}".format(
-            graph_path, node_type, parent, connect_to, e
+            node_type, graph_path, parent, connect_to, e
         ))
     if name:
         rename_node(graph_path, node_name, name, parent=parent)
