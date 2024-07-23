@@ -150,6 +150,9 @@ class MainWindow(QtWidgets.QWidget):
     def update_assets_view(self):
         self.layer_settings.assets_settings.update_view()
 
+    def update_textures_view(self):
+        self.layer_settings.mask_settings.textures_table.update_view()
+
     def update_biomes_view(self):
         self.biome_section.biomes_combo_box.update_view()
 

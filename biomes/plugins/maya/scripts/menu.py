@@ -6,7 +6,6 @@ MENU_LABEL = "Biomes"
 
 def open_biomes(args):
     from biomes.biomes_for_maya import show_biomes_for_maya
-    print(args)
     show_biomes_for_maya()
 
 

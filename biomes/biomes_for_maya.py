@@ -1,18 +1,9 @@
-
-import sys
-import os
 import shiboken2
 
 from qtpy import QtWidgets, QtCore
 
 import maya.cmds as cmds
 from maya import OpenMayaUI as omui
-
-
-def setup_environment():
-    biomes_module_path = os.path.dirname(os.path.dirname(__file__)).replace("\\", "/")
-    if biomes_module_path not in sys.path:
-        sys.path.append(biomes_module_path)
 
 
 def show_biomes_for_maya():
