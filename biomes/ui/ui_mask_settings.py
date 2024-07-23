@@ -1,11 +1,58 @@
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 
-from biomes.ui.biomes_widgets import SettingsWidget
+from biomes.ui.biomes_widgets import SettingsWidget, MessageBox
 from biomes.ui.ui_table import TableWithButtons
+from biomes.ui.biomes_widgets import NameItem
+
+
+class TextureNameItem(NameItem):
+
+    def name_changed(self):
+        if not self.name == self.text():
+            biome_name = self.main_window.get_current_biome()
+            layer_name = self.main_window.get_current_layer()
+            texture_name = self.controller.rename_texture(biome_name, layer_name, self.name, self.text())
+            self.name = texture_name
+            self.setText(texture_name)
 
 
 class TexturesTable(TableWithButtons):
-    pass
+
+    def _get_data(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        textures_data = self.controller.get_textures_data(biome_name, layer_name)
+
+        rows_data = []
+        for texture_name in textures_data.keys():
+            rows_data.append([texture_name])
+        return rows_data
+
+    def _add(self):
+        selection_error_message = self.controller.assert_selection_for_texture_creation()
+        selection_error_message = selection_error_message
+        if selection_error_message:
+            MessageBox(title="Add Texture",
+                       text=selection_error_message,
+                       parent=self).show()
+            return
+
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+
+        self.controller.add_textures(biome_name, layer_name)
+        self.main_window.update_textures_view()
+
+    def _remove(self, names):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        self.controller.remove_textures(biome_name, layer_name, names)
+
+    def row_items(self):
+        return [TextureNameItem]
+
+    def items_flags(self):
+        return [QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsEditable]
 
 
 class MaskSettings(SettingsWidget):
@@ -47,6 +94,7 @@ class MaskSettings(SettingsWidget):
         self.spatial_gradient_check_box.toggled.connect(self._spatial_gradient_changed)
         self.spatial_gradient_cull.toggled.connect(self._spatial_gradient_cull_changed)
         self.spatial_gradient_scale.toggled.connect(self._spatial_gradient_scale_changed)
+        self.textures_check_box.toggled.connect(self._textures_enabled_changed)
 
     def set_data(self, mask_data):
         self.spatial_gradient_check_box.setChecked(mask_data["spatial_gradient"])
@@ -70,6 +118,7 @@ class MaskSettings(SettingsWidget):
             return
         mask_data = self.controller.get_mask_data(biome_name, layer_name)
         self.set_data(mask_data)
+        self.textures_table.update_view()
 
     def _spatial_gradient_changed(self):
         biome_name = self.main_window.get_current_biome()
@@ -200,6 +249,15 @@ class MaskSettings(SettingsWidget):
 
         self.controller.set_noise_seed(biome_name, layer_name, value)
 
+    def _textures_enabled_changed(self):
+        biome_name = self.main_window.get_current_biome()
+        layer_name = self.main_window.get_current_layer()
+        value = self.textures_check_box.isChecked()
+
+        if value == self.controller.get_textures_enabled(biome_name, layer_name):
+            return
+
+        self.controller.set_textures_enabled(biome_name, layer_name, value)
 
 
 

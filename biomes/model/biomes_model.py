@@ -77,6 +77,21 @@ class BiomesModel(object):
 
         return asset_data
 
+    def add_texture(self, biome_name, layer_name, texture_name, file_node, texture_data=None):
+        if not texture_data:
+            texture_data = self.get_default_texture_data(texture_name, file_node)
+        textures_data = self.get_textures_data(biome_name, layer_name)
+        texture_unique_name = self.make_name_unique(texture_name, textures_data)
+        texture_data["name"] = texture_unique_name
+        textures_data[texture_unique_name] = texture_data
+        self.set_textures_data(biome_name, layer_name, textures_data)
+        return texture_data
+
+    def remove_texture(self, biome_name, layer_name, texture_name):
+        textures_data = self.get_textures_data(biome_name, layer_name)
+        textures_data.pop(texture_name)
+        self.set_textures_data(biome_name, layer_name, textures_data)
+
     def add_asset(self, biome_name, layer_name, asset_name, asset_data=None):
         """
         Add an asset to the given layer from the given biome with the given asset_data
@@ -124,6 +139,23 @@ class BiomesModel(object):
         self.remove_layer(biome_name, layer_name)
         new_layer_data = self.add_layer(biome_name, new_layer_name, layer_data)
         return new_layer_data
+
+    def rename_texture(self, biome_name, layer_name, texture_name, new_texture_name):
+        """
+        Removes the texture_name key and move all of its data to new_texture_name key for the given layer
+        :param biome_name: layer's biome name
+        :param layer_name: asset's layer name
+        :param texture_name: name of texture to rename
+        :param new_texture_name: new name for the texture
+        :return: new texture data
+        :rtype: dict
+        """
+
+        texture_data = self.get_texture_data(biome_name, layer_name, texture_name)
+        self.remove_texture(biome_name, layer_name, texture_name)
+        new_texture_data = self.add_texture(biome_name, layer_name, new_texture_name, texture_data)
+
+        return new_texture_data
 
     def rename_asset(self, biome_name, layer_name, asset_name, new_asset_name):
         """
@@ -585,6 +617,10 @@ class BiomesModel(object):
         mask_data = self.get_mask_data(biome_name, layer_name)
         mask_data["noise_seed"] = value
 
+    def set_textures_enabled(self, biome_name, layer_name, value):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["textures_enabled"] = value
+
     def set_asset_probability(self, biome_name, layer_name, asset_name, value):
         asset_data = self.get_asset_data(biome_name, layer_name, asset_name)
         asset_data["probability"] = value
@@ -723,6 +759,9 @@ class BiomesModel(object):
 
     def get_noise_seed(self, biome_name, layer_name):
         return self.get_mask_data(biome_name, layer_name)["noise_seed"]
+
+    def get_textures_enabled(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["textures_enabled"]
 
     @staticmethod
     def make_name_unique(name, data):
@@ -867,6 +906,12 @@ class BiomesModel(object):
     def get_mask_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["mask"]
 
+    def get_textures_data(self, biome_name, layer_name):
+        return self.get_mask_data(biome_name, layer_name)["textures"]
+
+    def get_texture_data(self, biome_name, layer_name, texture_name):
+        return self.get_textures_data(biome_name, layer_name)[texture_name]
+
     def set_scattering_data(self, biome_name, layer_name, scattering_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["scattering"] = scattering_data
@@ -874,6 +919,10 @@ class BiomesModel(object):
     def set_mask_data(self, biome_name, layer_name, mask_data):
         layer_data = self.get_layer_data(biome_name, layer_name)
         layer_data["mask"] = mask_data
+
+    def set_textures_data(self, biome_name, layer_name, textures_data):
+        mask_data = self.get_mask_data(biome_name, layer_name)
+        mask_data["textures"] = textures_data
 
     def get_layer_transforms_data(self, biome_name, layer_name):
         return self.get_layer_data(biome_name, layer_name)["transforms"]
@@ -946,6 +995,12 @@ class BiomesModel(object):
             "falloff_radius": 10
         }
 
+    def get_default_texture_data(self, texture_name, file_node=None):
+        return {
+            "name": texture_name,
+            "file_node": file_node
+        }
+
     def get_default_biome_surface_data(self, surface_name):
         surface_data = self.get_default_surface_data(surface_name)
         surface_data["parent"] = "biome"
@@ -995,8 +1050,13 @@ class BiomesModel(object):
             "frequency_ratio": 0.5,
             "time": 0,
             "time_ratio": 1.5,
-            "noise_seed": 0
+            "noise_seed": 0,
+            "textures_enabled": False,
+            "textures": self.get_default_textures_data()
         }
+
+    def get_default_textures_data(self):
+        return {}
 
     def get_default_surfaces_data(self):
         return {}

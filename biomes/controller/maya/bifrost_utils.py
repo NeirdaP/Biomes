@@ -18,8 +18,12 @@ def add_node(graph_path, node_type, name="", parent="/", connect_to=None):
     it's true name...
     To avoid any problem, make sure the name of the node is unique if you give one
     """
-    node_name = cmds.vnnCompound(graph_path, parent, addNode=node_type, connectTo=connect_to)[0]
-
+    try:
+        node_name = cmds.vnnCompound(graph_path, parent, addNode=node_type, connectTo=connect_to)[0]
+    except Exception as e:
+        raise Exception("Failed to add node type '{}' in graph '{}' with parent '{}' connecting to '{}': {}".format(
+            graph_path, node_type, parent, connect_to, e
+        ))
     if name:
         rename_node(graph_path, node_name, name, parent=parent)
         node_name = name
@@ -67,6 +71,24 @@ def add_input_node(graph_path, name="", parent="/", connect_to=None):
     return node_name
 
 
+def add_output_node(graph_path, name="", parent="/", connect_to=None):
+    """
+    Adds an output node
+    :param str graph_path: dag path of bifrost graph
+    :param str name: name of the output node
+    :param str parent: parent compound where the new node will be located (root of graph by default)
+    :param str connect_to: will try to connect to the given existing node
+    :return: output node name
+    :rtype: str
+    """
+
+    node_name = cmds.vnnCompound(graph_path, parent, addIONode=False, connectTo=connect_to)[0]
+    if name:
+        cmds.vnnCompound(graph_path, parent, renameNode=(node_name, name))
+        node_name = name
+    return node_name
+
+
 def add_merge_geometry(graph_path, name="", parent="/", connect_to=None):
     """
     Adds a merge geometry node
@@ -98,14 +120,27 @@ def add_build_array(graph_path, name="", parent="/", connect_to=None):
 
 def pause_graph(graph_path):
     """
-    Pause the given graph, making not evaluate it's content
+    Pause the given graph, making it not evaluate it's content
     :param str graph_path: dag path of bifrost graph
-    :return: value before graph were pause
+    :return: value before graph were paused
     :rtype: bool
     """
     pause_plug = "{}.runOnDemand".format(graph_path)
     paused = cmds.getAttr(pause_plug)
     cmds.setAttr(pause_plug, True)
+    return paused
+
+
+def unpause_graph(graph_path):
+    """
+    Pause the given graph, making it evaluate it's content
+    :param str graph_path: dag path of bifrost graph
+    :return: value before graph were unpaused
+    :rtype: bool
+    """
+    pause_plug = "{}.runOnDemand".format(graph_path)
+    paused = cmds.getAttr(pause_plug)
+    cmds.setAttr(pause_plug, False)
     return paused
 
 
@@ -163,7 +198,7 @@ def connect_node_to_port(graph_path, source_node, destination_port, parent="/"):
     """
     Connect the source port to the destination port
     :param str graph_path: dag path of graph
-    :param str source_port: source port ex: '/my_node.port_name' (must exist)
+    :param str source_node: source node ex: '/my_node' (must exist)
     :param destination_port: destincaton port ex: '/my_node.port_name' (must exist)
     """
     if not parent.endswith("/"):
@@ -198,6 +233,7 @@ def disconnect_port(graph_path, node, port_name, parent="/"):
             disconnect=True
         )
 
+
 def add_input_port(graph_path, node, port_name="port", input_type="auto", default_value=None, port_options=None):
     """
     Adds an input port to given node
@@ -223,8 +259,9 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
     if "Object" in output_type:
         output_type = get_amino_object_type_from_version()
 
-    if " " in default_value:
-        output_type = "array<{}>".format(output_type)
+    if default_value:
+        if " " in default_value:
+            output_type = "array<{}>".format(output_type)
     if not port_options and default_value:
         port_options = "pathinfo={path=" + default_value.replace("|", "/") + "}"
     cmds.vnnNode(graph_path, node, createOutputPort=(port_name, output_type), portOptions=port_options)

@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.utils import utils
-from biomes.ui.biomes_widgets import BaseConfirmDialog, BaseButton, TableWidget, NameItem
+from biomes.ui.biomes_widgets import BaseConfirmDialog, BaseButton, TableWidget, NameItem, NameDelegate
 
 
 class TableWithButtons(QtWidgets.QWidget):
@@ -12,11 +12,11 @@ class TableWithButtons(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QVBoxLayout())
         self.table = Table(self)
         self.buttons = TableButtons(self)
-
         self.layout().addWidget(self.table)
         self.layout().addWidget(self.buttons)
 
         self.table.horizontalHeader().setSectionResizeMode(self.stretch_column_index(), QtWidgets.QHeaderView.Stretch)
+        self.table.setItemDelegate(NameDelegate())
 
     def get_selected_items(self):
         return self.table.get_selected_items()
@@ -179,6 +179,7 @@ class Table(TableWidget):
         self.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.Stretch)
         self.horizontalHeader().hide()
         self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectItems)
+        self.itemChanged.connect(self._item_changed)
 
     def set_data(self, data):
         self.clear()
@@ -187,6 +188,10 @@ class Table(TableWidget):
 
     def get_selected_items(self):
         return [item.text() for item in self.selectedItems()]
+
+    def _item_changed(self, item):
+        if isinstance(item, NameItem):
+            item.name_changed()
 
     def _add(self, row_data):
         """

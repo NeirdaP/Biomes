@@ -97,9 +97,9 @@ class AssetNameItem(NameItem):
         if not self.name == self.text():
             biome_name = self.main_window.get_current_biome()
             layer_name = self.main_window.get_current_layer()
-            layer_name = self.controller.rename_asset(biome_name, layer_name, self.name, self.text())
-            self.name = layer_name
-            self.setText(layer_name)
+            asset_name = self.controller.rename_asset(biome_name, layer_name, self.name, self.text())
+            self.name = asset_name
+            self.setText(asset_name)
 
 
 class ProbabilitySlider(PercentSlider):

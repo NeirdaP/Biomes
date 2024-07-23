@@ -11,6 +11,10 @@
           {
             "path": "surface",
             "files": [ ]
+          },
+		  {
+            "path": "texture",
+            "files": [ ]
           }
         ]
       }

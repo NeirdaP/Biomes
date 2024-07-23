@@ -1,6 +1,4 @@
 import maya.cmds as cmds
-from maya import utils
-
 
 if not cmds.about(batch=True):
     from maya import utils
