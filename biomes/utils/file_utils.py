@@ -44,16 +44,18 @@ def copy_file(
         ensure_dir_exists=True, skip_pattern=None):
     """
     Copy a source file into a folder
-    :param (str) source: Source path
-    :param (str) destination: Destination folder/file path
-    :param (str) destination_name: Optional destination file name (otherwise it
+    (str) source: Source path
+    (str) destination: Destination folder/file path
+    (str) destination_name: Optional destination file name (otherwise it
      will take the source file name)
-    :param (int) if_exists_behavior: REPLACE_IF_EXISTS, UPDATE_IF_EXISTS,
+    (int) if_exists_behavior: REPLACE_IF_EXISTS, UPDATE_IF_EXISTS,
     RENAME_IF_EXISTS : Behavior if the folder already exists
-    :param logger: Function that permit to treat messages
-    :param ensure_dir_exists: ensures all dirs from given path exists
-    :param (str) skip_pattern: fnmatch pattern which will skip file copy
-    :return: Destination file
+    Args:
+logger: Function that permit to treat messages
+    Args:
+ensure_dir_exists: ensures all dirs from given path exists
+    (str) skip_pattern: fnmatch pattern which will skip file copy
+    :Returns: Destination file
     """
     import shutil
     import os

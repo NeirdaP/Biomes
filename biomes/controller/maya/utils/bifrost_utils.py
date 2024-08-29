@@ -6,16 +6,17 @@ def add_node(graph_path, node_type, name="", parent="/", connect_to=None):
     Adds a node to the graph with the given name
     Beware if you give a name to the node, the created node name might not be the given name
     if a node with the same name already exists at that location
-    :param str graph_path: path of the graph to add the node to
-    :param str node_type: type of the bifrost node
-    :param str name: name to give to the created node
-    :param str parent: location of the added node in the graph (root by default)
-    :param str connect_to: will try to connect to the given existing node
-    :return: node name
-    :rtype: str
+    Args:
+        graph_path (str): path of the graph to add the node to
+        node_type (str): type of the bifrost node
+        name (str): name to give to the created node
+        parent (str): location of the added node in the graph (root by default)
+        connect_to (str): will try to connect to the given existing node
+    Returns:
+        node name (str)
     WARNING: if a specific name is given, the returned value could not be the exact name of the created node
-    as if the name is already taken when renaming it to the correct name, maya will rename it by itself without returning
-    it's true name...
+    as if the name is already taken when renaming it to the correct name,
+    maya will rename it by itself without returning it's true name...
     To avoid any problem, make sure the name of the node is unique if you give one
     """
     try:
@@ -33,10 +34,11 @@ def add_node(graph_path, node_type, name="", parent="/", connect_to=None):
 def rename_node(graph_path, node_name, new_node_name, parent="/"):
     """
     Renames the given node
-    :param str graph_path: path of the graph to add the node to
-    :param str node_name: name of the node to rename
-    :param str new_node_name: new name of the node
-    :param str parent: location of the node in the graph (root by default)
+    Args:
+        graph_path (str): path of the graph to add the node to
+        node_name (str): name of the node to rename
+        new_node_name (str): new name of the node
+        parent (str): location of the node in the graph (root by default)
     """
 
     cmds.vnnCompound(graph_path, parent, renameNode=(node_name, new_node_name))
@@ -45,10 +47,11 @@ def rename_node(graph_path, node_name, new_node_name, parent="/"):
 def rename_compound_port(graph_path, node_path, port_name, new_port_name):
     """
     Renames the given port
-    :param str graph_path: dag path of the bifrost graph
-    :param str node_path: path of the node relative to the graph
-    :param str port_name: name of port to rename
-    :param str new_port_name: new name for the port
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        node_path (str): path of the node relative to the graph
+        port_name (str): name of port to rename
+        new_port_name (str): new name for the port
     """
     cmds.vnnCompound(graph_path, node_path, renamePort=(port_name, new_port_name))
 
@@ -56,12 +59,13 @@ def rename_compound_port(graph_path, node_path, port_name, new_port_name):
 def add_input_node(graph_path, name="", parent="/", connect_to=None):
     """
     Adds an input node
-    :param str graph_path: dag path of bifrost graph
-    :param str name: name of the input node
-    :param str parent: parent compound where the new node will be located (root of graph by default)
-    :param str connect_to: will try to connect to the given existing node
-    :return: input node name
-    :rtype: str
+    Args:
+        graph_path (str): dag path of bifrost graph
+        name (str): name of the input node
+        parent (str): parent compound where the new node will be located (root of graph by default)
+        connect_to (str): will try to connect to the given existing node
+    Returns:
+        (str): input node name
     WARNING: See add_node warning
     """
     node_name = cmds.vnnCompound(graph_path, parent, addIONode=True, connectTo=connect_to)[0]
@@ -74,12 +78,13 @@ def add_input_node(graph_path, name="", parent="/", connect_to=None):
 def add_output_node(graph_path, name="", parent="/", connect_to=None):
     """
     Adds an output node
-    :param str graph_path: dag path of bifrost graph
-    :param str name: name of the output node
-    :param str parent: parent compound where the new node will be located (root of graph by default)
-    :param str connect_to: will try to connect to the given existing node
-    :return: output node name
-    :rtype: str
+    Args:
+        graph_path (str): dag path of bifrost graph
+        name (str): name of the output node
+        parent (str): parent compound where the new node will be located (root of graph by default)
+        connect_to (str): will try to connect to the given existing node
+    Returns:
+        (str): output node name
     """
 
     node_name = cmds.vnnCompound(graph_path, parent, addIONode=False, connectTo=connect_to)[0]
@@ -92,12 +97,13 @@ def add_output_node(graph_path, name="", parent="/", connect_to=None):
 def add_merge_geometry(graph_path, name="", parent="/", connect_to=None):
     """
     Adds a merge geometry node
-    :param str graph_path: dag path of the bifrost graph
-    :param str name: name of the node
-    :param str parent: parent compound where the node will be added (root of graph by default)
-    :param str or None connect_to: if given a node name, will try to connect the new node to the given node if possible
-    :return: new node name
-    :rtype: str
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        name (str): name of the node
+        parent (str): parent compound where the node will be added (root of graph by default)
+        connect_to (str): if given a node name, will try to connect the new node to the given node if possible
+    Returns:
+        (str): new node name
     """
     return add_node(
         graph_path=graph_path,
@@ -121,9 +127,10 @@ def add_build_array(graph_path, name="", parent="/", connect_to=None):
 def pause_graph(graph_path):
     """
     Pause the given graph, making it not evaluate it's content
-    :param str graph_path: dag path of bifrost graph
-    :return: value before graph were paused
-    :rtype: bool
+    Args:
+        graph_path (str): dag path of bifrost graph
+    Returns:
+        (bool): value before graph were paused
     """
     pause_plug = "{}.runOnDemand".format(graph_path)
     paused = cmds.getAttr(pause_plug)
@@ -134,9 +141,10 @@ def pause_graph(graph_path):
 def unpause_graph(graph_path):
     """
     Pause the given graph, making it evaluate it's content
-    :param str graph_path: dag path of bifrost graph
-    :return: value before graph were unpaused
-    :rtype: bool
+    Args:
+        graph_path (str): dag path of bifrost graph
+    Returns:
+        (str): value before graph were un-paused
     """
     pause_plug = "{}.runOnDemand".format(graph_path)
     paused = cmds.getAttr(pause_plug)
@@ -166,11 +174,12 @@ def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"
 def get_port_value(graph_path, node_path, port_name):
     """
     Gets the value of a port
-    :param str graph_path: dag path of bifrost graph
-    :param str node_path: path of node relative to the graph
-    :param str port_name: name of port
-    :return: value of attribute
-    :rtype: Depends on the attribute data type
+    Args:
+        graph_path (str): dag path of bifrost graph
+        node_path (str): path of node relative to the graph
+        port_name (str): name of port
+    Returns:
+        (str): value of attribute
     """
     return cmds.vnnNode(graph_path, node_path, queryPortDefaultValues=port_name)
 
@@ -178,10 +187,11 @@ def get_port_value(graph_path, node_path, port_name):
 def set_port_value(graph_path, node_path, port_name, value):
     """
     Sets the value of a port
-    :param str graph_path: dag path of bifrost graph
-    :param str node_path: path of node relative to the graph
-    :param str port_name: name of port
-    :param value: value to set
+    Args:
+        graph_path (str): dag path of bifrost graph
+        node_path (str): path of node relative to the graph
+        port_name (str): name of port
+        value (str): value to set
     """
     cmds.vnnNode(graph_path, node_path, setPortDefaultValues=(port_name, value))
 
@@ -197,9 +207,10 @@ def get_node_output_ports(graph_path, node):
 def connect_node_to_port(graph_path, source_node, destination_port, parent="/"):
     """
     Connect the source port to the destination port
-    :param str graph_path: dag path of graph
-    :param str source_node: source node ex: '/my_node' (must exist)
-    :param destination_port: destincaton port ex: '/my_node.port_name' (must exist)
+    Args:
+        graph_path (str): dag path of graph
+        source_node (str): source node ex: '/my_node' (must exist)
+        destination_port (str): destination port ex: '/my_node.port_name' (must exist)
     """
     if not parent.endswith("/"):
         parent += "/"
@@ -213,10 +224,11 @@ def connect_node_to_port(graph_path, source_node, destination_port, parent="/"):
 def disconnect_port(graph_path, node, port_name, parent="/"):
     """
     Disconnect port from all of its connections
-    :param graph_path: dag path of graph
-    :param str node: node name
-    :param str port_name: port name
-    :param str parent: root of node
+    Args:
+        graph_path (str): dag path of graph
+        node (str): node name
+        port_name (str): port name
+        parent (str): root of node
     """
     connected_ports = cmds.vnnNode(
         graph_path,
@@ -237,11 +249,12 @@ def disconnect_port(graph_path, node, port_name, parent="/"):
 def add_input_port(graph_path, node, port_name="port", input_type="auto", default_value=None, port_options=None):
     """
     Adds an input port to given node
-    :param str graph_path: dag path of the bifrost graph
-    :param str node: path of the node relative to the given graph, ex: '/node'
-    :param str port_name: name of port
-    :param str input_type: input type of the added port
-    :param str port_options: port options
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        node (str): path of the node relative to the given graph, ex: '/node'
+        port_name (str): name of port
+        input_type (str): input type of the added port
+        port_options (str): port options
     """
     cmds.vnnNode(graph_path, node, createInputPort=(port_name, input_type), portOptions=port_options)
 
@@ -249,12 +262,13 @@ def add_input_port(graph_path, node, port_name="port", input_type="auto", defaul
 def add_output_port(graph_path, node, port_name="port", output_type="Amino::Object", default_value=None, port_options=None):
     """
     Adds an output port to given node
-    :param str graph_path: dag path of the bifrost graph
-    :param str node: path of the node relative to the given graph, ex: '/node'
-    :param str port_name: name of port
-    :param str output_type: output type of the added port
-    :param str default_value: default value to set
-    :param str port_options: port options, if this is given, will prevail on default_value
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        node (str): path of the node relative to the given graph, ex: '/node'
+        port_name (str): name of port
+        output_type (str): output type of the added port
+        default_value (str): default value to set
+        port_options (str): port options, if this is given, will prevail on default_value
     """
     if "Object" in output_type:
         output_type = get_amino_object_type_from_version()
@@ -270,11 +284,12 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
 def add_compound(graph_path, name="compound", parent="/"):
     """
     Adds a compound with the given name
-    :param str graph_path: dag path of the bifrost graph to add the compound
-    :param str name: name of compound
-    :param str parent: parent compound (root of graph by default)
-    :return: path of compound from the give graph
-    :rtype: str
+    Args:
+        graph_path (str): dag path of the bifrost graph to add the compound
+        name (str): name of compound
+        parent (str): parent compound (root of graph by default)
+    Returns:
+        (str): path of compound from the give graph
     """
     name = cmds.vnnCompound(graph_path, parent, create=name)
     return name
@@ -283,11 +298,12 @@ def add_compound(graph_path, name="compound", parent="/"):
 def add_asset(graph_path, name="biomes_asset", parent="/"):
     """
     Adds a biomes asset compound
-    :param str graph_path: dag path of the bifrost graph to add the compound
-    :param str name: name of asset
-    :param str parent: parent compound (root of graph by default)
-    :return: path of compound from the given graph
-    :rtype: str
+    Args:
+        graph_path (str): dag path of the bifrost graph to add the compound
+        name (str): name of asset
+        parent (str): parent compound (root of graph by default)
+    Returns:
+        (str): path of compound from the given graph
     """
 
     name = add_node(
@@ -303,11 +319,12 @@ def add_asset(graph_path, name="biomes_asset", parent="/"):
 def add_subtract_surface(graph_path, name="subtractive_surface", parent="/"):
     """
     Adds a subtract surface compound
-    :param str graph_path: dag path of the bifrost graph to add the compound
-    :param str name: name of node
-    :param str parent: parent compound (root of graph by default)
-    :return: path of compound from the given graph
-    :rtype: str
+    Args:
+        graph_path (str): dag path of the bifrost graph to add the compound
+        name (str): name of node
+        parent (str): parent compound (root of graph by default)
+    Returns:
+        (str): path of compound from the given graph
     """
     name = add_node(
         graph_path=graph_path,
@@ -322,10 +339,12 @@ def add_subtract_surface(graph_path, name="subtractive_surface", parent="/"):
 def connect_port_to_compound(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
-    :param str graph_path: dag path of graph
-    :param str source_port: source port ex: '/my_node.port_name' (must exist)
-    :param str destination_port: destination port ex: '/my_node.port_name'
-    :param bool create: Create the destination port if does not exist
+    Args:
+        graph_path (str): dag path of graph
+        source_port (str): source port ex: '/my_node.port_name' (must exist)
+        destination_port (str): destination port ex: '/my_node.port_name'
+        create (str): Create the destination port if does not exist
+
     The source port must be a node port, not a compound port
     The destination_port must be a compound port, not a node port
     """
@@ -338,7 +357,7 @@ def connect_port_to_compound(graph_path, source_port, destination_port, create=T
 
         port_name = ".".join(destination_port.split(".")[1:])
         node = destination_port.split(".")[0]
-        add_compound_input_port(graph_path, node, port_name)
+        add_input_port(graph_path, node, port_name)
         try:
             cmds.vnnConnect(graph_path, source_port, destination_port)
         except RuntimeError:
@@ -349,10 +368,12 @@ def connect_port_to_compound(graph_path, source_port, destination_port, create=T
 def connect_compound_to_port(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
-    :param str graph_path: dag path of graph
-    :param str source_port: source port ex: '/my_node.port_name' (must exist)
-    :param str destination_port: destination port ex: '/my_node.port_name'
-    :param bool create: Create the destination port if does not exist
+    Args:
+        graph_path (str): dag path of graph
+        source_port (str): source port ex: '/my_node.port_name' (must exist)
+        destination_port (str): destination port ex: '/my_node.port_name'
+        create (str): Create the destination port if does not exist
+
     The source port must be a node compound, not a node port
     The destination_port must be a node port, not a compound port
     """
@@ -366,7 +387,7 @@ def connect_compound_to_port(graph_path, source_port, destination_port, create=T
 
         port_name = ".".join(destination_port.split(".")[1:])
         node = destination_port.split(".")[0]
-        add_compound_input_port(graph_path, node, port_name)
+        add_input_port(graph_path, node, port_name)
         try:
             cmds.vnnConnect(graph_path, source_port, destination_port)
         except RuntimeError:
@@ -382,10 +403,11 @@ def is_compound(graph_path, node, parent="/"):
 def connect_ports(graph_path, source_port, destination_port, create=True):
     """
     Connect the source port to the destination port
-    :param str graph_path: dag path of graph
-    :param str source_port: source port ex: '/my_node.port_name' (must exist)
-    :param str destination_port: destinaton port ex: '/my_node.port_name'
-    :param bool create: Creates destination port if does not exist
+    Args:
+        graph_path (str): dag path of graph
+        source_port (str): source port ex: '/my_node.port_name' (must exist)
+        destination_port (str): destination port ex: '/my_node.port_name'
+        create (str): Creates destination port if does not exist
     The destination_port must not be a compound port
     """
 
@@ -410,10 +432,11 @@ def connect_node_to_compound(graph_path, source_node, destination_compound, pare
     """
     Connects all outputs from the given source_node to the destination_compound
     Adds input ports to the destination compound if they don't exist
-    :param graph_path: dag path of the bifrost graph
-    :param source_node: name of the source node
-    :param destination_compound: name of destination compound
-    :param parent: name of the parent compound where the objects are located, ("root of graph by default")
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        source_node (str): name of the source node
+        destination_compound (str): name of destination compound
+        parent (str): name of the parent compound where the objects are located, ("root of graph by default")
     """
     if not parent.endswith("/"):
         parent += "/"
@@ -431,10 +454,11 @@ def connect_nodes(graph_path, source_node, destination_node, parent="/"):
     """
     Connects all outputs from the given source_node to the destination_node
     Adds input ports to the destination compound if they don't exist
-    :param graph_path: dag path of the bifrost graph
-    :param source_node: name of the source node
-    :param destination_node: name of destination node
-    :param parent: name of the parent compound where the objects are located, ("root of graph by default")
+    Args:
+        graph_path (str): dag path of the bifrost graph
+        source_node (str): name of the source node
+        destination_node (str): name of destination node
+        parent (str): name of the parent compound where the objects are located, ("root of graph by default")
     """
     if not parent.endswith("/"):
         parent += "/"
@@ -451,11 +475,12 @@ def connect_nodes(graph_path, source_node, destination_node, parent="/"):
 def node_exists(graph_path, node, parent="/"):
     """
     Checks if the given node exists in the given graph
-    :param str graph_path: dag path of bifrost node
-    :param str node: node name to check
-    :param str parent: parent compound where the node is located (root of graph by default)
-    :return: Does the node exist
-    :rtype: bool
+    Args:
+        graph_path (str): dag path of bifrost node
+        node (str): node name to check
+        parent (str): parent compound where the node is located (root of graph by default)
+    Returns:
+        Does the node exist
     """
     return node in cmds.vnnCompound(graph_path, parent, listNodes=True)
 
@@ -463,9 +488,10 @@ def node_exists(graph_path, node, parent="/"):
 def remove_node(graph_path, node, parent="/"):
     """
     Removes the given node
-    :param str graph_path: dag path of bifrost node
-    :param str node: node name to remove
-    :param str parent: parent compound where the node is located (root of graph by default)
+    Args:
+        graph_path (str): dag path of bifrost node
+        node (str): node name to remove
+        parent (str): parent compound where the node is located (root of graph by default)
     """
     cmds.vnnCompound(graph_path, parent, removeNode=node)
 
@@ -473,9 +499,10 @@ def remove_node(graph_path, node, parent="/"):
 def remove_nodes(graph_path, nodes, parent="/"):
     """
     Removes the given nodes
-    :param str graph_path: dag path of bifrost node
-    :param list[str] nodes: node names to remove
-    :param str parent: parent compound where nodes are located (root of graph by default)
+    Args:
+        graph_path (str): dag path of bifrost node
+        nodes (list[str]): node names to remove
+        parent (str): parent compound where nodes are located (root of graph by default)
     """
     for node in nodes:
         remove_node(graph_path, node, parent=parent)
@@ -488,10 +515,12 @@ def remove_compound_port(graph_path, port, parent="/"):
 def list_ports(graph_path, node):
     """
     Lists ports of given node
-    :param str graph_path: dag path of bifrost node
-    :param str node: node to list ports
-    :return: list of ports
-    :rtype: list[str]
+    Args:
+        graph_path (str): dag path of bifrost node
+        node (str): node to list ports
+    Returns:
+        list[str]: list of ports
+
     """
     return cmds.vnnNode(graph_path, node, listPorts=True)
 

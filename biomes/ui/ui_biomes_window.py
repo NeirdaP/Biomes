@@ -4,22 +4,28 @@ from biomes.ui import biomes_css
 from biomes.ui.ui_biomes import BiomesSection
 from biomes.ui.ui_layer_settings import LayerSettings
 from biomes.ui.ui_layers import BiomeLayers
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class MainWindow(QtWidgets.QWidget):
     def __init__(self, controller, parent=None):
+        """
+
+        Args:
+            controller (biomes.controller.maya.biomes_controller.MayaBiomesController): Controller
+            parent: Qt Parent
+        """
         super().__init__(parent)
         self.setWindowTitle("Biomes")
         self.setLayout(QtWidgets.QVBoxLayout())
-        biomes_icon = utils.get_icon("biomes.png")
+        biomes_icon = file_utils.get_icon("biomes.png")
         self.setWindowIcon(biomes_icon)
 
         self.controller = controller
         self.biome_section = BiomesSection(self.controller, self)
         splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
 
-        self.biome_layers = BiomeLayers(self.controller, self)
+        self.biome_layers = BiomeLayers(self.controller.layers, self)
         self.layer_settings = LayerSettings(self.controller, self)
         self.layout().addWidget(self.biome_section)
         splitter.addWidget(self.biome_layers)

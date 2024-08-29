@@ -1,4 +1,4 @@
-from biomes.utils import utils
+from biomes.utils import file_utils
 from qtpy import QtGui
 
 PALETTE = QtGui.QPalette()
@@ -34,7 +34,7 @@ QCheckBox[objectName^="VisibilityCheckBox"]::indicator
     
 QCheckBox[objectName^="VisibilityCheckBox"]::indicator:Unchecked
     {
-        background-image: url(""" + utils.get_icon_path("hidden.png") + """);
+        background-image: url(""" + file_utils.get_icon_path("hidden.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
@@ -43,7 +43,7 @@ QCheckBox[objectName^="VisibilityCheckBox"]::indicator:Unchecked
 
 QCheckBox[objectName^="VisibilityCheckBox"]::indicator:Checked
     {
-        background-image: url(""" + utils.get_icon_path("visible.png") + """);
+        background-image: url(""" + file_utils.get_icon_path("visible.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
@@ -57,7 +57,7 @@ QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator
 
 QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Unchecked
     {
-        background-image: url(""" + utils.get_icon_path("minus.png") + """);
+        background-image: url(""" + file_utils.get_icon_path("minus.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
@@ -71,7 +71,7 @@ QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:hover
 
 QCheckBox[objectName^="SurfaceStateCheckbox"]::indicator:Checked
     {
-        background-image: url(""" + utils.get_icon_path("plus.png") + """);
+        background-image: url(""" + file_utils.get_icon_path("plus.png") + """);
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;

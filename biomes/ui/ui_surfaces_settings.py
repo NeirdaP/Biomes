@@ -2,7 +2,7 @@ from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import SettingsWidget, LabelList
 from biomes.ui.ui_table import TableWithButtons, BaseButton, NameItem
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class SurfaceStateCheckbox(QtWidgets.QCheckBox):
@@ -75,10 +75,10 @@ class SurfacesTable(TableWithButtons):
         self.layout().insertItem(1, QtWidgets.QSpacerItem(50, 0, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
 
     def remove_icon(self):
-        return utils.get_icon("remove_surface.png")
+        return file_utils.get_icon("remove_surface.png")
 
     def add_icon(self):
-        return utils.get_icon("add_surface.png")
+        return file_utils.get_icon("add_surface.png")
 
     def add_tooltip(self):
         return "Add Surface"
@@ -186,7 +186,7 @@ class LayerSurfaceSettingsDialog(QtWidgets.QDialog):
         self.controller = controller
         self.main_window = main_window
         self.setWindowTitle("Layer Surface Settings")
-        self.setWindowIcon(utils.get_icon("settings.png"))
+        self.setWindowIcon(file_utils.get_icon("settings.png"))
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.surfaces_label = LabelList()
@@ -222,7 +222,7 @@ class BiomeSurfaceSettingsDialog(QtWidgets.QDialog):
         self.controller = controller
         self.main_window = main_window
         self.setWindowTitle("Biome Surface Settings")
-        self.setWindowIcon(utils.get_icon("settings.png"))
+        self.setWindowIcon(file_utils.get_icon("settings.png"))
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.surfaces_label = LabelList()
@@ -364,7 +364,7 @@ class LayerSurfaceSettingsButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("surface_settings.png"))
+        self.setIcon(file_utils.get_icon("surface_settings.png"))
         self.setToolTip("Surface settings")
         self.clicked.connect(self._show_layer_surface_settings)
 
@@ -377,7 +377,7 @@ class BiomeSurfaceSettingsButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("surface_settings.png"))
+        self.setIcon(file_utils.get_icon("surface_settings.png"))
         self.setToolTip("Surface settings")
         self.clicked.connect(self._show_biome_surface_settings)
 
