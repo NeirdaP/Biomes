@@ -2,7 +2,7 @@ from qtpy import QtWidgets, QtCore
 
 from biomes.ui.biomes_widgets import BaseInputDialog, BaseButton
 from biomes.ui.ui_surfaces_settings import BiomeSurfacesSettings
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class BiomesSection(QtWidgets.QWidget):
@@ -45,7 +45,7 @@ class EditBiomeNameButton(BaseButton):
         self.main_window = main_window
         self.setToolTip("Rename biome")
         self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Maximum)
-        self.setIcon(utils.get_icon("pencil.png"))
+        self.setIcon(file_utils.get_icon("pencil.png"))
         self.clicked.connect(self.show_edit_biome_name_dialog)
 
     def show_edit_biome_name_dialog(self):
@@ -90,7 +90,7 @@ class AddBiomeButton(BaseButton):
         self.main_window = main_window
 
         self.setToolTip("Add biome")
-        self.setIcon(utils.get_icon("plus.png"))
+        self.setIcon(file_utils.get_icon("plus.png"))
         self.clicked.connect(self.show_add_biome_dialogue)
 
     def show_add_biome_dialogue(self):
@@ -107,7 +107,7 @@ class UpdateButton(BaseButton):
         self.controller = controller
         self.main_window = main_window
         self.setToolTip("Update Biomes window with scene content")
-        self.setIcon(utils.get_icon("update.png"))
+        self.setIcon(file_utils.get_icon("update.png"))
         self.clicked.connect(self._update)
 
     def _update(self):
@@ -120,7 +120,7 @@ class BiomeSettingsButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("settings.png"))
+        self.setIcon(file_utils.get_icon("settings.png"))
         self.setToolTip("Biome settings")
         self.clicked.connect(self._show_biome_settings)
 
@@ -171,7 +171,7 @@ class BiomeSettings(QtWidgets.QDialog):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setWindowIcon(utils.get_icon("settings.png"))
+        self.setWindowIcon(file_utils.get_icon("settings.png"))
         self.setWindowTitle("Biome Settings")
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -179,9 +179,9 @@ class BiomeSettings(QtWidgets.QDialog):
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.tab_widget = QtWidgets.QTabWidget()
 
-        self.surfaces = BiomeSurfacesSettings(self.controller, self.main_window)
+        self.surfaces = BiomeSurfacesSettings(self.controller.surfaces, self.main_window)
 
-        surfaces_tab_index = self.tab_widget.addTab(self.surfaces, utils.get_icon("surface.png"), "")
+        surfaces_tab_index = self.tab_widget.addTab(self.surfaces, file_utils.get_icon("surface.png"), "")
         self.tab_widget.setTabToolTip(surfaces_tab_index, "Surfaces")
 
         self.layout().addWidget(self.label)

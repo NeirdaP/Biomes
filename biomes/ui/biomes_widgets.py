@@ -1,7 +1,7 @@
 import re
 
 from qtpy import QtWidgets, QtGui, QtCore
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class CustomValidator(QtGui.QIntValidator):
@@ -58,12 +58,18 @@ class FloatLineEdit(QtWidgets.QLineEdit):
                  parent=None
                  ):
         """
-        :param default_value: default value of line edit
-        :param minimum: minimum value accepted by the line edit
-        :param maximum: maximum value accepted by the line edit
-        :param decimals: number of decimals (0 makes it an integer)
-        :param multiplier: speed at which dragging will increase or decrease the value
-        :param parent: parent widget
+        Args:
+default_value: default value of line edit
+        Args:
+minimum: minimum value accepted by the line edit
+        Args:
+maximum: maximum value accepted by the line edit
+        Args:
+decimals: number of decimals (0 makes it an integer)
+        Args:
+multiplier: speed at which dragging will increase or decrease the value
+        Args:
+parent: parent widget
         """
         super().__init__(parent)
         long_max = 2147483647
@@ -98,7 +104,7 @@ class FloatLineEdit(QtWidgets.QLineEdit):
     def setText(self, text):
         """
         Override to convert int or float to string,
-        :param int or float text: text
+        int or float text: text
         """
         value = float(text)
         if value > self.maximum:
@@ -111,7 +117,7 @@ class FloatLineEdit(QtWidgets.QLineEdit):
     def text(self):
         """
         Override to convert the text from line edit to a float
-        :return: line edit value
+        :Returns: line edit value
         :rtype: float
         """
         value = super().text()
@@ -160,7 +166,8 @@ class FloatLineEdit(QtWidgets.QLineEdit):
         """
         Implement Shift drag and Ctrl drag
         Shift will go faster, Ctrl slower
-        :param event: QEvent
+        Args:
+event: QEvent
         """
         if event.key() == QtCore.Qt.Key_Control:
             self.current_multiplier = self.ctrl_multiplier
@@ -171,7 +178,8 @@ class FloatLineEdit(QtWidgets.QLineEdit):
     def keyReleaseEvent(self, event):
         """
         Reset speed back to normal when Shift and Ctrl ar released
-        :param event: QEvent
+        Args:
+event: QEvent
         """
         if not self.draggable:
             super().keyReleaseEvent(event)
@@ -265,7 +273,7 @@ class NameValidator(QtGui.QValidator):
         This method is a Qt method
         It's supposed to return the fixed string, but this Pyside implementation
         of this method is bad and the result gets lost, so we set the text of the line edit directly
-        :param str string: line edit content
+            string: line edit content
         """
         return string.replace(" ", "_")
 
@@ -375,7 +383,7 @@ class BaseInputDialog(QtWidgets.QDialog):
     def display_error_message(self, error_message):
         """
         Call this in _on_ok_pressed when input is not valid to display an error message
-        :param str error_message: error message
+            error_message: error message
         """
         self.layout().insertWidget(0, self.error_message)
         self.error_message.setText("<font color=orange> {} </font>".format(error_message))
@@ -392,8 +400,8 @@ class VisibilityCheckBox(QtWidgets.QCheckBox):
         self.main_window = main_window
         self.setObjectName("VisibilityCheckBox")
         self.table = parent
-        self.visible_icon_path = utils.get_icon_path("visible.png")
-        self.hidden_icon_path = utils.get_icon_path("hidden.png")
+        self.visible_icon_path = file_utils.get_icon_path("visible.png")
+        self.hidden_icon_path = file_utils.get_icon_path("hidden.png")
         self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Maximum)
         self.clicked.connect(self.toggle_visibility)
 
@@ -777,9 +785,9 @@ class Header(QtWidgets.QWidget):
 
     def __init__(self, name, content_widget, checkable=False):
         """
-        :param str name: name of header
-        :param QtWidgets.QWidget content_widget: widget that will be collapsed
-        :param bool checkable: If true, adds a checkbox to the header
+            name: name of header
+        QtWidgets.QWidget content_widget: widget that will be collapsed
+            checkable: If true, adds a checkbox to the header
         """
         super(Header, self).__init__()
         self.content = content_widget
@@ -856,8 +864,8 @@ class CollapsibleWidget(QtWidgets.QWidget):
     def __init__(self, name, checkable, color_background=False):
         """
         Container Class Constructor to initialize the object
-        :param str name: Name for the header
-        :param bool color_background: if true, colors the background lighter like in maya
+            name: Name for the header
+            color_background: if true, colors the background lighter like in maya
         """
         super(CollapsibleWidget, self).__init__()
         layout = QtWidgets.QVBoxLayout(self)

@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
-from biomes.utils import utils
+from biomes.utils import file_utils
 from biomes.ui.biomes_widgets import BaseConfirmDialog, BaseButton, TableWidget, NameItem, NameDelegate
 
 
@@ -49,9 +49,9 @@ class TableWithButtons(QtWidgets.QWidget):
         """
         Implement this by returning the icon of the remove button
         :rtype: QtGui.QIcon
-        :return: icon
+        :Returns: icon
         """
-        return utils.get_icon("minus.png")
+        return file_utils.get_icon("minus.png")
 
     def remove_dialogue_title(self):
         return "Remove"
@@ -60,9 +60,9 @@ class TableWithButtons(QtWidgets.QWidget):
         """
         Implement this by returning the icon of the remove button
         :rtype: QtGui.QIcon
-        :return: icon
+        :Returns: icon
         """
-        return utils.get_icon("plus.png")
+        return file_utils.get_icon("plus.png")
 
     def add_tooltip(self):
         return "Add"
@@ -75,7 +75,7 @@ class TableWithButtons(QtWidgets.QWidget):
         Override this by returning a list composed of QTableWidgetItem or QWidget
         This will define how many rows columns there is in the table
         First element of the list will be in the first row, second element in the second row, etc...
-        :return: list of items composing a row
+        :Returns: list of items composing a row
         :rtype: list
         """
         return [NameItem]
@@ -84,14 +84,14 @@ class TableWithButtons(QtWidgets.QWidget):
         """
         Override this by returning a list of itemFlags
         :rtype: list
-        :return: list of flags
+        :Returns: list of flags
         """
         return [QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsEnabled]
 
     def _get_data(self):
         """
         Implement this by returning the data the ui has to display
-        :return:
+        :Returns:
         """
         return []
 
@@ -197,9 +197,10 @@ class Table(TableWidget):
         """
         Adds a row with given name
         Only affects view
-        :param name: name of item to add
-        :return: row index of added item
-        :rtype: int
+        Args:
+            row_data: row data
+        Returns:
+            row index of added item
         """
         row = self.rowCount()
         self.insertRow(row)

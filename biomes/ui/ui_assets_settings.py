@@ -6,7 +6,7 @@ from biomes.ui.biomes_widgets import VisibilityCheckBox, \
 
 from biomes.ui.ui_arnold_settings import ArnoldSettings
 from biomes.ui.ui_table import TableWithButtons
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class AssetsSettings(QtWidgets.QWidget):
@@ -170,14 +170,14 @@ class AssetsTable(TableWidget):
         item = self.itemAt(local_pos)
         menu = QtWidgets.QMenu()
         if isinstance(item, NameItem):
-            menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_assets)
-            menu.addAction(utils.get_icon("settings.png"), "Settings", self.main_window.show_asset_settings)
+            menu.addAction(file_utils.get_icon("copy.png"), "Copy", self.copy_assets)
+            menu.addAction(file_utils.get_icon("settings.png"), "Settings", self.main_window.show_asset_settings)
             menu.exec_(mouse_pos)
         if not item:
             enabled = bool(self.controller.get_copied_assets())
-            paste_icon = utils.get_icon("paste.png")
+            paste_icon = file_utils.get_icon("paste.png")
             action = QtWidgets.QAction(paste_icon, "Paste", self)
-            action.setIcon(utils.get_icon("paste.png"))
+            action.setIcon(file_utils.get_icon("paste.png"))
             action.setEnabled(enabled)
             action.triggered.connect(self.paste_assets)
             menu.addAction(action)
@@ -333,7 +333,7 @@ class AddAssetButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("add_asset.png"))
+        self.setIcon(file_utils.get_icon("add_asset.png"))
         self.setToolTip("Add asset")
         self.clicked.connect(self._add_asset)
 
@@ -379,12 +379,12 @@ class RemoveAssetButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("remove_asset.png"))
+        self.setIcon(file_utils.get_icon("remove_asset.png"))
         self.setToolTip("Remove asset")
         self.clicked.connect(self._show_remove_asset_dialog)
 
     def _show_remove_asset_dialog(self):
-        selected_assets_str = ", ".join(self.main_window.get_selected_assets())
+        selected_assets_    = ", ".join(self.main_window.get_selected_assets())
 
         RemoveAssetConfirmDialog(
             self.controller,
@@ -399,7 +399,7 @@ class DuplicateAssetButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("duplicate_asset.png"))
+        self.setIcon(file_utils.get_icon("duplicate_asset.png"))
         self.setToolTip("Duplicate asset")
         self.clicked.connect(self.main_window.duplicate_assets)
 
@@ -409,7 +409,7 @@ class AssetSettingsButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("asset_settings.png"))
+        self.setIcon(file_utils.get_icon("asset_settings.png"))
         self.setToolTip("Asset settings")
         self.clicked.connect(self._show_asset_settings)
 
@@ -423,7 +423,7 @@ class AssetSettings(QtWidgets.QDialog):
         self.controller = controller
         self.main_window = main_window
         self.setWindowTitle("Asset Settings")
-        self.setWindowIcon(utils.get_icon("settings.png"))
+        self.setWindowIcon(file_utils.get_icon("settings.png"))
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -440,9 +440,9 @@ class AssetSettings(QtWidgets.QDialog):
         arnold_scroll.setWidgetResizable(True)
         arnold_scroll.setWidget(self.arnold_settings)
 
-        general_settings_tab_index = self.tab_widget.addTab(self.general_settings, utils.get_icon("settings.png"), "")
-        asset_meshes_tab_index = self.tab_widget.addTab(self.asset_meshes, utils.get_icon("cube.png"), "")
-        arnold_tab_index = self.tab_widget.addTab(arnold_scroll, utils.get_icon("arnold.png"), "")
+        general_settings_tab_index = self.tab_widget.addTab(self.general_settings, file_utils.get_icon("settings.png"), "")
+        asset_meshes_tab_index = self.tab_widget.addTab(self.asset_meshes, file_utils.get_icon("cube.png"), "")
+        arnold_tab_index = self.tab_widget.addTab(arnold_scroll, file_utils.get_icon("arnold.png"), "")
 
         self.tab_widget.setTabToolTip(general_settings_tab_index, "General")
         self.tab_widget.setTabToolTip(asset_meshes_tab_index, "Meshes")
@@ -523,10 +523,10 @@ class AssetMeshes(TableWithButtons):
         self.controller.remove_asset_meshes(biome_name, layer_name, asset_name, names)
 
     def remove_icon(self):
-        return utils.get_icon("remove_mesh.png")
+        return file_utils.get_icon("remove_mesh.png")
 
     def add_icon(self):
-        return utils.get_icon("add_mesh.png")
+        return file_utils.get_icon("add_mesh.png")
 
     def remove_tooltip(self):
         return "Remove mesh"

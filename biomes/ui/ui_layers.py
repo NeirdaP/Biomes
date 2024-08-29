@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtCore, QtGui
 
 from biomes.ui.biomes_widgets import BaseButton, NameItem, NameDelegate, BaseConfirmDialog, VisibilityCheckBox, TableWidget
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class LayerButtons(QtWidgets.QWidget):
@@ -25,7 +25,7 @@ class AddLayerButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("add_layer.png"))
+        self.setIcon(file_utils.get_icon("add_layer.png"))
         self.setToolTip("Add layer")
         self.clicked.connect(self._add_layer)
 
@@ -39,7 +39,7 @@ class RemoveLayerButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("remove_layer.png"))
+        self.setIcon(file_utils.get_icon("remove_layer.png"))
         self.setToolTip("Remove layer")
         self.setEnabled(False)
         self.clicked.connect(self._show_remove_layer_dialog)
@@ -59,7 +59,7 @@ class DuplicateLayerButton(BaseButton):
         super().__init__(parent)
         self.controller = controller
         self.main_window = main_window
-        self.setIcon(utils.get_icon("duplicate_layer.png"))
+        self.setIcon(file_utils.get_icon("duplicate_layer.png"))
         self.setToolTip("Duplicate layer")
         self.setEnabled(False)
         self.clicked.connect(self.main_window.duplicate_layer)
@@ -134,12 +134,12 @@ class LayersTable(TableWidget):
         item = self.itemAt(local_pos)
         menu = QtWidgets.QMenu()
         if item:
-            menu.addAction(utils.get_icon("copy.png"), "Copy", self.copy_layers)
+            menu.addAction(file_utils.get_icon("copy.png"), "Copy", self.copy_layers)
         else:
             enabled = bool(self.controller.get_copied_layers())
-            paste_icon = utils.get_icon("paste.png")
+            paste_icon = file_utils.get_icon("paste.png")
             action = QtWidgets.QAction(paste_icon, "Paste", self)
-            action.setIcon(utils.get_icon("paste.png"))
+            action.setIcon(file_utils.get_icon("paste.png"))
             action.setEnabled(enabled)
             action.triggered.connect(self.paste_layers)
             menu.addAction(action)
@@ -187,7 +187,8 @@ class LayersTable(TableWidget):
         """
         Function called when AddLayerButton is pressed by user
         Adds a layer with the given name
-        :param str name: name of the layer
+        Args:
+            name: name of the layer
         """
         layer_data = self.controller.add_layer(self.main_window.get_current_biome(), name)
         row = self._add_layer(layer_data)
@@ -197,9 +198,10 @@ class LayersTable(TableWidget):
         """
         Adds a layer in the layers table and make it current layer
         Only affects view
-        :param name: name of the layer
-        :return: row index of added layer
-        :rtype: int
+        Args:
+            layer_data: data of layer
+        Returns:
+            row index of added layer
         """
         row = self.rowCount()
         layer_name = layer_data["name"]

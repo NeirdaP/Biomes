@@ -4,14 +4,16 @@ from qtpy import QtWidgets, QtCore
 
 import maya.cmds as cmds
 from maya import OpenMayaUI as omui
+import importlib
+import pkgutil
 
 
 def show_biomes_for_maya():
 
     from biomes.ui.ui_biomes_window import MainWindow
-    from biomes.controller.maya.maya_controller import MayaController
+    from biomes.controller.maya.biomes_controller import MayaBiomesController
 
-    maya_controller = MayaController()
+    maya_controller = MayaBiomesController()
     biomes_window = MainWindow(maya_controller)
     maya_controller.set_view(biomes_window)
     dock(biomes_window)
@@ -21,10 +23,10 @@ def dock(widget, width=300, height=650, title=""):
     """
     Creates a workspaceControl based on the given object name, that will make the widget dockable
     The workspaceControl will save it's position and where it's docked automatically.
-    :param QtWidgets.QWidget widget: widget to dock
-    :param int width: initial width of dock window
-    :param int height: initial height of dock window
-    :param str title: dock window title
+    QtWidgets.QWidget widget: widget to dock
+    int width: initial width of dock window
+    int height: initial height of dock window
+        title: dock window title
     """
     control_name = widget.windowTitle() + "WorkspaceControl"
     if not title:
@@ -56,19 +58,33 @@ def dock(widget, width=300, height=650, title=""):
 
 
 def reload_modules():
-    from importlib import reload
-    from biomes.utils import utils
-    from biomes.controller.maya import maya_controller, maya_utils, bifrost_utils
-    from biomes.model import biomes_model
-    from biomes.ui import ui_biomes_window, ui_biomes, ui_layers, ui_layer_settings, biomes_widgets, biomes_css, \
-        ui_assets_settings, ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table, \
-        ui_mask_settings, ui_surfaces_settings
-    modules = [utils, maya_controller, maya_utils, biomes_model, ui_biomes, ui_biomes_window, ui_layers,
-               ui_layer_settings, biomes_css, biomes_widgets, bifrost_utils, ui_assets_settings,
-               ui_scattering_settings, ui_transforms_settings, ui_arnold_settings, ui_table, ui_mask_settings,
-               ui_surfaces_settings]
+    modules = import_modules_recursively("biomes")
+    for module in modules.values():
+        importlib.reload(module)
 
-    for module in modules:
-        reload(module)
-
+def import_modules_recursively(package, recursive=True):
+    """
+    Import all submodules of a module, recursively, including subpackages
+    :param recursive: bool
+    :param package: package (name or actual module)
+    :type package: str | module
+    :rtype: dict[str, types.ModuleType]
+    """
+    if isinstance(package, str):
+        try:
+            package = importlib.import_module(package)
+        except ModuleNotFoundError:
+            # Skip unknown packages like cmds
+            pass
+    results = {}
+    for loader, name, is_pkg in pkgutil.walk_packages(package.__path__):
+        full_name = package.__name__ + '.' + name
+        try:
+            results[full_name] = importlib.import_module(full_name)
+        except ModuleNotFoundError:
+            # Skip unknown packages like cmds
+            continue
+        if recursive and is_pkg:
+            results.update(import_modules_recursively(full_name))
+    return results
 

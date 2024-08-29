@@ -5,36 +5,43 @@ from biomes.ui.ui_scattering_settings import ScatteringSettings
 from biomes.ui.ui_transforms_settings import TransformsSettings
 from biomes.ui.ui_mask_settings import MaskSettings
 from biomes.ui.ui_surfaces_settings import LayerSurfacesSettings
-from biomes.utils import utils
+from biomes.utils import file_utils
 
 
 class LayerSettings(QtWidgets.QTabWidget):
     def __init__(self, controller, main_window, parent=None):
+        """
+
+        Args:
+            controller (biomes.controller.maya.biomes_controller.MayaBiomesController): Controller
+            main_window (biomes.ui.ui_biomes_window.MainWindow): Biomes main window
+            parent: Qt parent widget
+        """
         super().__init__(parent)
 
-        self.controller = controller
+        self.controller = controller.layers
         self.main_window = main_window
 
-        self.assets_settings = AssetsSettings(self.controller, self.main_window)
-        self.scattering_settings = ScatteringSettings(self.controller, self.main_window)
-        self.mask_settings = MaskSettings(self.controller, self.main_window)
-        self.transforms_settings = TransformsSettings(self.controller, self.main_window)
-        self.surfaces_settings = LayerSurfacesSettings(self.controller, self.main_window)
+        self.assets_settings = AssetsSettings(controller.assets, self.main_window)
+        self.scattering_settings = ScatteringSettings(controller.scattering, self.main_window)
+        self.mask_settings = MaskSettings(controller.masks, self.main_window)
+        self.transforms_settings = TransformsSettings(controller.transforms, self.main_window)
+        self.surfaces_settings = LayerSurfacesSettings(controller.surfaces, self.main_window)
 
         assets_tab_index = self.addTab(
-            self.make_scroll_widget(self.assets_settings), utils.get_icon("asset.png"), ""
+            self.make_scroll_widget(self.assets_settings), file_utils.get_icon("asset.png"), ""
         )
         scattering_tab_index = self.addTab(
-            self.make_scroll_widget(self.scattering_settings), utils.get_icon("scattering.png"), ""
+            self.make_scroll_widget(self.scattering_settings), file_utils.get_icon("scattering.png"), ""
         )
         mask_tab_index = self.addTab(
-            self.make_scroll_widget(self.mask_settings), utils.get_icon("mask.png"), ""
+            self.make_scroll_widget(self.mask_settings), file_utils.get_icon("mask.png"), ""
         )
         transforms_tab_index = self.addTab(
-            self.make_scroll_widget(self.transforms_settings), utils.get_icon("transforms.png"), ""
+            self.make_scroll_widget(self.transforms_settings), file_utils.get_icon("transforms.png"), ""
         )
         surface_tab_index = self.addTab(
-            self.make_scroll_widget(self.surfaces_settings), utils.get_icon("surface.png"), ""
+            self.make_scroll_widget(self.surfaces_settings), file_utils.get_icon("surface.png"), ""
         )
 
         self.setTabToolTip(assets_tab_index, "Assets")
