@@ -2,6 +2,7 @@ import maya.api.OpenMaya as om
 import maya.api.OpenMayaUI as omui
 from maya import utils
 
+
 def maya_useNewAPI():
     """
     The presence of this function tells Maya that the plugin produces, and
@@ -39,8 +40,8 @@ def initializePlugin(plugin):
             BiomesNode.initialize,  # function/method that will initialize all attributes of node
             om.MPxNode.kLocatorNode,  # type of node to be registered
         )
-    except:
-        om.MGlobal.displayError("Failed to register node: {}".format(BiomesNode.TYPE_NAME))
+    except Exception as e:
+        om.MGlobal.displayError("Failed to register node {}: {}".format(BiomesNode.TYPE_NAME, e))
 
     else:
         from biomes.plugins.maya.scripts import userSetup
@@ -54,6 +55,6 @@ def uninitializePlugin(plugin):
 
     try:
         plugin_fn.deregisterNode(BiomesNode.TYPE_ID)
-    except:
-        om.MGlobal.displayError("Failed to deregister node: {}".format(BiomesNode.TYPE_NAME))
+    except Exception as e:
+        om.MGlobal.displayError("Failed to deregister node {}: {}".format(BiomesNode.TYPE_NAME, e))
 

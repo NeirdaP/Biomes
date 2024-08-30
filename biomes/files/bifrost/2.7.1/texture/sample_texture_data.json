@@ -140,7 +140,7 @@
             "compoundNodes": [
                 {
                     "nodeName": "imageSampler_arguments",
-                    "nodeType": "User::Compounds::imageSampler_arguments",
+                    "nodeType": "Biomes::Texture::imageSampler_arguments",
                     "metadata": [
                         {
                             "metaName": "DisplayMode",
