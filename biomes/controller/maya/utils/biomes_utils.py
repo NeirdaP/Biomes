@@ -1,6 +1,10 @@
 import maya.cmds as cmds
 from biomes.controller.maya.utils import bifrost_utils, maya_utils
 from biomes.utils import nomenclature
+from packaging.version import Version
+
+VERSION_231 = "2.3.1"
+VERSION_271 = "2.7.1"
 
 
 def get_layers_graphs_paths_for_biome(biome_path):
@@ -139,13 +143,18 @@ def get_biome_node_path(biome_name):
         l=True)[0]
 
 
-def get_bifrost_version():
-    biomes_bifrost_version = "2.3.1"
+def get_bifrost_version_to_use():
     maya_bifrost_version = cmds.pluginInfo("bifrostGraph", q=True, v=True)
+    maya_bifrost_version = ".".join(maya_bifrost_version.split(".")[:3])
+    maya_bifrost_version = Version(maya_bifrost_version)
+    version_231 = Version(VERSION_231)
+    version_271 = Version(VERSION_271)
 
-    if int(maya_bifrost_version[:5].replace(".", "")) > int(biomes_bifrost_version.replace(".", "")):
-        biomes_bifrost_version = "2.7.1"
-    return biomes_bifrost_version
+    if version_231 <= maya_bifrost_version < version_271:
+        return VERSION_231
+
+    elif version_271 < maya_bifrost_version:
+        return VERSION_271
 
 
 def pause_graphs_for_layer(biome_name, layer_name):
@@ -169,3 +178,11 @@ def unpause_graphs_for_layer(biome_name, layer_name):
 def load_plugins():
     maya_utils.load_plugin("bifrostGraph")
     maya_utils.load_plugin("imageSampler")
+
+
+def get_amino_object_type_from_version():
+    version = get_bifrost_version_to_use()
+    if version == VERSION_231:
+        return "Amino::Object"
+    else:
+        return "Object"

@@ -2,6 +2,8 @@ import os
 import filecmp
 
 import maya.cmds as cmds
+
+import biomes.controller.maya.utils.biomes_utils
 from ... model.biomes_model import BiomesModel
 from ...files import bifrost as bifrost_files
 from ... utils import file_utils, nomenclature
@@ -50,7 +52,7 @@ class MayaBiomesController(object):
         self.surfaces_controller = SurfacesController(self, self.model.surfaces)
 
         biomes_utils.load_plugins()
-        self.bifrost_version = biomes_utils.get_bifrost_version()
+        self.bifrost_version = biomes_utils.get_bifrost_version_to_use()
 
         self.init_model_from_scene()
 
@@ -249,7 +251,7 @@ class MayaBiomesController(object):
         # Get bifrost version
         bifrost_plugin = "bifrostGraph.py"
         maya_utils.load_plugin(bifrost_plugin)
-        self.bifrost_version = bifrost_utils.get_supported_bifrost_version()
+        self.bifrost_version = biomes.controller.maya.utils.biomes_utils.get_supported_bifrost_version()
         # Copy biomes compounds and graphs to bifrost user compounds location
         user_path = file_utils.get_user_folder()
         bifrost_user_compound_path = "{}/Autodesk/Bifrost/Compounds/".format(user_path)

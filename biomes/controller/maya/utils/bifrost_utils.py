@@ -158,6 +158,7 @@ def set_pause_graph(graph_path, value):
 
 
 def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"):
+    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type_from_version
 
     if not parent.endswith("/"):
         parent += "/"
@@ -166,8 +167,14 @@ def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"
     parent += node_name
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
                    ";setOperation=+;active=true}"
-    node = cmds.vnnNode(graph_path, parent, createOutputPort=(port_name, "array<{}>".format(port_type)),
-                        portOptions=port_options)
+    node = cmds.vnnNode(
+        graph_path,
+        parent,
+        createOutputPort=(
+            port_name,
+            "array<{}>".format(port_type)),
+        portOptions=port_options
+    )
     return node
 
 
@@ -270,6 +277,8 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
         default_value (str): default value to set
         port_options (str): port options, if this is given, will prevail on default_value
     """
+    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type_from_version
+
     if "Object" in output_type:
         output_type = get_amino_object_type_from_version()
 
@@ -524,22 +533,4 @@ def list_ports(graph_path, node):
     """
     return cmds.vnnNode(graph_path, node, listPorts=True)
 
-
-def get_amino_object_type_from_version():
-    version = get_supported_bifrost_version()
-    if version == "2.3.1":
-        return "Amino::Object"
-    else:
-        return "Object"
-
-
-def get_supported_bifrost_version():
-    version = cmds.pluginInfo("bifrostGraph.py", q=True, version=True)[:5]
-    version = "".join(version.split("."))
-    version = int(version)
-
-    if 0 <= version <= 231:
-        return "2.3.1"
-    else:
-        return "2.7.1"
 
