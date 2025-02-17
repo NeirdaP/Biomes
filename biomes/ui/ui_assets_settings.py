@@ -384,7 +384,7 @@ class RemoveAssetButton(BaseButton):
         self.clicked.connect(self._show_remove_asset_dialog)
 
     def _show_remove_asset_dialog(self):
-        selected_assets_    = ", ".join(self.main_window.get_selected_assets())
+        selected_assets_str = ", ".join(self.main_window.get_selected_assets())
 
         RemoveAssetConfirmDialog(
             self.controller,

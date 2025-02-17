@@ -545,7 +545,7 @@
                 },
                 {
                     "nodeName": "imageSampler_convert_data",
-                    "nodeType": "User::Compounds::imageSampler_convert_data",
+                    "nodeType": "Biomes::ImageSampler::imageSampler_convert_data",
                     "metadata": [
                         {
                             "metaName": "DisplayMode",

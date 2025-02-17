@@ -1,0 +1,754 @@
+{
+    "header": {
+        "metadata": [
+            {
+                "metaName": "adskFileFormatVersion",
+                "metaValue": "100L"
+            }
+        ]
+    },
+    "namespaces": [],
+    "types": [],
+    "compounds": [
+        {
+            "name": "Print::four_values_to_string",
+            "uriImported": "file:///four_values_to_string.json",
+            "metadata": [
+                {
+                    "metaName": "documentation",
+                    "metaType": "string",
+                    "metaValue": "../docs/ENU/four_values_to_string.md"
+                },
+                {
+                    "metaName": "io_nodes",
+                    "metadata": [
+                        {
+                            "metaName": "io_inodes",
+                            "metadata": [
+                                {
+                                    "metaName": "input",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "-918 -95"
+                                        },
+                                        {
+                                            "metaName": "io_ports",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "description1"
+                                                },
+                                                {
+                                                    "metaName": "value1"
+                                                },
+                                                {
+                                                    "metaName": "description2"
+                                                },
+                                                {
+                                                    "metaName": "value2"
+                                                },
+                                                {
+                                                    "metaName": "description3"
+                                                },
+                                                {
+                                                    "metaName": "value3"
+                                                },
+                                                {
+                                                    "metaName": "description4"
+                                                },
+                                                {
+                                                    "metaName": "value4"
+                                                },
+                                                {
+                                                    "metaName": "float_precision"
+                                                },
+                                                {
+                                                    "metaName": "separator"
+                                                },
+                                                {
+                                                    "metaName": "auto_feed"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "metaName": "io_onodes",
+                            "metadata": [
+                                {
+                                    "metaName": "output",
+                                    "metadata": [
+                                        {
+                                            "metaName": "DisplayMode",
+                                            "metaType": "string",
+                                            "metaValue": "2"
+                                        },
+                                        {
+                                            "metaName": "io_ports",
+                                            "metadata": [
+                                                {
+                                                    "metaName": "joined"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "metaName": "LayoutPos",
+                                            "metaType": "string",
+                                            "metaValue": "2079.67 53.2552"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::String,string_join"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Array,find_all_in_array"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Array,build_array"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::String,string_empty"
+                },
+                {
+                    "metaName": "_recentNode_",
+                    "metaType": "string",
+                    "metaValue": "BifrostGraph,Core::Array,remove_from_array"
+                },
+                {
+                    "metaName": "ViewportRect",
+                    "metaType": "string",
+                    "metaValue": "-1442.55 -392.7 3183.32 1868.53"
+                },
+                {
+                    "metaName": "DisplayMode",
+                    "metaType": "string",
+                    "metaValue": "2"
+                },
+                {
+                    "metaName": "LayoutPos",
+                    "metaType": "string",
+                    "metaValue": "-119.129 -173.076"
+                }
+            ],
+            "ports": [
+                {
+                    "portName": "description1",
+                    "portDirection": "input",
+                    "portType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "value1",
+                    "portDirection": "input",
+                    "portDefaultType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "description2",
+                    "portDirection": "input",
+                    "portType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "value2",
+                    "portDirection": "input",
+                    "portDefaultType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "description3",
+                    "portDirection": "input",
+                    "portType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "value3",
+                    "portDirection": "input",
+                    "portDefaultType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "description4",
+                    "portDirection": "input",
+                    "portType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "value4",
+                    "portDirection": "input",
+                    "portDefaultType": "string",
+                    "portDefault": ""
+                },
+                {
+                    "portName": "float_precision",
+                    "portDirection": "input",
+                    "portType": "float",
+                    "portDefault": "100f"
+                },
+                {
+                    "portName": "separator",
+                    "portDirection": "input",
+                    "portType": "string",
+                    "portDefault": "\\n"
+                },
+                {
+                    "portName": "auto_feed",
+                    "portDirection": "input",
+                    "portType": "bool",
+                    "portDefault": "false"
+                },
+                {
+                    "portName": "joined",
+                    "portDirection": "output"
+                }
+            ],
+            "compoundNodes": [
+                {
+                    "nodeName": "any_to_string1",
+                    "nodeType": "Print::any_to_string",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-428 -315"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "if5",
+                    "nodeType": "Core::Logic::if",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-654.557 594.397"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "out_array"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "1273.5 40.2455"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join1",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "description1",
+                            "string"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-134 -375"
+                        },
+                        {
+                            "metaName": "PortExpandedState",
+                            "metadata": [
+                                {
+                                    "metaName": "strings",
+                                    "metaType": "string",
+                                    "metaValue": "0"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "any_to_string2",
+                    "nodeType": "Print::any_to_string",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-438 -85"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join2",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "description2",
+                            "string"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-129 -84"
+                        },
+                        {
+                            "metaName": "PortExpandedState",
+                            "metadata": [
+                                {
+                                    "metaName": "strings",
+                                    "metaType": "string",
+                                    "metaValue": "0"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "any_to_string3",
+                    "nodeType": "Print::any_to_string",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-450 138"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join3",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "description3",
+                            "string"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-141 139"
+                        },
+                        {
+                            "metaName": "PortExpandedState",
+                            "metadata": [
+                                {
+                                    "metaName": "strings",
+                                    "metaType": "string",
+                                    "metaValue": "0"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "any_to_string4",
+                    "nodeType": "Print::any_to_string",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-418 397"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join4",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "description4",
+                            "string"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "-125 379"
+                        },
+                        {
+                            "metaName": "PortExpandedState",
+                            "metadata": [
+                                {
+                                    "metaName": "strings",
+                                    "metaType": "string",
+                                    "metaValue": "0"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "remove_from_array",
+                    "nodeType": "Core::Array::remove_from_array",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "927.67 259.613"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "build_array",
+                    "nodeType": "Core::Array::build_array",
+                    "multiInPortNames": [
+                        "joined",
+                        "joined1",
+                        "joined2",
+                        "joined3"
+                    ],
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "278.364 -15.8496"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "find_all_in_array",
+                    "nodeType": "Core::Array::find_all_in_array",
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "640.64 374.557"
+                        }
+                    ]
+                },
+                {
+                    "nodeName": "string_join5",
+                    "nodeType": "Core::String::string_join",
+                    "fanInPortNames": {
+                        "strings": [
+                            "joined",
+                            "output"
+                        ]
+                    },
+                    "metadata": [
+                        {
+                            "metaName": "DisplayMode",
+                            "metaType": "string",
+                            "metaValue": "2"
+                        },
+                        {
+                            "metaName": "LayoutPos",
+                            "metaType": "string",
+                            "metaValue": "1722.38 60.5492"
+                        }
+                    ]
+                }
+            ],
+            "connections": [
+                {
+                    "source": ".auto_feed",
+                    "target": "if5.condition"
+                },
+                {
+                    "source": ".value1",
+                    "target": "any_to_string1.object"
+                },
+                {
+                    "source": ".description1",
+                    "target": "string_join1.strings.description1"
+                },
+                {
+                    "source": "any_to_string1.string",
+                    "target": "string_join1.strings.string"
+                },
+                {
+                    "source": ".value4",
+                    "target": "any_to_string4.object"
+                },
+                {
+                    "source": ".value3",
+                    "target": "any_to_string3.object"
+                },
+                {
+                    "source": ".value2",
+                    "target": "any_to_string2.object"
+                },
+                {
+                    "source": ".float_precision",
+                    "target": "any_to_string2.float_precision"
+                },
+                {
+                    "source": ".float_precision",
+                    "target": "any_to_string1.float_precision"
+                },
+                {
+                    "source": ".float_precision",
+                    "target": "any_to_string3.float_precision"
+                },
+                {
+                    "source": ".float_precision",
+                    "target": "any_to_string4.float_precision"
+                },
+                {
+                    "source": ".description2",
+                    "target": "string_join2.strings.description2"
+                },
+                {
+                    "source": "any_to_string2.string",
+                    "target": "string_join2.strings.string"
+                },
+                {
+                    "source": ".description3",
+                    "target": "string_join3.strings.description3"
+                },
+                {
+                    "source": "any_to_string3.string",
+                    "target": "string_join3.strings.string"
+                },
+                {
+                    "source": ".description4",
+                    "target": "string_join4.strings.description4"
+                },
+                {
+                    "source": "any_to_string4.string",
+                    "target": "string_join4.strings.string"
+                },
+                {
+                    "source": "build_array.array",
+                    "target": "find_all_in_array.array"
+                },
+                {
+                    "source": "build_array.array",
+                    "target": "remove_from_array.array"
+                },
+                {
+                    "source": "find_all_in_array.indices",
+                    "target": "remove_from_array.indices_to_remove"
+                },
+                {
+                    "source": "remove_from_array.out_array",
+                    "target": "string_join.strings.out_array"
+                },
+                {
+                    "source": ".separator",
+                    "target": "string_join.separator"
+                },
+                {
+                    "source": "string_join5.joined",
+                    "target": ".joined"
+                },
+                {
+                    "source": "string_join.joined",
+                    "target": "string_join5.strings.joined"
+                },
+                {
+                    "source": "if5.output",
+                    "target": "string_join5.strings.output"
+                },
+                {
+                    "source": "string_join1.joined",
+                    "target": "build_array.first.joined"
+                },
+                {
+                    "source": "string_join2.joined",
+                    "target": "build_array.first.joined1"
+                },
+                {
+                    "source": "string_join3.joined",
+                    "target": "build_array.first.joined2"
+                },
+                {
+                    "source": "string_join4.joined",
+                    "target": "build_array.first.joined3"
+                }
+            ],
+            "values": [
+                {
+                    "valueName": "any_to_string1.float_precision",
+                    "valueType": "float",
+                    "value": "100f"
+                },
+                {
+                    "valueName": "any_to_string1.object",
+                    "valueType": "Math::float3",
+                    "value": {
+                        "x": "0f",
+                        "y": "0f",
+                        "z": "0f"
+                    }
+                },
+                {
+                    "valueName": "if5.true_case",
+                    "valueType": "string",
+                    "value": "\\n"
+                },
+                {
+                    "valueName": "string_join.separator",
+                    "valueType": "string",
+                    "value": "/"
+                },
+                {
+                    "valueName": "string_join1.separator",
+                    "valueType": "string",
+                    "value": ""
+                },
+                {
+                    "valueName": "any_to_string2.float_precision",
+                    "valueType": "float",
+                    "value": "100f"
+                },
+                {
+                    "valueName": "any_to_string2.object",
+                    "valueType": "Math::float3",
+                    "value": {
+                        "x": "0f",
+                        "y": "0f",
+                        "z": "0f"
+                    }
+                },
+                {
+                    "valueName": "string_join2.separator",
+                    "valueType": "string",
+                    "value": ""
+                },
+                {
+                    "valueName": "any_to_string3.float_precision",
+                    "valueType": "float",
+                    "value": "100f"
+                },
+                {
+                    "valueName": "any_to_string3.object",
+                    "valueType": "Math::float3",
+                    "value": {
+                        "x": "0f",
+                        "y": "0f",
+                        "z": "0f"
+                    }
+                },
+                {
+                    "valueName": "string_join3.separator",
+                    "valueType": "string",
+                    "value": ""
+                },
+                {
+                    "valueName": "any_to_string4.float_precision",
+                    "valueType": "float",
+                    "value": "100f"
+                },
+                {
+                    "valueName": "any_to_string4.object",
+                    "valueType": "Math::float3",
+                    "value": {
+                        "x": "0f",
+                        "y": "0f",
+                        "z": "0f"
+                    }
+                },
+                {
+                    "valueName": "string_join4.separator",
+                    "valueType": "string",
+                    "value": ""
+                },
+                {
+                    "valueName": "string_join5.separator",
+                    "valueType": "string",
+                    "value": ""
+                }
+            ],
+            "reservedNodeNames": [
+                {
+                    "name": "input"
+                },
+                {
+                    "name": "output"
+                }
+            ]
+        }
+    ]
+}

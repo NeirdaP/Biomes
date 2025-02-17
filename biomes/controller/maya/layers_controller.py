@@ -73,7 +73,7 @@ class LayersController:
 
     def get_new_layer_path(self):
         maya_files_folder_path = os.path.dirname(maya_files.__file__)
-        return os.path.join(maya_files_folder_path, self.biomes_controller.bifrost_version, "new_layer.ma")
+        return os.path.join(maya_files_folder_path, "new_layer.ma")
 
     @staticmethod
     def get_default_layer_name():

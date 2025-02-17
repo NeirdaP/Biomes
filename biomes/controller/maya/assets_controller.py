@@ -324,7 +324,13 @@ class AssetsController:
 
     def _get_asset_probability_index(self, graph_path, asset_name):
         probability_port = "/" + self._get_asset_probability_port(graph_path, asset_name)
-        node, port = probability_port.split(".")
+        print(probability_port)
+        print("OLALA")
+        try:
+            node, port = probability_port.split(".")
+        except ValueError:
+            #  For some bifrost versions compatibility
+            node, instance_geometries, port = probability_port.split(".")
         return cmds.vnnNode(graph_path, node, listPortChildren="instance_geometries").index(port)
 
     def _add_asset_more_probabilities_node(self, graph_path, asset_name):

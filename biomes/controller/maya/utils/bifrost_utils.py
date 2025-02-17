@@ -158,12 +158,12 @@ def set_pause_graph(graph_path, value):
 
 
 def add_input_path(graph_path, node_name, path="", parent="/", port_name="input"):
-    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type_from_version
+    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type
 
     if not parent.endswith("/"):
         parent += "/"
 
-    port_type = get_amino_object_type_from_version()
+    port_type = get_amino_object_type()
     parent += node_name
     port_options = "pathinfo={path=" + path.replace("|", "/") + \
                    ";setOperation=+;active=true}"
@@ -277,10 +277,10 @@ def add_output_port(graph_path, node, port_name="port", output_type="Amino::Obje
         default_value (str): default value to set
         port_options (str): port options, if this is given, will prevail on default_value
     """
-    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type_from_version
+    from biomes.controller.maya.utils.biomes_utils import get_amino_object_type
 
     if "Object" in output_type:
-        output_type = get_amino_object_type_from_version()
+        output_type = get_amino_object_type()
 
     if default_value:
         if " " in default_value:

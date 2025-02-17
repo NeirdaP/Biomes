@@ -51,6 +51,7 @@ def sampleImage(args):
 
     return smplr.MArray
 
+
 class SamplerData():
     sampleCount = 0
     chunkLen = 300
@@ -58,6 +59,7 @@ class SamplerData():
     img = None
     precise = False
     MArray = om.MDoubleArray()
+
 
 class SamplerThread(QThread):
     def __init__(self, id, smplr, last=False):
@@ -100,10 +102,10 @@ class SamplerThread(QThread):
 # #####################################################################################################################
 
 
-
 # Maya Plugin
 nodeName = "imageSampler"
 nodeId = om.MTypeId(0xde503f)
+
 
 class imageSampler(mpx.MPxNode):
 

@@ -143,20 +143,6 @@ def get_biome_node_path(biome_name):
         l=True)[0]
 
 
-def get_bifrost_version_to_use():
-    maya_bifrost_version = cmds.pluginInfo("bifrostGraph", q=True, v=True)
-    maya_bifrost_version = ".".join(maya_bifrost_version.split(".")[:3])
-    maya_bifrost_version = Version(maya_bifrost_version)
-    version_231 = Version(VERSION_231)
-    version_271 = Version(VERSION_271)
-
-    if version_231 <= maya_bifrost_version < version_271:
-        return VERSION_231
-
-    elif version_271 < maya_bifrost_version:
-        return VERSION_271
-
-
 def pause_graphs_for_layer(biome_name, layer_name):
     layer_graphs_paths = get_layers_graphs_paths_for_layer(biome_name, layer_name)
     paused_graph = []
@@ -180,9 +166,5 @@ def load_plugins():
     maya_utils.load_plugin("imageSampler")
 
 
-def get_amino_object_type_from_version():
-    version = get_bifrost_version_to_use()
-    if version == VERSION_231:
-        return "Amino::Object"
-    else:
-        return "Object"
+def get_amino_object_type():
+    return "Object"

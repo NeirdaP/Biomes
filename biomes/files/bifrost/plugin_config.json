@@ -5,11 +5,23 @@
         "libraryVersion": "1.0.0",
         "jsonLibs": [
           {
+            "path": "layer",
+            "files": [ ]
+          },
+          {
             "path": "asset",
             "files": [ ]
           },
           {
             "path": "surface",
+            "files": [ ]
+          },
+		  {
+            "path": "texture",
+            "files": [ ]
+          },
+          {
+            "path": "imageSampler",
             "files": [ ]
           }
         ]
